@@ -10,7 +10,7 @@ const tactics={
   specials:[['火花の円舞','fire'],['森の息吹','water'],['潮のカーテン','acid'],['磁鉄の鼓動','oxid'],['雷雲の渦','oxid'],['湖面のうねり','water'],['蒸留塔の残光','fire'],['天空の結晶','none']],
   combo(b){return this.combos.find(([a,c])=>[a,c].every(set=>al(b.P).some(m=>set.split(' ').includes(m.id))))},
   bossInfo(m){
-    const [name,tag]=this.specials[region()],rage=m.hp<=mx(m)/2,cycle=m.boss==='m'?4:3;
+    const [name,tag]=this.specials[B3.ref?.origin]||this.specials[region()],rage=m.hp<=mx(m)/2,cycle=m.boss==='m'?4:3;
     return {name,tag,rage,due:(B3.turn||1)%cycle===0||rage&&(B3.turn||1)%cycle===cycle-1,pow:rage?1.22:.92};
   },
   async comboCast(u){

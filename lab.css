@@ -88,3 +88,12 @@ body:has(.battle-controls) #app{padding-bottom:20px}
 .signal.large{max-width:145px}
 .siteBand{border-radius:12px;display:flex;text-align:left;align-items:center;gap:14px;padding:7px;background:radial-gradient(circle at 13% 70%,color-mix(in srgb,var(--lamp) 20%,transparent),transparent 58%)}
 .siteBand>b{display:grid;place-items:center;border:1px solid var(--lamp);border-radius:50%;width:50px;height:50px;color:var(--lamp);font-size:26px}
+.displayRoom{--glow:#3c9bad;position:relative;isolation:isolate;height:266px;overflow:hidden;margin:10px 0;border-radius:22px;border:1px solid var(--glow);background:radial-gradient(ellipse at top,var(--glow),transparent 64%),linear-gradient(#0b263d 60%,#1c4250 60%)}
+.displayRoom:after{content:'';position:absolute;inset:55% -40% -40%;background:repeating-linear-gradient(#fff2 0 1px,transparent 1px 36px),repeating-linear-gradient(90deg,#fff2 0 1px,transparent 1px 56px);transform:perspective(130px) rotateX(45deg);z-index:-1}
+.displayRoom>small{position:absolute;bottom:4px;left:10px;color:white}
+.displayRoom.room1{--glow:#df7950}.displayRoom.room2{--glow:#59a874}.displayRoom.room3{--glow:#9054d5}
+.roamer{position:absolute;width:22%;border:none;background:none;animation:roam 8s ease-in-out infinite alternate;padding:0;max-width:82px}
+.scope{font-size:84px;text-align:center;opacity:.17}
+.lights{font-size:22px;text-align:center;color:#ffe7ad}
+.glower{filter:drop-shadow(0 0 12px #ff6343)}
+@keyframes roam{0%{transform:translate(-23%,-11%)}42%{transform:translate(13%,6%)}68%{transform:translate(-12%,14%)}100%{transform:translate(23%,-4%)}}
