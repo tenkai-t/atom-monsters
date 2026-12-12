@@ -53,3 +53,18 @@ body:has(dialog[open]){overflow:hidden}
 .fusionShow div:first-child{animation:pieces .75s both}
 @keyframes pieces{to{transform:translateY(34px) scale(.55);opacity:.3}}
 @keyframes born{0%,40%{transform:scale(.01);opacity:0}80%{transform:scale(1.15)}}
+.combatBar{display:flex;gap:7px;margin:6px 0}
+.combatBar button{flex:1;font-size:12px;min-height:44px;padding:4px;border:1px solid #3c5769}
+.battleNote,.boss-tip{grid-column:1/-1;background:#163546;padding:8px 10px;border-radius:12px;font-size:13px}
+.boss-tip.danger{color:#ffcb95;background:#4b302d}
+.battle-controls button small{display:block;color:inherit;font-size:11px;white-space:normal}
+.battle-controls button{overflow-wrap:anywhere}
+.battleNote summary{cursor:pointer;padding:6px}
+#app .battle-controls{position:relative;max-height:none;overflow:visible;bottom:auto}
+body:has(.battle-controls) #app{padding-bottom:20px}
+@media(max-width:719px){body:has(.battle-controls) .brandbar{display:none}
+#app:has(.battle-controls)>.sub{margin:0;line-height:44px}
+.bf .u .spr{height:clamp(45px,7dvh,62px);width:58px}
+.bf .u .spr svg{max-height:100%}
+.battle-controls .command-plan{grid-column:1 / -1}
+}
