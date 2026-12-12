@@ -1,0 +1,46 @@
+/* Atom Lab expedition surfaces */
+:root{--mint:#94efd6;--sun:#ffcf81;--deep:#0b222f}
+#app,.layout>*{min-width:0}
+#app{padding-bottom:calc(100px + env(safe-area-inset-bottom))}
+button,select,input{touch-action:manipulation}
+button:disabled{cursor:default}
+.labbox{background:linear-gradient(145deg,#193847,#102937);border:1px solid #385967;border-radius:18px;padding:14px;margin:12px 0;overflow-wrap:anywhere}
+.labbox h3,.labbox p,.labdlg p{margin:6px 0}
+.labbox h3{font-size:16px}
+.labbox small,.labdlg small,.subtle{display:block;font-size:12px;color:#b4ccd4;line-height:1.65}
+.labdlg{padding:18px;overscroll-behavior:contain;max-height:87dvh;scrollbar-width:thin}
+.labdlg h2{margin:0;font-size:20px}
+.labdlg::backdrop{background:#02101bd9;backdrop-filter:blur(3px)}
+.labdlg header,.labline,.labtools,.guide{display:flex;align-items:center;gap:8px}
+.labdlg header,.labline{justify-content:space-between}
+.labdlg header{background:#122d39;position:sticky;top:-18px;z-index:5;padding:8px 0;border-bottom:1px solid var(--ln);margin:-8px 0 12px}
+.labdlg header button{min-width:44px;font-size:18px}
+.labtools{flex-wrap:wrap;margin:10px 0}
+.labtools>*{flex:1 auto}
+.labwide{display:block;width:100%;margin:8px 0}
+.labdlg button,.labbox button,.labtools button,.labwide,.guide button,.fieldbar button{border:1px solid #436373;background:#1c3d4d;color:var(--ink);border-radius:12px;min-height:44px;font-size:14px;padding:8px 11px;font-weight:700;line-height:1.45}
+.labbox select,.labdlg input,.labdlg select,.labinput{width:100%;background:var(--deep);padding:10px;border-radius:10px;border:1px solid #577888;font-size:16px;min-height:44px;color:var(--ink)}
+button.major,.labdlg button.major{background:var(--mint);color:#10342e;border-color:var(--mint)}
+button.gold,.gold{color:var(--sun)}
+.mint,.labbox strong{color:var(--mint)}
+.labtag{display:inline-block;padding:3px 7px;background:#092635;border:1px solid #3b626f;border-radius:8px;font-size:12px;letter-spacing:.025em}
+.labdlg summary,.labbox summary{cursor:pointer;font-weight:700;line-height:1.5;padding:10px 0}
+.fieldbar{display:flex;gap:5px;margin:5px 0}
+.fieldbar button{font-size:12px;padding:4px 8px}
+.fieldbar #nextStep{display:flex;align-items:center;flex:1;text-align:left;color:var(--mint);gap:7px}
+.fieldbar #nextStep span{flex:1}
+.nemu{width:52px;height:auto;flex:none}
+#nextStep .nemu{width:32px}
+.fv .mm{pointer-events:auto;cursor:zoom-in;z-index:5}
+#fw .pl{z-index:4;border-bottom:3px solid #a6ffe0;border-radius:100%;filter:drop-shadow(0 0 6px #0e172b)}
+#fw .pl:before{content:'▼';position:absolute;top:-20px;left:18px;color:var(--mint);text-shadow:0 1px 3px #07242f;font-size:17px}
+#needle{position:absolute;top:12px;left:50%;background:#061b29cc;border:1px solid #92f8cb;border-radius:50%;font-size:21px;color:var(--mint);text-align:center;width:38px;height:38px;pointer-events:none;z-index:4}
+#fv .fm-toast{font-size:12px;max-width:70%;padding:7px 11px;top:55px;line-height:1.4}
+#fv .fab-dock{max-height:36%;bottom:7px;gap:3px}
+#fv .fab-dock button{min-height:44px;padding:6px 9px;font-size:13px}
+.bigmap{width:min(100%,38dvh);display:block;margin:auto;background:#0a2532;border:1px solid #486776;border-radius:14px}
+.labgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:10px 0}
+.labdlg .labgrid button{font-size:13px}
+#fv{height:clamp(250px,calc(100dvh - 324px),530px)}
+body:has(dialog[open]){overflow:hidden}
+@media(max-width:600px){.layout{margin-top:8px}.brandbar{padding:8px 14px}#app h1{font-size:18px}#app>.sub{margin:2px 0}.fieldbar button{padding:4px 7px}.labdlg{width:94vw}.labbox{padding:11px}.labdlg button{padding:8px}.labdlg{padding:14px}}
