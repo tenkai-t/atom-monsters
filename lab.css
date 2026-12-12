@@ -70,3 +70,8 @@ body:has(.battle-controls) #app{padding-bottom:20px}
 }
 .happy{filter:drop-shadow(0 0 9px #7ffdd799);animation:bestfriend 2s ease-in-out infinite alternate}
 @keyframes bestfriend{to{transform:translateY(-6px) rotate(5deg)}}
+.trail{display:grid;grid-template-columns:repeat(5,1fr);gap:4px;padding:12px 0;max-width:300px;margin:auto}
+.trail span{aspect-ratio:1;display:grid;place-items:center;border-radius:10px;color:#b7ffe8;font-size:24px}
+.trailMark{position:absolute;pointer-events:none;font-size:25px;color:#f9d789;text-shadow:0 0 8px #ffe9a3;animation:bestfriend 2s ease-in-out infinite alternate}
+.chapterBtn .guide svg{width:45px}
+.chapterBtn{text-align:left}
