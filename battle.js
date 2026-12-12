@@ -76,7 +76,7 @@ const tactics={
     }
     if(b.ph==='mv'){
       const u=b.P[b.ci];
-      const moves=[{k:'dmg',t:M[u.id][8],p:1.5,mp:0},...movesOf(u)];
+      const moves=[{k:'dmg',t:M[u.id][8],p:lab.movePower(u.id),mp:0},...movesOf(u)];
       moves.forEach((v,j)=>{
         const el=bar.querySelector(j?'[data-a="mv:'+(j-1)+'"]':'[data-a="bskill:"]');if(!el)return;
         const damage=v.k==='dmg';
