@@ -4,6 +4,16 @@ const studio={
   types:{A:'動物',B:'幻獣',C:'メカ'},
   moods:['全身','いつもの姿','笑顔','驚き','思案','安堵'],
   leaders:BOSS.flat(),
+  gesture(id){
+    const d=BESTIARY[id];
+    if(/結晶を両手|渡す|差し出|掲げ|持ち上げ/.test(d.move))return 'offer';
+    if(/飛|羽ばた|翼|空を|浮|滑空|宙を/.test(d.move))return 'soar';
+    if(/水|泳|潜|波紋|しぶき|うね|泡/.test(d.move))return 'dive';
+    if(/跳|弾|駆|踏み|ジャンプ|後ろ足/.test(d.move))return 'spring';
+    if(/光|照|反射|輝|明滅|映/.test(d.move)||d.kind==='C')return 'gleam';
+    if(/尾|頭を|揺|傾|振|回|風/.test(d.move))return 'turn';
+    return d.kind==='B'?'soar':'offer'
+  },
   sprite(id,state='n',boss=false){
     const d=BESTIARY[id];
     if(!d)return '';
@@ -12,10 +22,11 @@ const studio={
     const num=special?leader%8:d.i;
     const pack=special?'b'+(1+Math.floor(leader/8)):d.sheet;
     const x=num%4*100/3,y=Math.floor(num/4)*(special?100:50);
-    const hi=!special&&state==='j'?'j'+pack.slice(1):pack;
+    const pose=({j:'j',k:'k',a:'p',f:'p'})[state];
+    const hi=!special&&pose?pose+pack.slice(1):pack;
     const alt=d.name+'　'+M[id][0]+' '+M[id][1];
     const label={n:'',j:'喜び',h:'ダメージ',k:'おやすみ',a:'行動',f:'離脱'}[state]||'';
-    return `<span class="ch beast pose-${state} kind-${d.kind}${special?' sentinel':''}" data-beast="${id}" role="img" aria-label="${alt} ${special?'守り手 ':''}${label}" style="--small:url(./assets/${pack}-mini.webp);--fine:url(./assets/${hi}.webp);--pos:${x}% ${y}%"><i class="spriteArt"></i><i class="spark" aria-hidden="true"></i></span>`
+    return `<span class="ch beast pose-${state} kind-${d.kind}${special?' sentinel':''}" data-beast="${id}" role="img" aria-label="${alt} ${special?'守り手 ':''}${label}" style="--running:url(./assets/p${d.sheet.slice(1)}-mini.webp);--small:url(./assets/${hi}-mini.webp);--fine:url(./assets/${hi}.webp);--pos:${x}% ${y}%"><i class="spriteArt"></i><i class="spark" aria-hidden="true"></i></span>`
   },
   face(i,mood=1,style=''){
     const c=CAST[i];if(!c)return '';
@@ -43,15 +54,26 @@ const studio={
     const next=step=>list[(index+list.length+step)%list.length];
     lab.dialog('旅の仲間',`<div class="artWindow actorWindow">${this.face(i,pose)}<span>${c.role}　${c.name}</span></div><div class="moodStrip">${this.moods.map((m,n)=>btn('meet.'+i+'.'+n,m,n===pose?'major':'')).join('')}</div><p class="voice">${c.line}</p><small>${c.move}</small><div class="labtools">${btn('meet.'+next(-1),'‹ '+CAST[next(-1)].name)}${btn('meet.'+next(1),CAST[next(1)].name+' ›')}</div>`,true);
   },
+  pose(id,state){
+    const p=document.querySelector('.pet');
+    if(!p||p.closest('.artWindow')?.dataset.portrait!==id)return;
+    clearTimeout(this.back);
+    p.innerHTML=chr(id,state);
+    document.querySelectorAll('.petStates button').forEach(b=>{
+      let selected=b.dataset.a.endsWith('.'+state);
+      b.setAttribute('aria-pressed',selected);b.classList.toggle('major',selected)
+    });
+    const d=BESTIARY[id];
+    $('moveNote').textContent=({n:d.move+'。絵をタップしてみよう。',j:d.name+'がうれしそう！',a:d.move+'。',k:d.name+'はひとやすみ。'})[state];
+  },
   card(id){
     const d=BESTIARY[id];if(!d)return '';
-    return `<div class="artWindow" data-portrait="${id}"><button type="button" class="pet" data-a="lab:pet.${id}" aria-label="${d.name}に声をかける">${chr(id)}</button><span>${d.name}　<small>${M[id][1]}</small></span></div><div class="lookNote"><b>姿のひみつ</b><p>${d.look}。</p><small id="moveNote">${d.move}。絵をタップしてみよう。</small></div>`
+    return `<div class="artWindow" data-portrait="${id}" data-gesture="${this.gesture(id)}"><button type="button" class="pet" data-a="lab:pet.${id}" aria-label="${d.name}に声をかける">${chr(id)}</button><span>${d.name}　<small>${M[id][1]}</small></span></div><div class="petStates">${['いつも','喜び','しぐさ','休息'].map((t,i)=>btn('petPose.'+id+'.'+'njak'[i],t,i?'':'major','aria-pressed="'+(i===0)+'"')).join('')}</div><div class="lookNote"><b>姿のひみつ</b><p>${d.look}。</p><small id="moveNote">${d.move}。絵をタップしてみよう。</small></div>`
   },
   greet(id){
     const p=document.querySelector('.pet');if(!p||p.closest('.artWindow')?.dataset.portrait!==id)return;
-    clearTimeout(this.back);p.innerHTML=chr(id,'j');lab.chime?.('hello');
-    $('moveNote').textContent=BESTIARY[id].name+'がうれしそう！';
-    this.back=setTimeout(()=>{if(p.isConnected){p.innerHTML=chr(id);$('moveNote').textContent=BESTIARY[id].move+'。'}},1600)
+    this.pose(id,'j');lab.chime?.('hello');
+    this.back=setTimeout(()=>{if(p.isConnected)this.pose(id,'n')},1900)
   },
   salute(uid){
     const m=byUID(uid);if(!m)return;
@@ -68,13 +90,37 @@ const studio={
   },
   gallery(state='n'){
     const ids=Object.keys(BESTIARY);
-    $('app').innerHTML=`<div class="proof"><div class="galleryHead"><h1>仲間のアトリエ</h1><a href="./">タイトルへ</a></div><p>モンスター ${ids.length} / ${Object.keys(M).length}　・　案内役 ${Object.keys(CAST).length}</p><div class="galleryJump">${btn('castJump','旅の仲間の表情へ　↓')+btn('original','原画と見比べる')}</div><details class="labbox"><summary>8章の中ボスとボス　全16体</summary><div class="sentinelList">${this.leaders.map((id,i)=>btn('guard.'+id,this.sprite(id,'n',true)+'<small>第'+((i>>1)+1)+'章 '+(i%2?'ボス':'中ボス')+'</small><b>'+BESTIARY[id].name+'</b>')).join('')}</div></details><details class="labbox"><summary>似ている仲間を見比べる</summary>${[['H','Li'],['Na','Au'],['CO','CO2'],['H2O','H2O2'],['CuO','Cu2O'],['FeCl2','FeCl3'],['C2H5OH','DME']].filter(g=>g.every(id=>BESTIARY[id])).map(g=>this.compare(g)).join('')}</details><div class="moodStrip">${['通常','喜び','行動','ダメージ','休息','離脱','影絵','48px'].map((n,i)=>btn('poses.'+['n','j','a','h','k','f','black','tiny'][i],n,['n','j','a','h','k','f','black','tiny'][i]===state?'major':'')).join('')}</div><div class="portraitGrid ${state}">${ids.map(id=>btn('entry.'+id,chr(id,['black','tiny'].includes(state)?'n':state)+'<b>'+BESTIARY[id].name+'</b><small>'+M[id][1]+'・'+M[id][0]+'</small>')).join('')}</div>${Object.keys(CAST).map(Number).sort((a,b)=>a-b).map(i=>`<h3 class="castHeading">${btn('meet.'+i,CAST[i].role+'　'+CAST[i].name+'　›')}</h3><div class="contact">${this.moods.map((m,n)=>btn('meet.'+i+'.'+n,this.face(+i,n)+'<small>'+m+'</small>')).join('')}</div>`).join('')}<a href="./">タイトルへ</a></div>`
+    const labels={n:'通常',j:'喜び',a:'行動',h:'ダメージ',k:'休息',f:'離脱',black:'影絵',tiny:'48px'};
+    const sizeMode=['tiny','black'].includes(state);
+    const switches=Object.entries(labels).map(([k,t])=>btn('poses.'+k,t,k===state?'major':'','aria-pressed="'+(k===state)+'"')).join('');
+    const grid=ids.map(id=>btn('entry.'+id,chr(id,sizeMode?'n':state)+'<b>'+BESTIARY[id].name+'</b><small>'+M[id][1]+'・'+M[id][0]+'</small>')).join('');
+    if(document.querySelector('.proof')){
+      const panel=document.querySelector('.portraitGrid');
+      panel.className='portraitGrid '+state;panel.innerHTML=grid;
+      document.querySelector('.proof .moodStrip').innerHTML=switches;
+      this.filterGallery();return
+    }
+    $('app').innerHTML=`<div class="proof"><div class="galleryHead"><h1>仲間のアトリエ</h1><a href="./">タイトルへ</a></div><p>モンスター ${ids.length} / ${Object.keys(M).length}　・　案内役 ${Object.keys(CAST).length}</p><div class="galleryJump">${btn('castJump','旅の仲間の表情へ　↓')+btn('original','原画と見比べる')}</div><details class="labbox"><summary>8章の中ボスとボス　全16体</summary><div class="sentinelList">${this.leaders.map((id,i)=>btn('guard.'+id,this.sprite(id,'n',true)+'<small>第'+((i>>1)+1)+'章 '+(i%2?'ボス':'中ボス')+'</small><b>'+BESTIARY[id].name+'</b>')).join('')}</div></details><details class="labbox"><summary>似ている仲間を見比べる</summary>${[['H','Li'],['Na','Au'],['CO','CO2'],['H2O','H2O2'],['CuO','Cu2O'],['FeCl2','FeCl3'],['C2H5OH','DME']].filter(g=>g.every(id=>BESTIARY[id])).map(g=>this.compare(g)).join('')}</details><div class="studioFind"><input id="galleryQ" type="search" autocomplete="off" aria-label="仲間を検索" placeholder="愛称・元素名・化学式を検索"><select aria-label="分類" id="galleryKind"><option value="">全種類</option><option value="A">動物</option><option value="B">幻獣</option><option value="C">メカ</option></select></div><small id="galleryCount"></small><div class="moodStrip">${switches}</div><div class="portraitGrid ${state}">${grid}</div>${Object.keys(CAST).map(Number).sort((a,b)=>a-b).map(i=>`<h3 class="castHeading">${btn('meet.'+i,CAST[i].role+'　'+CAST[i].name+'　›')}</h3><div class="contact">${this.moods.map((m,n)=>btn('meet.'+i+'.'+n,this.face(+i,n)+'<small>'+m+'</small>')).join('')}</div>`).join('')}<a href="./">タイトルへ</a></div>`;
+    $('galleryQ').oninput=$('galleryKind').onchange=()=>this.filterGallery();
+    this.filterGallery();
+  },
+  filterGallery(){
+    const text=sub($('galleryQ').value.trim()),q=text.toLowerCase(),kind=$('galleryKind').value;
+    let count=0;
+    for(const row of document.querySelectorAll('.portraitGrid button')){
+      const id=row.firstElementChild.dataset.beast,d=BESTIARY[id],e=elements[id];
+      const data=[d.name,M[id][0],M[id][1],id,e?.read,e?.en].join(' ');
+      const match=Object.hasOwn(M,text)?id===text:sub(data.toLowerCase()).includes(q);
+      row.hidden=!match||!!kind&&d.kind!==kind;
+      if(!row.hidden)count++
+    }
+    $('galleryCount').textContent=count?count+'種を表示中':'条件に合う仲間がいません';
   }
 };
 chr=(id,state)=>studio.sprite(id,state);
 
 $('specimenArt').innerHTML=chr('H');
-Object.assign(lab.buttons,{castJump:()=>document.querySelector('.castHeading')?.scrollIntoView({block:'start'}),original:()=>studio.original(),guard:id=>studio.guard(id),salute:u=>studio.salute(u),meet:(i,n)=>studio.people(+i,n||0),pet:id=>studio.greet(id),poses:k=>studio.gallery(k)});
+Object.assign(lab.buttons,{castJump:()=>document.querySelector('.castHeading')?.scrollIntoView({block:'start'}),original:()=>studio.original(),guard:id=>studio.guard(id),salute:u=>studio.salute(u),meet:(i,n)=>studio.people(+i,n||0),petPose:(id,state)=>studio.pose(id,state),pet:id=>studio.greet(id),poses:k=>studio.gallery(k)});
 lab.after.push(s=>{
   if(s==='title'||s==='b3'||s==='zukan')return;
   const detail=document.querySelector('.roster-detail[data-uid]');

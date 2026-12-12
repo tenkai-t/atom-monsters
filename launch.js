@@ -1,5 +1,5 @@
 'use strict';
-// An original pocket observatory panorama, drawn in layers to keep it sharp at any size.
+// The full clearing illustration is shared by the title and the comparison view.
 const launch={
   existing:false,
   render(){
@@ -39,15 +39,15 @@ const launch={
     lab.dialog('セーブを選ぶ',html+(previous?btn('restore.old','前の冒険を復元','labwide'):'')+(B3?'':btn('dest.save','セーブコード・引き継ぎ','labwide')))
   },
   settings(){
-    lab.dialog('設定',`<p>音の大きさ</p>${[['bg','BGM'],['se','効果音']].map(([k,n])=>`<label>${n}　<span id="lvl${k}">${music[k]}</span>％<input type="range" id="vol${k}" min="0" max="100" value="${music[k]}"></label>`).join('')}${btn('master',snd?'サウンド ON':'サウンド OFF','labwide')}<p>演出</p>${btn('motion',music.reduce?'動きを抑える ON':'動きを抑える OFF','labwide')}${S==='title'?'':btn('homeTitle','タイトル画面へ','labwide')}<small>この端末の設定です。オフラインでも遊べるよう、初回は通信できる場所で開いてください。</small>`);
+    lab.dialog('設定',`<p>音の大きさ</p>${[['bg','BGM'],['se','効果音']].map(([k,n])=>`<label>${n}　<span id="lvl${k}">${music[k]}</span>％<input type="range" id="vol${k}" min="0" max="100" value="${music[k]}"></label>`).join('')}${btn('master',snd?'サウンド ON':'サウンド OFF','labwide')}<p>演出</p>${btn('motion',music.reduce?'動きを抑える ON':'動きを抑える OFF','labwide')}${btn('artLite',music.lite?'軽量イラスト ON':'軽量イラスト OFF','labwide')}${S==='title'?'':btn('homeTitle','タイトル画面へ','labwide')}<small>この端末の設定です。オフラインでも遊べるよう、初回は通信できる場所で開いてください。</small>`);
     for(const k of ['bg','se'])$('vol'+k).oninput=e=>{music[k]=+e.target.value;$('lvl'+k).textContent=music[k];music.write();if(k==='se')sfx(620,.15,'sine')}
   }
 };
 const music={
-  bg:25,se:65,reduce:matchMedia('(prefers-reduced-motion: reduce)').matches,bar:0,last:'',timer:0,
-  write(){try{localStorage.setItem('am_audio',JSON.stringify({bg:this.bg,se:this.se,reduce:this.reduce,snd}))}catch{}document.body.classList.toggle('motionOff',this.reduce)},
+  bg:25,se:65,lite:false,reduce:matchMedia('(prefers-reduced-motion: reduce)').matches,bar:0,last:'',timer:0,
+  write(){try{localStorage.setItem('am_audio',JSON.stringify({bg:this.bg,se:this.se,reduce:this.reduce,lite:this.lite,snd}))}catch{}document.body.classList.toggle('motionOff',this.reduce);document.body.classList.toggle('lowArt',this.lite)},
   init(){
-    try{const v=JSON.parse(localStorage.getItem('am_audio'));if(v){for(const k of ['bg','se'])if(Number.isInteger(v[k])&&v[k]>=0&&v[k]<=100)this[k]=v[k];this.reduce=!!v.reduce;snd=v.snd===0?0:1}}catch{}
+    try{const v=JSON.parse(localStorage.getItem('am_audio'));if(v){for(const k of ['bg','se'])if(Number.isInteger(v[k])&&v[k]>=0&&v[k]<=100)this[k]=v[k];this.reduce=!!v.reduce;this.lite=!!v.lite;snd=v.snd===0?0:1}}catch{}
     this.write();
     const prime=()=>{try{ac??=new (window.AudioContext||window.webkitAudioContext)();if(ac.state==='suspended')ac.resume();if(!this.timer)this.beat()}catch{}};
     document.addEventListener('pointerdown',prime);document.addEventListener('keydown',prime)
@@ -84,7 +84,7 @@ Object.assign(lab.buttons,{
   },
   newAsk:()=>lab.dialog('新しい冒険を始めますか？',`<p>自動保存を新しい冒険に切り替えます。${saveQuarantined?'読み取れない記録は別に保管しますが、ゲーム内では復元できません。':'直前の冒険は「セーブを選ぶ」から復元できます。'}手動スロットは残ります。</p>${btn('begin','新しく始める','major labwide')}${btn('close','やめる','labwide')}`),
   homeTitle:()=>{if(B3)return;lab.close();save();launch.existing=true;nv('title')},
-  settings:()=>launch.settings(),master:()=>{snd=+!snd;music.write();launch.settings()},motion:()=>{music.reduce=!music.reduce;music.write();launch.settings()},
+  settings:()=>launch.settings(),artLite:()=>{music.lite=!music.lite;music.write();launch.settings()},master:()=>{snd=+!snd;music.write();launch.settings()},motion:()=>{music.reduce=!music.reduce;music.write();launch.settings()},
   help:()=>lab.dialog('ネムのあそびかた',`<div class="guide">${studio.face(-1,2)}画面を指でなぞって出発！</div>${journey.tasks.map(([t,h])=>block(t,h)).join('')}<p>研究所は安全地帯。その他から図鑑・研究所・設定を開けます。</p>`)
 });
 lab.pages.title=()=>launch.render();

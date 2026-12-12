@@ -54,10 +54,10 @@ async function main(){
       const render=draw, snapshot=normalizeSave(saveEnvelope());
       draw=()=>{};
       try{
-        for(const [i,r] of RR.entries()){
+        for(const silent of [false,true])for(const [i,r] of RR.entries()){
           const fail=reason=>{throw Error('Recipe '+i+' '+eq(r)+' '+reason)};
           newG();
-          E=[];G.rg=6;S='fuse';G.quickFx=false;
+          E=[];G.rg=6;S='fuse';G.quickFx=silent;
           const site=reactionFacilitySites()[0];
           G.px=site.x;G.py=site.y;
           F={s:[],c:0};
@@ -71,8 +71,9 @@ async function main(){
           forge.complete();
           const out=[...document.querySelectorAll('.births .beast')].map(el=>el.dataset.beast).sort();
           const wanted=Object.entries(r.o).flatMap(([k,n])=>Array(n).fill(k)).sort();
-          if(out.join()!==wanted.join())fail('art '+out);
-          if(r.i.H2===2&&r.o.H2O===2&&document.querySelectorAll('.waterBirth .births .beast').length!==2)fail('water');
+          if(silent&&document.querySelector('.fusionShow')?.closest('dialog[open]'))fail('skip');
+          if(!silent&&out.join()!==wanted.join())fail('art '+out);
+          if(!silent&&r.i.H2===2&&r.o.H2O===2&&document.querySelectorAll('.waterBirth .births .beast').length!==2)fail('water');
           lab.close();
           const data=normalizeSave(JSON.parse(localStorage.am1)).G;
           if(!data.rd[i]||materials.some(u=>data.r.some(m=>m.u===u)))fail('inputs');
@@ -101,7 +102,7 @@ async function main(){
       }
     }
     assert.deepEqual(errors,[]);
-    console.log('OK: title, guide, catalog, fusion, '+total+' recipes, offline continue, layout');
+    console.log('OK: title, guide, catalog, fusion, '+total+' recipes with and without the result sequence, offline continue, layout');
   } finally { await browser.close(); }
 }
 main().catch(e=>{console.error(e);process.exitCode=1}).finally(()=>server.close());

@@ -4,10 +4,10 @@
 .spriteArt{transform-origin:center 82%}
 .artWindow .beast,.detail-face .beast,.specimen-large .beast,.signal.large .beast,.fusionShow .beast,.bs .beast,#specimenArt .beast,.pose-j{--paint:var(--fine)}
 .beast.pose-a .spriteArt{animation:leap .35s ease-in both}
-.beast.pose-k .spriteArt{filter:grayscale(.88) brightness(.75);transform:translateY(9%) rotate(-19deg) scale(.84)}
+.u .pose-k .spriteArt{filter:grayscale(.6) brightness(.72)}
 .beast.pose-h .spriteArt{filter:sepia(.66) saturate(3) hue-rotate(315deg);animation:reel .29s both}
 .beast.pose-j .spriteArt{animation:cheer .58s cubic-bezier(.19,.74,.5,1) both}
-.beast.pose-f .spriteArt{transform:rotate(10deg);opacity:.55}
+.beast.pose-f .spriteArt{transform:scaleX(-1);opacity:.63}
 .spark{position:absolute;right:3%;top:3%;line-height:1;font-size:16px;color:#ffda73;font-weight:900;filter:drop-shadow(1px 2px 2px #23384c)}
 .pose-j .spark:before{content:"♥";color:#ffa995}
 .pose-k .spark:before{content:"zZ";color:#d4e8ff}
@@ -159,3 +159,44 @@ body:has(.proof) #app{margin-inline:auto}
 
 .openGallery{color:#a5f9e1;text-decoration:none;text-align:center;margin:8px auto 0;display:block;font-size:14px;padding:8px}
 .openGallery:hover{text-decoration:underline}
+
+#fv.walking .pl .beast.pose-n .spriteArt{background-image:var(--running)}
+#fv.walking .pl .ch{animation:none}
+body.motionOff #fv.walking .pl .beast.pose-n .spriteArt{background-image:var(--paint)}
+.portraitGrid .beast,.u .beast,.bs .beast,.displayRoom .beast,.pm-ic .beast{--paint:var(--small)}
+body.lowArt .spriteArt{--paint:var(--small)!important}
+.portraitGrid button[hidden]{display:none!important}
+.proof .studioFind{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px;margin-bottom:5px}
+.studioFind input,.studioFind select{width:100%;min-width:0;border:1px solid #507483;background:#112e41;border-radius:10px;padding:9px;color:#eaffff;font:inherit;font-size:16px}
+.studioFind input::placeholder{color:#a8c5d0;font-size:14px}
+#galleryCount{color:#a8d2d2}
+.labdlg .petStates{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px}
+.labdlg .petStates button{font-size:13px;padding:4px;min-width:0}
+.labdlg .petStates .major{color:#0b2532;background:#a3f6dd}
+.sentinel.pose-k .spriteArt{filter:grayscale(.8) brightness(.68)}
+.motionOff .pose-h .spriteArt{filter:sepia(.62) hue-rotate(300deg)}
+
+/* Timing for the separately illustrated poses on a discovery card. */
+@media (prefers-reduced-motion:no-preference){
+  body:not(.motionOff) .pet .pose-n .spriteArt{animation:resting 3.9s ease-in-out infinite}
+  body:not(.motionOff) .pet .pose-k .spark{animation:drowse 2.8s ease-in-out infinite}
+  .pet .pose-a .spriteArt{animation-duration:.68s}
+  [data-gesture=offer] .pet .pose-a .spriteArt{animation-name:offer}
+  [data-gesture=soar] .pet .pose-a .spriteArt{animation-name:soar}
+  [data-gesture=dive] .pet .pose-a .spriteArt{animation-name:dive}
+  [data-gesture=gleam] .pet .pose-a .spriteArt{animation-name:gleam}
+  [data-gesture=turn] .pet .pose-a .spriteArt{animation-name:turn}
+  [data-gesture=dive] .pet .pose-a .spark:before{content:'◌ ◯';color:#aeffff}
+  [data-gesture=gleam] .pet .pose-a .spark:before{content:'✧ ✦';color:#fff3c2}
+  @keyframes resting{50%{translate:0 -.8%;rotate:.65deg}}
+  @keyframes drowse{0%,100%{opacity:.68}50%{opacity:1;translate:0 -4px}}
+  @keyframes offer{30%{translate:0 3%;rotate:2deg}65%{translate:-2% -4%;rotate:-3deg}}
+  @keyframes soar{20%{translate:0 2%}65%{translate:2% -7%;rotate:4deg}}
+  @keyframes dive{25%{translate:3% 2%;rotate:6deg}65%{translate:-3% -5%;rotate:-5deg}}
+  @keyframes gleam{55%{filter:brightness(1.21) drop-shadow(0 0 6px #80eaf488)}}
+  @keyframes turn{25%{rotate:4deg}68%{rotate:-4deg}}
+}
+.proof .moodStrip button{padding-inline:3px}
+.proof .moodStrip button[aria-pressed=true]{border-color:#abfee1}
+.proof .portraitGrid button{scroll-margin-top:122px}
+.pet:focus-visible{outline:2px solid #ffe69b}

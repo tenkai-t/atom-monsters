@@ -5,7 +5,9 @@ const http = require('node:http');
 const fs = require('node:fs/promises');
 const path = require('node:path');
 const types = {'.js':'text/javascript','.css':'text/css','.html':'text/html','.webp':'image/webp','.svg':'image/svg+xml','.png':'image/png','.webmanifest':'application/manifest+json'};
+let disconnected=false;
 const server = http.createServer(async (req,res) => {
+  if(disconnected){res.writeHead(503).end();return}
   const url = new URL(req.url,'http://localhost');
   const file = url.pathname.replace(/\/$/,'/index.html');
   if (!/^\/atom-monsters\/(assets\/)?[\w.-]+$/.test(file) || !types[path.extname(file)]) {
@@ -29,7 +31,7 @@ async function main(){
     page.on('dialog',dialog=>dialog.accept());
     const click = command => page.locator('[data-a="lab:'+command+'"]:visible').first().click();
     const url='http://127.0.0.1:'+server.address().port+'/atom-monsters/';
-    page.setDefaultTimeout(7500);
+    page.setDefaultTimeout(30000);
     await page.goto(url+'#sheet');
     await page.waitForSelector('.portraitGrid button');
     const meta=await page.evaluate(async()=>{
@@ -43,19 +45,26 @@ async function main(){
           decoded[src]=image;
         }
         let img=decoded[src], w=img.width/nx,h=img.height/ny;
-        canvas.width=48;canvas.height=48;
-        ctx.drawImage(img,i%nx*w,Math.floor(i/nx)*h,w,h,0,0,48,48);
-        let alpha=ctx.getImageData(0,0,48,48).data.filter((_,j)=>j%4===3);
-        const n=alpha.filter(a=>a>80).length;
-        check(n>130&&n<2200,'empty or opaque',src,i,n);
+        for(const size of [32,48,96]){
+          canvas.width=size;canvas.height=size;
+          ctx.drawImage(img,i%nx*w,Math.floor(i/nx)*h,w,h,0,0,size,size);
+          const rgba=ctx.getImageData(0,0,size,size).data;
+          let n=0;
+          for(let px=3;px<rgba.length;px+=4)if(rgba[px]>80)n++;
+          check(n>size*size*.055&&n<size*size*.96,'empty or opaque',src,i,n);
+        }
       }
       for(const id of ids){
         const {i,sheet,name,move,look}=BESTIARY[id];
         check(M[id]&&name&&move&&look,'design',id);
         for(const state of 'njahkf')check(chr(id,state).includes('data-beast="'+id+'"')&&chr(id,state).includes('pose-'+state),'pose',id,state);
-        await validate(sheet,i,4,3);await validate(sheet+'-mini',i,4,3);
-        await validate('j'+sheet.slice(1),i,4,3);
-        check(chr(id,'j').includes('/j'+sheet.slice(1)+'.webp'),'joy',id);
+        for(const [pose,prefix] of Object.entries({n:'a',j:'j',a:'p',k:'k'})){
+          const key=prefix+sheet.slice(1);
+          await validate(key,i,4,3);
+          await validate(key+'-mini',i,4,3);
+          const markup=chr(id,pose);
+          check(markup.includes('--fine:url(./assets/'+key+'.webp)')&&markup.includes('--small:url(./assets/'+key+'-mini.webp)'),pose,id);
+        }
         check(!chr(id).includes('sentinel'),'unwanted boss',id);
       }
       check(studio.leaders.length===16,'boss count');
@@ -71,11 +80,20 @@ async function main(){
       }
       return [ids.length,actors.length,Object.keys(decoded).length]
     });
-    assert.deepEqual(meta.slice(0,2),[208,9]);
+    assert.deepEqual(meta,[208,9,161]);
     assert.deepEqual(await page.evaluate(()=>['A','B','C'].map(k=>Object.values(BESTIARY).filter(d=>d.kind===k).length)),[149,40,19]);
     console.log('Sprites, speakers, sheets',meta);
     assert.equal(await page.locator('.portraitGrid button').count(),meta[0]);
     assert.equal(await page.locator('.contact .castArt').count(),meta[1]*6);
+    for(const id of ['C','Co','CO','N','N2','H2O','H2O2','DME','Ag2SO4']){
+      await page.locator('#galleryQ').fill(id);
+      const results=await page.locator('.portraitGrid button:visible .beast').evaluateAll(els=>els.map(el=>el.dataset.beast));
+      assert.deepEqual(results,[id]);
+    }
+    await page.locator('#galleryQ').fill('');
+    await page.locator('#galleryKind').selectOption('C');
+    assert.equal(await page.locator('.portraitGrid button:visible').count(),19);
+    await page.locator('#galleryKind').selectOption('');
     await click('original');
     await page.locator('.sceneRef').evaluate(el=>el.decode());
     await click('guard.Na');
@@ -85,7 +103,7 @@ async function main(){
       await page.setViewportSize({width,height:780});
       const sizes=await page.evaluate(()=>{
         const x=[];
-        for(const state of ['n','tiny','black']){
+        for(const state of ['n','tiny','black','a','j','k','f','h']){
           studio.gallery(state);
           const grid=document.querySelector('.portraitGrid');
           if(![...grid.querySelectorAll('.spriteArt')].every(item=>getComputedStyle(item).backgroundImage.includes('-mini.webp')))x.push('source '+state);
@@ -100,8 +118,22 @@ async function main(){
     await click('entry.H');
     await click('pet.H');
     assert.equal(await page.locator('.artWindow .pose-j').count(),1);
+    for(const [pose,src] of [['a','p1'],['k','k1'],['n','a1'],['j','j1']]){
+      await click('petPose.H.'+pose);
+      const image=await page.locator('.pet .pose-'+pose+' .spriteArt').evaluate(el=>getComputedStyle(el).backgroundImage);
+      assert.ok(image.includes('/'+src+'.webp'),image);
+    }
     await click('close');
     await page.goto(url+'?test=1');
+    await click('settings');await click('artLite');await click('motion');await click('close');
+    await page.reload();
+    assert.ok(await page.evaluate(()=>document.body.matches('.motionOff.lowArt')));
+    await page.goto(url+'?lite#sheet');
+    await click('entry.H');
+    await click('petPose.H.a');
+    assert.ok(await page.locator('.pet .spriteArt').evaluate(el=>getComputedStyle(el).backgroundImage.includes('p1-mini.webp')));
+    await page.goto(url+'?test=2');
+    await click('settings');await click('artLite');await click('motion');await click('close');
     await click('begin');await click('skip');
     const actors=await page.evaluate(()=>{
       let found=[];
@@ -182,15 +214,27 @@ async function main(){
       }finally{installSave(snapshot);save();draw()}
     });
     assert.equal(battles,16);
-    await page.waitForFunction(()=>!!navigator.serviceWorker.controller);
-    await page.context().setOffline(true);
-    const count=await page.evaluate(async()=>{
-      const groups=Array.from(new Set(Object.values(BESTIARY).map(d=>d.sheet)));
-      for(const k of groups){
-        let pic=new Image();pic.src='./assets/'+k+'.webp';await pic.decode()
+    // A new player has only seen the title when the connection is lost.
+    const fresh=await browser.newContext({viewport:{width:390,height:844},isMobile:true});
+    const offline=await fresh.newPage();
+    offline.on('pageerror',err=>errors.push(err.message));
+    await offline.goto(url);
+    await offline.waitForFunction(()=>!!navigator.serviceWorker.controller);
+    disconnected=true;
+    await fresh.setOffline(true);
+    await offline.goto(url+'?offline#sheet');
+    await offline.waitForSelector('.portraitGrid button');
+    const count=await offline.evaluate(async()=>{
+      const groups=Array.from(new Set(Object.values(BESTIARY).map(d=>d.sheet.slice(1))));
+      const packs=[...groups.flatMap(i=>['a','j','p','k'].map(k=>k+i)),'b1','b2'];
+      for(const key of packs){
+        const pic=new Image();pic.src='./assets/'+key+'.webp';await pic.decode();
+        if(pic.naturalWidth!==4*('ab'.includes(key[0])?112:88))throw Error('offline '+key+' '+pic.naturalWidth);
       }
-      return groups.length
+      return packs.length
     });
+    assert.equal(count,78);
+    await fresh.close();
     assert.deepEqual(errors,[]);
     console.log('OK: all registered species, portraits, expressions, scenes, sizes and offline art',count);
   } finally {await browser.close()}

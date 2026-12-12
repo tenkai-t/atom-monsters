@@ -4,6 +4,14 @@
 
 元素を仲間にして、配合や地域調査に挑む日本語の一人用RPGです。ログインやビルドは不要です。
 
+## 結晶の草原　LAB 3.6
+
+[仲間のアトリエ](https://tenkai-t.github.io/atom-monsters/#sheet)　・　[変更前後の画面と検証記録](docs/character-review.md)　・　[全208種の照合表](docs/art-progress.csv)
+
+タイトルから全208種の通常・喜び・しぐさ・休息、ネムと8人の表情、8章の守り手を見られます。アトリエには未発見の仲間も出ます。物語の中で出会いたい場合は冒険から始めてください。
+
+原画を見たいときは「原画と見比べる」、輪郭で仲間を当てたいときは「影絵」を選んでください。カードの絵をタップすると仲間が喜びます。通信量を抑えたいときは「設定」で「軽量イラスト」をオンにできます。
+
 ## はじめの一歩
 
 1. 「はじめから」を選んで、案内ロボのネムをタップ。フィールドを指でなぞるか、PCの矢印・WASDキーで移動できます。
@@ -47,6 +55,15 @@ Node.js と Playwright の Chromium を使います。テストは専用のロ�
 npm install --no-save --package-lock=false playwright
 npx playwright install chromium
 node tests/smoke.cjs
+node tests/art.cjs
 ```
 
-新規開始、周期表、配合のキャンセルと実行、全レシピの素材・触媒・結果と保存、オフラインでの再開、画面幅4条件を確認します。既存の Chromium を使う場合は環境変数 `CHROMIUM_PATH` で実行ファイルを指定できます。
+新規開始、周期表、配合のキャンセルと実行、全レシピの素材・触媒・結果と保存、オフラインでの再開、複数の画面幅、全種の4つの姿、会話と遠隔調査、ボス16戦、通信が途切れたときの画像を確認します。既存の Chromium を使う場合は環境変数 `CHROMIUM_PATH` で実行ファイルを指定できます。
+
+旧版からの移行を確認するには、v2.10のファイルを一時フォルダに展開して使用します。検証用の記録はブラウザ内で作ります。
+
+```sh
+previous=$(mktemp -d)
+git archive 5e10a60c86295793589fc990c5f63b5d8cb7d4bc | tar -x -C "$previous"
+node tests/upgrade.cjs "$previous"
+```

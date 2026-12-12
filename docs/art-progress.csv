@@ -1,0 +1,209 @@
+﻿番号,既存ID,愛称,段階,分類,設定上の目印,しぐさ,通常原画・透過,喜び,行動,休息,行,列,守り手原画と枠,確認内容と調整,表示確認,検証方法
+1,H,ハクモ,1,A,乳白の子ウサギ。ミント色の垂れ耳と巻き毛,片耳だけ立てて宙に跳ねる,assets/a1.webp,assets/j1.webp,assets/p1.webp,assets/k1.webp,1,1,,ミント色の左右の耳。Li の紅い葉尾と比較,Chromium / 32・48・96px,tests/art.cjs / 通常・軽量・オフライン
+2,O,オキュ,1,A,サンゴ色の丸い小鳥。後ろへ流れる赤い冠羽,胸を張って風を送る,assets/a1.webp,assets/j1.webp,assets/p1.webp,assets/k1.webp,1,2,,冠羽と翼を分離。H2O の赤い冠羽と比較,Chromium / 32・48・96px,tests/art.cjs / 通常・軽量・オフライン
+3,H2O,ミナモ,1,A,水色のカワウソ。先がミント色の白い両耳と赤い冠羽,透けた波の尾で水玉を弾く,assets/a1.webp,assets/j1.webp,assets/p1.webp,assets/k1.webp,1,3,,耳と冠羽。H2O2 と比較、配合の結果を2体表示,Chromium / 32・48・96px,tests/art.cjs / 通常・軽量・オフライン
+4,Li,リチル,1,A,銀灰のモモンガ。紅の葉尾と額の菱形,小さな結晶を両手で差し出す,assets/a1.webp,assets/j1.webp,assets/p1.webp,assets/k1.webp,1,4,,銀灰の体、飛膜と赤い葉尾。H と比較,Chromium / 32・48・96px,tests/art.cjs / 通常・軽量・オフライン
+5,Na,ナトレオ,1,B,銀白の獅子。金のたてがみと頬の二本線,風上を向き金の毛束が波打つ,assets/a1.webp,assets/j1.webp,assets/p1.webp,assets/k1.webp,2,1,assets/b1.webp #2,成獣に寄り過ぎた通常立ち絵を子獅子へ変更。頬の二本線、金の毛束を残す,Chromium / 32・48・96px,tests/art.cjs / 通常・軽量・オフライン
+6,Cl,クロリ,1,A,若草のイタチ。四角い襟と透けた葉尾,襟を立てて草むらをのぞく,assets/a1.webp,assets/j1.webp,assets/p1.webp,assets/k1.webp,2,2,,外形に合わせて余白を調整。4姿の一覧と照合,Chromium / 32・48・96px,tests/art.cjs / 通常・軽量・オフライン
+7,K,カリノ,1,A,薄紫のカンガルー。長い後ろ足と稲穂の尾,尾で体を支え両足を浮かす,assets/a1.webp,assets/j1.webp,assets/p1.webp,assets/k1.webp,2,3,assets/b1.webp #1,外形に合わせて余白を調整。4姿の一覧と照合,Chromium / 32・48・96px,tests/art.cjs / 通常・軽量・オフライン
+8,Fe,フェルガ,1,A,鋼のサイ。台形の肩板とまっすぐな鼻角,前足で地を一度踏み固める,assets/a1.webp,assets/j1.webp,assets/p1.webp,assets/k1.webp,2,4,,外形に合わせて余白を調整。4姿の一覧と照合,Chromium / 32・48・96px,tests/art.cjs / 通常・軽量・オフライン
+9,H2,ハクモペア,1,A,白とミントの双子ウサギ。耳で結ぶ輪,息を合わせて一緒に跳ねる,assets/a1.webp,assets/j1.webp,assets/p1.webp,assets/k1.webp,3,1,,外形に合わせて余白を調整。4姿の一覧と照合,Chromium / 32・48・96px,tests/art.cjs / 通常・軽量・オフライン
+10,O2,オキュリオ,1,A,紅の双鳥。重なる翼が大きな一枚羽を描く,交互に羽ばたき風を渡す,assets/a1.webp,assets/j1.webp,assets/p1.webp,assets/k1.webp,3,2,,外形に合わせて余白を調整。4姿の一覧と照合,Chromium / 32・48・96px,tests/art.cjs / 通常・軽量・オフライン
+11,NaCl,シオレオ,1,A,白い立方晶の子獅子。若草の襟と金の耳先,前足で立方体をそろえる,assets/a1.webp,assets/j1.webp,assets/p1.webp,assets/k1.webp,3,3,,外形に合わせて余白を調整。4姿の一覧と照合,Chromium / 32・48・96px,tests/art.cjs / 通常・軽量・オフライン
+12,Au,オルディア,1,B,金箔の大鷲。扇状の翼と深紺の胸羽,翼を打ち金の薄片を舞わせる,assets/a1.webp,assets/j1.webp,assets/p1.webp,assets/k1.webp,3,4,,広い翼と紺の胸。Na と比較,Chromium / 32・48・96px,tests/art.cjs / 通常・軽量・オフライン
+13,He,フワリン,2,A,蜜色の風船クラゲ。雲の房を垂らす,傘を膨らませて少し浮く,assets/a2.webp,assets/j2.webp,assets/p2.webp,assets/k2.webp,1,1,,外形に合わせて余白を調整。4姿の一覧と照合,Chromium / 32・48・96px,tests/art.cjs / 通常・軽量・オフライン
+14,C,クロムク,2,A,黒鉛の子グマ。背にひと粒の透明な結晶,前足で地面に丸を描く,assets/a2.webp,assets/j2.webp,assets/p2.webp,assets/k2.webp,1,2,,外形に合わせて余白を調整。4姿の一覧と照合,Chromium / 32・48・96px,tests/art.cjs / 通常・軽量・オフライン
+15,N,ニトル,2,A,紺紫の子フクロウ。三日月の眉と短い翼,片目を開けてうたた寝する,assets/a2.webp,assets/j2.webp,assets/p2.webp,assets/k2.webp,1,3,,外形に合わせて余白を調整。4姿の一覧と照合,Chromium / 32・48・96px,tests/art.cjs / 通常・軽量・オフライン
+16,F,フィルル,2,A,淡いレモン色のフェネック。帆のような耳,左右の耳で別々の音を追う,assets/a2.webp,assets/j2.webp,assets/p2.webp,assets/k2.webp,1,4,,外形に合わせて余白を調整。4姿の一覧と照合,Chromium / 32・48・96px,tests/art.cjs / 通常・軽量・オフライン
+17,Ne,ネオンテ,2,A,宵色のヤモリ。背筋から尾に走る赤橙の線,指先から順番に光らせる,assets/a2.webp,assets/j2.webp,assets/p2.webp,assets/k2.webp,2,1,,外形に合わせて余白を調整。4姿の一覧と照合,Chromium / 32・48・96px,tests/art.cjs / 通常・軽量・オフライン
+18,Mg,マグリ,2,A,白銀の子ヤギ。葉を巻いた渦角,蹄で小さな白い光を散らす,assets/a2.webp,assets/j2.webp,assets/p2.webp,assets/k2.webp,2,2,,外形に合わせて余白を調整。4姿の一覧と照合,Chromium / 32・48・96px,tests/art.cjs / 通常・軽量・オフライン
+19,Al,アルフィ,2,A,薄銀のムササビ。折り紙のような滑空膜,膜をたたんで細身になる,assets/a2.webp,assets/j2.webp,assets/p2.webp,assets/k2.webp,2,3,assets/b1.webp #7,外形に合わせて余白を調整。4姿の一覧と照合,Chromium / 32・48・96px,tests/art.cjs / 通常・軽量・オフライン
+20,Si,ケイロ,2,C,砂色のセンザンコウ。銀の鱗に細い回路模様,鱗を順に起こして合図する,assets/a2.webp,assets/j2.webp,assets/p2.webp,assets/k2.webp,2,4,,外形に合わせて余白を調整。4姿の一覧と照合,Chromium / 32・48・96px,tests/art.cjs / 通常・軽量・オフライン
+21,P,リンポ,2,A,朱色のホタル。松ぼっくり形の尾灯,尾を三拍子で明滅させる,assets/a2.webp,assets/j2.webp,assets/p2.webp,assets/k2.webp,3,1,,外形に合わせて余白を調整。4姿の一覧と照合,Chromium / 32・48・96px,tests/art.cjs / 通常・軽量・オフライン
+22,S,イオマル,2,A,山吹色のサンショウウオ。背に山形の結晶,暖かな岩へお腹をつける,assets/a2.webp,assets/j2.webp,assets/p2.webp,assets/k2.webp,3,2,,外形に合わせて余白を調整。4姿の一覧と照合,Chromium / 32・48・96px,tests/art.cjs / 通常・軽量・オフライン
+23,Ca,カルネ,2,A,象牙色の子ジカ。貝殻が枝分かれした角,貝の角を鳴らして挨拶する,assets/a2.webp,assets/j2.webp,assets/p2.webp,assets/k2.webp,3,3,,外形に合わせて余白を調整。4姿の一覧と照合,Chromium / 32・48・96px,tests/art.cjs / 通常・軽量・オフライン
+24,Cu,コッパ,2,A,赤銅のカメ。甲羅を横切る太い渦巻き線,首を伸ばすと渦が光る,assets/a2.webp,assets/j2.webp,assets/p2.webp,assets/k2.webp,3,4,,外形に合わせて余白を調整。4姿の一覧と照合,Chromium / 32・48・96px,tests/art.cjs / 通常・軽量・オフライン
+25,Zn,ジンクル,2,A,青灰のアルマジロ。屋根形の重なる外套,鼻先だけ出して丸くなる,assets/a3.webp,assets/j3.webp,assets/p3.webp,assets/k3.webp,1,1,,外形に合わせて余白を調整。4姿の一覧と照合,Chromium / 32・48・96px,tests/art.cjs / 通常・軽量・オフライン
+26,CO2,スミツバサ,2,A,黒晶の翼獣。左右に一枚ずつ赤い羽扇,翼を横一直線に伸ばす,assets/a3.webp,assets/j3.webp,assets/p3.webp,assets/k3.webp,1,2,,左右の羽扇。CO と比較,Chromium / 32・48・96px,tests/art.cjs / 通常・軽量・オフライン
+27,NH3,ミツハネ,2,A,紺の幼鳥。頭のまわりに三つの白い羽房,三つの房を傘のように開く,assets/a3.webp,assets/j3.webp,assets/p3.webp,assets/k3.webp,1,3,,外形に合わせて余白を調整。4姿の一覧と照合,Chromium / 32・48・96px,tests/art.cjs / 通常・軽量・オフライン
+28,CH4,メタポン,2,A,黒い丸顔のタヌキ。四方に白い雲の足袋,四つの足袋で宙返りする,assets/a3.webp,assets/j3.webp,assets/p3.webp,assets/k3.webp,1,4,assets/b1.webp #3,外形に合わせて余白を調整。4姿の一覧と照合,Chromium / 32・48・96px,tests/art.cjs / 通常・軽量・オフライン
+29,Fe2O3,ベンガルド,2,B,赤褐色の鎧巨獣。双肩の鉄板と三つの背峰,踏み込むと背峰がせり上がる,assets/a3.webp,assets/j3.webp,assets/p3.webp,assets/k3.webp,2,1,assets/b1.webp #8,外形に合わせて余白を調整。4姿の一覧と照合,Chromium / 32・48・96px,tests/art.cjs / 通常・軽量・オフライン
+30,NaOH,ナトリム,2,A,金の耳の白い山猫。頬に紅の羽と白い房,前足で長いひげを整える,assets/a3.webp,assets/j3.webp,assets/p3.webp,assets/k3.webp,2,2,,外形に合わせて余白を調整。4姿の一覧と照合,Chromium / 32・48・96px,tests/art.cjs / 通常・軽量・オフライン
+31,C2H4,エチカ,2,A,双葉の背を持つ果実色のリス。四つの白い爪,尾先で青い実をくるりと回す,assets/a3.webp,assets/j3.webp,assets/p3.webp,assets/k3.webp,2,3,,外形に合わせて余白を調整。4姿の一覧と照合,Chromium / 32・48・96px,tests/art.cjs / 通常・軽量・オフライン
+32,C2H5OH,エトリス,2,B,琥珀の蔓竜。連なる黒い二節と尾端の紅白の房,長い尾で露を一滴すくう,assets/a3.webp,assets/j3.webp,assets/p3.webp,assets/k3.webp,2,4,assets/b1.webp #4,尾の端の房。第7章で DME と比較,Chromium / 32・48・96px,tests/art.cjs / 通常・軽量・オフライン
+33,DME,エミルナ,2,A,赤い鳥の胸を中心に黒い毛玉が左右に並ぶ,翼の毛玉を天秤のように揺らす,assets/a3.webp,assets/j3.webp,assets/p3.webp,assets/k3.webp,3,1,,胸の左右の黒い房。第7章で C2H5OH と比較,Chromium / 32・48・96px,tests/art.cjs / 通常・軽量・オフライン
+34,MgO,マシロカ,2,A,白磁の子ヤギ。角の間に小さな紅の羽,角から白い雲をほぐす,assets/a3.webp,assets/j3.webp,assets/p3.webp,assets/k3.webp,3,2,,外形に合わせて余白を調整。4姿の一覧と照合,Chromium / 32・48・96px,tests/art.cjs / 通常・軽量・オフライン
+35,SiO2,セキエル,2,A,水晶の背を持つヤマアラシ。対の紅い耳石,背の水晶で光を二つに分ける,assets/a3.webp,assets/j3.webp,assets/p3.webp,assets/k3.webp,3,3,,外形に合わせて余白を調整。4姿の一覧と照合,Chromium / 32・48・96px,tests/art.cjs / 通常・軽量・オフライン
+36,H2S,ユノモ,2,A,黄の湯けむりイモリ。白く丸い二つの頬房,頬の房から薄雲がほどける,assets/a3.webp,assets/j3.webp,assets/p3.webp,assets/k3.webp,3,4,,外形に合わせて余白を調整。4姿の一覧と照合,Chromium / 32・48・96px,tests/art.cjs / 通常・軽量・オフライン
+37,SO2,イオルド,2,A,黄の山形フクロモモンガ。二枚の赤い飛膜,岩場を折れ線状に滑空する,assets/a4.webp,assets/j4.webp,assets/p4.webp,assets/k4.webp,1,1,,外形に合わせて余白を調整。4姿の一覧と照合,Chromium / 32・48・96px,tests/art.cjs / 通常・軽量・オフライン
+38,CaO,カルホーン,2,A,白亜の子サイ。渦巻く貝角に一条の紅,鼻角で地面を掘り起こす,assets/a4.webp,assets/j4.webp,assets/p4.webp,assets/k4.webp,1,2,,外形に合わせて余白を調整。4姿の一覧と照合,Chromium / 32・48・96px,tests/art.cjs / 通常・軽量・オフライン
+39,KCl,カリリィ,2,A,薄紫の長脚ウサギ。角張った若葉のマント,畝をひとまたぎに跳び越す,assets/a4.webp,assets/j4.webp,assets/p4.webp,assets/k4.webp,1,3,,外形に合わせて余白を調整。4姿の一覧と照合,Chromium / 32・48・96px,tests/art.cjs / 通常・軽量・オフライン
+40,CuO,クロガメ,2,A,墨色の平甲羅。断面の銅線と赤い尾びれ,甲羅を傾け赤銅の縁を見せる,assets/a4.webp,assets/j4.webp,assets/p4.webp,assets/k4.webp,1,4,,暗い平甲と赤いひれ。Cu2O と比較,Chromium / 32・48・96px,tests/art.cjs / 通常・軽量・オフライン
+41,N2,ニトロロ,2,A,紺の双子フクロウ。三本の紐で結ぶ止まり木,片方が眠る間に片方が見張る,assets/a4.webp,assets/j4.webp,assets/p4.webp,assets/k4.webp,2,1,,外形に合わせて余白を調整。4姿の一覧と照合,Chromium / 32・48・96px,tests/art.cjs / 通常・軽量・オフライン
+42,Cl2,リーフロウ,2,A,黄緑の双イタチ。ひし形に絡む二本の葉尾,一周して鼻と鼻を合わせる,assets/a4.webp,assets/j4.webp,assets/p4.webp,assets/k4.webp,2,2,assets/b1.webp #5,外形に合わせて余白を調整。4姿の一覧と照合,Chromium / 32・48・96px,tests/art.cjs / 通常・軽量・オフライン
+43,CuCl2,ミドリコア,2,A,青緑の箱ガメ。銅色の渦と四角い双ひれ,ひれで波紋を四角く押し広げる,assets/a4.webp,assets/j4.webp,assets/p4.webp,assets/k4.webp,2,3,,外形に合わせて余白を調整。4姿の一覧と照合,Chromium / 32・48・96px,tests/art.cjs / 通常・軽量・オフライン
+44,CO,スミヒト,2,A,黒曜の短尾獣。額に一枚の赤い羽飾り,額の羽をすっと寝かせる,assets/a4.webp,assets/j4.webp,assets/p4.webp,assets/k4.webp,2,4,,赤い一枚羽。CO2 と比較,Chromium / 32・48・96px,tests/art.cjs / 通常・軽量・オフライン
+45,CH3OH,メチノ,2,A,黒い小熊。白い四肢と紅白の一房を持つ短尾,後ろ向きに尾の房を見せる,assets/a4.webp,assets/j4.webp,assets/p4.webp,assets/k4.webp,3,1,,外形に合わせて余白を調整。4姿の一覧と照合,Chromium / 32・48・96px,tests/art.cjs / 通常・軽量・オフライン
+46,F2,フィルジェ,2,B,淡黄の双頭キツネ。二つの帆耳と長い共有尾,二つの顔で左右を同時に見る,assets/a4.webp,assets/j4.webp,assets/p4.webp,assets/k4.webp,3,2,assets/b1.webp #6,外形に合わせて余白を調整。4姿の一覧と照合,Chromium / 32・48・96px,tests/art.cjs / 通常・軽量・オフライン
+47,LiF,リフレア,2,A,透明な帆を広げる紅尾のモモンガ。蜜色の耳,日差しを帆で一点に集める,assets/a4.webp,assets/j4.webp,assets/p4.webp,assets/k4.webp,3,3,,外形に合わせて余白を調整。4姿の一覧と照合,Chromium / 32・48・96px,tests/art.cjs / 通常・軽量・オフライン
+48,Al2O3,コランディア,2,B,紅と蒼の結晶翼を持つ白い竜。三連の宝冠,左右の翼を開き光の門を作る,assets/a4.webp,assets/j4.webp,assets/p4.webp,assets/k4.webp,3,4,assets/b2.webp #8,外形に合わせて余白を調整。4姿の一覧と照合,Chromium / 32・48・96px,tests/art.cjs / 通常・軽量・オフライン
+49,ZnO,シロガサ,2,A,白い日傘のアルマジロ。薄紅の縁取り,甲羅を開き仲間へ影を作る,assets/a5.webp,assets/j5.webp,assets/p5.webp,assets/k5.webp,1,1,,外形に合わせて余白を調整。4姿の一覧と照合,Chromium / 32・48・96px,tests/art.cjs / 通常・軽量・オフライン
+50,PH3,リンファ,2,A,羽房を三つ持つ朱のランタン虫。白い触角,三つの房で明かりを覆う,assets/a5.webp,assets/j5.webp,assets/p5.webp,assets/k5.webp,1,2,assets/b2.webp #7,外形に合わせて余白を調整。4姿の一覧と照合,Chromium / 32・48・96px,tests/art.cjs / 通常・軽量・オフライン
+51,HF,フワッフ,2,A,白い長耳を一本立てた精霊。レモン色の尾巻き,耳で尾をくるんで小さくなる,assets/a5.webp,assets/j5.webp,assets/p5.webp,assets/k5.webp,1,3,,外形に合わせて余白を調整。4姿の一覧と照合,Chromium / 32・48・96px,tests/art.cjs / 通常・軽量・オフライン
+52,ZnCl2,ジンクレーン,2,C,鋼青の甲獣。左右に緑の角形つかみ手,二つの留め具で結晶を運ぶ,assets/a5.webp,assets/j5.webp,assets/p5.webp,assets/k5.webp,1,4,assets/b2.webp #5,外形に合わせて余白を調整。4姿の一覧と照合,Chromium / 32・48・96px,tests/art.cjs / 通常・軽量・オフライン
+53,H2CO3,ラムネア,2,B,透明な泡をまとう黒真珠の海馬。三枚の赤いひれ,白い双耳で泡の輪を作る,assets/a5.webp,assets/j5.webp,assets/p5.webp,assets/k5.webp,2,1,assets/b2.webp #4,外形に合わせて余白を調整。4姿の一覧と照合,Chromium / 32・48・96px,tests/art.cjs / 通常・軽量・オフライン
+54,SO3,トライオ,2,A,黄のヒトデの精。三枚の赤い三角ひれ,ひれを回して風車になる,assets/a5.webp,assets/j5.webp,assets/p5.webp,assets/k5.webp,2,2,,外形に合わせて余白を調整。4姿の一覧と照合,Chromium / 32・48・96px,tests/art.cjs / 通常・軽量・オフライン
+55,H2SO4,イオヴェール,2,B,金の胴を持つ四翼の海蛇。白い対の長いひげ,四枚の紅翼を天蓋のように広げる,assets/a5.webp,assets/j5.webp,assets/p5.webp,assets/k5.webp,2,3,assets/b2.webp #6,外形に合わせて余白を調整。4姿の一覧と照合,Chromium / 32・48・96px,tests/art.cjs / 通常・軽量・オフライン
+56,NO,ニトピィ,2,A,夜紺の小鳥。一本の緋色の風見羽,根元から風見羽を起こす,assets/a5.webp,assets/j5.webp,assets/p5.webp,assets/k5.webp,2,4,,外形に合わせて余白を調整。4姿の一覧と照合,Chromium / 32・48・96px,tests/art.cjs / 通常・軽量・オフライン
+57,NO2,アカバネ,2,A,茶褐色のミミズク。左右へ張る赤い眉羽,眉羽を下げて霧に身を隠す,assets/a5.webp,assets/j5.webp,assets/p5.webp,assets/k5.webp,3,1,assets/b2.webp #1,外形に合わせて余白を調整。4姿の一覧と照合,Chromium / 32・48・96px,tests/art.cjs / 通常・軽量・オフライン
+58,H2O2,フタナミ,2,A,白い二房と赤い双冠を持つ長胴の水イタチ,二つの冠から泡が交互に上がる,assets/a5.webp,assets/j5.webp,assets/p5.webp,assets/k5.webp,3,2,assets/b2.webp #3,長い胴、双冠。H2O と比較,Chromium / 32・48・96px,tests/art.cjs / 通常・軽量・オフライン
+59,O3,オゾレイ,2,B,青紫の三冠鳥。弓なりに並ぶ三つの紅色の羽冠,大翼で頭上を覆い空を描く,assets/a5.webp,assets/j5.webp,assets/p5.webp,assets/k5.webp,3,3,assets/b2.webp #2,外形に合わせて余白を調整。4姿の一覧と照合,Chromium / 32・48・96px,tests/art.cjs / 通常・軽量・オフライン
+60,HCl,クロミント,2,A,白い長耳と黄緑の角襟を持つ細身のテン,白い耳で襟の角をなでる,assets/a5.webp,assets/j5.webp,assets/p5.webp,assets/k5.webp,3,4,,外形に合わせて余白を調整。4姿の一覧と照合,Chromium / 32・48・96px,tests/art.cjs / 通常・軽量・オフライン
+61,Ag,アルジェ,2,B,銀狼。月形の耳と薄青く透ける背毛,遠吠えに合わせ銀の弧を描く,assets/a6.webp,assets/j6.webp,assets/p6.webp,assets/k6.webp,1,1,,外形に合わせて余白を調整。4姿の一覧と照合,Chromium / 32・48・96px,tests/art.cjs / 通常・軽量・オフライン
+62,Pt,プラティナ,2,B,白金の伝説竜。透けた翼膜と三叉の冠,頭を下げて翼で仲間を包む,assets/a6.webp,assets/j6.webp,assets/p6.webp,assets/k6.webp,1,2,,外形に合わせて余白を調整。4姿の一覧と照合,Chromium / 32・48・96px,tests/art.cjs / 通常・軽量・オフライン
+63,Be,ミラベル,3,A,六角鏡の背板を持つ淡青のヤマネ,背中で星を映して振り返る,assets/a7.webp,assets/j7.webp,assets/p7.webp,assets/k7.webp,1,1,,外形に合わせて余白を調整。4姿の一覧と照合,Chromium / 32・48・96px,tests/art.cjs / 通常・軽量・オフライン
+64,B,ホウリィ,3,A,ガラスの扇を広げた青緑のトカゲ,首の扇越しに空を透かす,assets/a7.webp,assets/j7.webp,assets/p7.webp,assets/k7.webp,1,2,,外形に合わせて余白を調整。4姿の一覧と照合,Chromium / 32・48・96px,tests/art.cjs / 通常・軽量・オフライン
+65,Ar,アルノ,3,A,藤色のマナティー。丸い泡の外套,泡の中で横向きに眠る,assets/a7.webp,assets/j7.webp,assets/p7.webp,assets/k7.webp,1,3,,外形に合わせて余白を調整。4姿の一覧と照合,Chromium / 32・48・96px,tests/art.cjs / 通常・軽量・オフライン
+66,Sc,スカイラ,3,A,水色のツバメ。二股の長い尾と銀の翼端,尾で空に細い弧を引く,assets/a7.webp,assets/j7.webp,assets/p7.webp,assets/k7.webp,1,4,,外形に合わせて余白を調整。4姿の一覧と照合,Chromium / 32・48・96px,tests/art.cjs / 通常・軽量・オフライン
+67,Ti,チタルク,3,B,軽装の鎧をまとう蒼銀の一角馬,前脚を上げて静かに着地する,assets/a7.webp,assets/j7.webp,assets/p7.webp,assets/k7.webp,2,1,,外形に合わせて余白を調整。4姿の一覧と照合,Chromium / 32・48・96px,tests/art.cjs / 通常・軽量・オフライン
+68,V,ヴァニ,3,A,五色の襟を扇状に持つカメレオン,視線と逆向きに襟を開く,assets/a7.webp,assets/j7.webp,assets/p7.webp,assets/k7.webp,2,2,,外形に合わせて余白を調整。4姿の一覧と照合,Chromium / 32・48・96px,tests/art.cjs / 通常・軽量・オフライン
+69,Cr,クロガタ,3,A,鏡面の銀角を持つクワガタ。腹は深緑,角で木漏れ日を跳ね返す,assets/a7.webp,assets/j7.webp,assets/p7.webp,assets/k7.webp,2,3,,外形に合わせて余白を調整。4姿の一覧と照合,Chromium / 32・48・96px,tests/art.cjs / 通常・軽量・オフライン
+70,Mn,マンモア,3,A,葡萄色の小象。石粒の列が太い眉を作る,長い鼻で小石を積み上げる,assets/a7.webp,assets/j7.webp,assets/p7.webp,assets/k7.webp,2,4,,外形に合わせて余白を調整。4姿の一覧と照合,Chromium / 32・48・96px,tests/art.cjs / 通常・軽量・オフライン
+71,Co,コバルトン,3,A,瑠璃色のペンギン。白い胸に筆跡の帯,翼を筆のように振り上げる,assets/a7.webp,assets/j7.webp,assets/p7.webp,assets/k7.webp,3,1,,外形に合わせて余白を調整。4姿の一覧と照合,Chromium / 32・48・96px,tests/art.cjs / 通常・軽量・オフライン
+72,Ni,ニケル,3,C,銀緑のビーバー。丸い硬貨を重ねた尾,尾の円盤を一枚ずつ回す,assets/a7.webp,assets/j7.webp,assets/p7.webp,assets/k7.webp,3,2,,外形に合わせて余白を調整。4姿の一覧と照合,Chromium / 32・48・96px,tests/art.cjs / 通常・軽量・オフライン
+73,Ga,ガリュン,3,A,銀のカワウソ。しずく形の柔らかな手袋,掌の銀の玉をころがす,assets/a7.webp,assets/j7.webp,assets/p7.webp,assets/k7.webp,3,3,,外形に合わせて余白を調整。4姿の一覧と照合,Chromium / 32・48・96px,tests/art.cjs / 通常・軽量・オフライン
+74,Ge,ゲルモ,3,C,茶金のモグラ。両目に広い一枚レンズ,土から出て焦点を合わせる,assets/a7.webp,assets/j7.webp,assets/p7.webp,assets/k7.webp,3,4,,外形に合わせて余白を調整。4姿の一覧と照合,Chromium / 32・48・96px,tests/art.cjs / 通常・軽量・オフライン
+75,As,アスミカ,3,A,灰紫のヤマアラシ。菱形の幅広の背針,波のように背針を寝かす,assets/a8.webp,assets/j8.webp,assets/p8.webp,assets/k8.webp,1,1,,外形に合わせて余白を調整。4姿の一覧と照合,Chromium / 32・48・96px,tests/art.cjs / 通常・軽量・オフライン
+76,Se,セレナ,3,A,暗赤色の昼行性のヤマネコ。日輪の瞳,ひなたへ両頬を向ける,assets/a8.webp,assets/j8.webp,assets/p8.webp,assets/k8.webp,1,2,,外形に合わせて余白を調整。4姿の一覧と照合,Chromium / 32・48・96px,tests/art.cjs / 通常・軽量・オフライン
+77,Br,ブローニ,3,A,赤褐色のタコ。外套から長い二本の飾り腕,腕で渦を作ってほどく,assets/a8.webp,assets/j8.webp,assets/p8.webp,assets/k8.webp,1,3,,外形に合わせて余白を調整。4姿の一覧と照合,Chromium / 32・48・96px,tests/art.cjs / 通常・軽量・オフライン
+78,Kr,クリプル,3,A,透明な翼のアゲハ。紺の縁に星の窓,羽を閉じて背景に溶け込む,assets/a8.webp,assets/j8.webp,assets/p8.webp,assets/k8.webp,1,4,,外形に合わせて余白を調整。4姿の一覧と照合,Chromium / 32・48・96px,tests/art.cjs / 通常・軽量・オフライン
+79,Rb,ルビッタ,3,A,深紅のトビネズミ。跳ねる細い筆尾,三歩目だけ高く飛び上がる,assets/a8.webp,assets/j8.webp,assets/p8.webp,assets/k8.webp,2,1,,外形に合わせて余白を調整。4姿の一覧と照合,Chromium / 32・48・96px,tests/art.cjs / 通常・軽量・オフライン
+80,Sr,ストレア,3,A,紅のフラミンゴ。星形の羽を扇状に束ねる,片足でくるりと回る,assets/a8.webp,assets/j8.webp,assets/p8.webp,assets/k8.webp,2,2,,外形に合わせて余白を調整。4姿の一覧と照合,Chromium / 32・48・96px,tests/art.cjs / 通常・軽量・オフライン
+81,Y,イット,3,A,森色のヤンバルクイナ。二股の光る冠,草に隠れて冠だけ揺らす,assets/a8.webp,assets/j8.webp,assets/p8.webp,assets/k8.webp,2,3,,外形に合わせて余白を調整。4姿の一覧と照合,Chromium / 32・48・96px,tests/art.cjs / 通常・軽量・オフライン
+82,Zr,ジルカ,3,A,白いオコジョ。透明な結晶の首巻き,前脚をそろえて背伸びする,assets/a8.webp,assets/j8.webp,assets/p8.webp,assets/k8.webp,2,4,,外形に合わせて余白を調整。4姿の一覧と照合,Chromium / 32・48・96px,tests/art.cjs / 通常・軽量・オフライン
+83,Nb,ニオレイ,3,B,藍のカモシカ。背中に重なる半月の光輪,輪を寄せて一つの月にする,assets/a8.webp,assets/j8.webp,assets/p8.webp,assets/k8.webp,3,1,,外形に合わせて余白を調整。4姿の一覧と照合,Chromium / 32・48・96px,tests/art.cjs / 通常・軽量・オフライン
+84,Mo,モリブン,3,A,岩灰のラッコ。鋲の並んだ平たい胸当て,お腹に平たい石を載せる,assets/a8.webp,assets/j8.webp,assets/p8.webp,assets/k8.webp,3,2,,外形に合わせて余白を調整。4姿の一覧と照合,Chromium / 32・48・96px,tests/art.cjs / 通常・軽量・オフライン
+85,Tc,テクミル,3,C,白い文鳥型の記録機。片目に青緑の絞り,頭を傾け景色に印を付ける,assets/a8.webp,assets/j8.webp,assets/p8.webp,assets/k8.webp,3,3,,外形に合わせて余白を調整。4姿の一覧と照合,Chromium / 32・48・96px,tests/art.cjs / 通常・軽量・オフライン
+86,Ru,ルトガ,3,A,黒銀のバク。足元に白い縞模様,鼻で眠たい雲を吸い寄せる,assets/a8.webp,assets/j8.webp,assets/p8.webp,assets/k8.webp,3,4,,外形に合わせて余白を調整。4姿の一覧と照合,Chromium / 32・48・96px,tests/art.cjs / 通常・軽量・オフライン
+87,Rh,ロディア,3,B,薔薇銀のクジャク。鏡を連ねた扇尾,尾に朝焼けを一面に映す,assets/a9.webp,assets/j9.webp,assets/p9.webp,assets/k9.webp,1,1,,外形に合わせて余白を調整。4姿の一覧と照合,Chromium / 32・48・96px,tests/art.cjs / 通常・軽量・オフライン
+88,Pd,パルネ,3,A,真珠灰のハムスター。風船形の頬袋,両頬を交互にふくらませる,assets/a9.webp,assets/j9.webp,assets/p9.webp,assets/k9.webp,1,2,,外形に合わせて余白を調整。4姿の一覧と照合,Chromium / 32・48・96px,tests/art.cjs / 通常・軽量・オフライン
+89,Cd,カドリ,3,A,金糸色のカナリア。絵筆状の三枚の尾羽,空中に黄色い点を並べる,assets/a9.webp,assets/j9.webp,assets/p9.webp,assets/k9.webp,1,3,,外形に合わせて余白を調整。4姿の一覧と照合,Chromium / 32・48・96px,tests/art.cjs / 通常・軽量・オフライン
+90,In,インディ,3,A,藍のツノメドリ。透明なくちばしの縁,くちばしで淡い虹をすくう,assets/a9.webp,assets/j9.webp,assets/p9.webp,assets/k9.webp,1,4,,外形に合わせて余白を調整。4姿の一覧と照合,Chromium / 32・48・96px,tests/art.cjs / 通常・軽量・オフライン
+91,Sn,スズモ,3,A,錫色の巻き貝を背負ったヤドカリ,殻を二度小さく鳴らす,assets/a9.webp,assets/j9.webp,assets/p9.webp,assets/k9.webp,2,1,,外形に合わせて余白を調整。4姿の一覧と照合,Chromium / 32・48・96px,tests/art.cjs / 通常・軽量・オフライン
+92,Sb,アンテロ,3,A,銀紫のハリモグラ。星状に開く背の結晶,地面の振動に鼻を震わせる,assets/a9.webp,assets/j9.webp,assets/p9.webp,assets/k9.webp,2,2,,外形に合わせて余白を調整。4姿の一覧と照合,Chromium / 32・48・96px,tests/art.cjs / 通常・軽量・オフライン
+93,Te,テルモス,3,A,青緑のリクガメ。地図の等高線を刻んだ甲羅,甲羅の小山から芽を出す,assets/a9.webp,assets/j9.webp,assets/p9.webp,assets/k9.webp,2,3,,外形に合わせて余白を調整。4姿の一覧と照合,Chromium / 32・48・96px,tests/art.cjs / 通常・軽量・オフライン
+94,I,ヨルハ,3,A,すみれ色のカラス。霧にほどける風切羽,翼の先から紫の霞を引く,assets/a9.webp,assets/j9.webp,assets/p9.webp,assets/k9.webp,2,4,,外形に合わせて余白を調整。4姿の一覧と照合,Chromium / 32・48・96px,tests/art.cjs / 通常・軽量・オフライン
+95,Xe,ゼノン,3,B,白青の空飛ぶクジラ。胸に大きな光の窓,深呼吸のたびに窓が輝く,assets/a9.webp,assets/j9.webp,assets/p9.webp,assets/k9.webp,3,1,,外形に合わせて余白を調整。4姿の一覧と照合,Chromium / 32・48・96px,tests/art.cjs / 通常・軽量・オフライン
+96,Cs,セシル,3,C,金褐色のウサギ型時計。長針と短針の耳,正確な間隔で耳が一目盛り動く,assets/a9.webp,assets/j9.webp,assets/p9.webp,assets/k9.webp,3,2,,外形に合わせて余白を調整。4姿の一覧と照合,Chromium / 32・48・96px,tests/art.cjs / 通常・軽量・オフライン
+97,Ba,バリト,3,A,草色のマレーバク。幅広い白の腹巻き,足踏みすると緑の紋が開く,assets/a9.webp,assets/j9.webp,assets/p9.webp,assets/k9.webp,3,3,,外形に合わせて余白を調整。4姿の一覧と照合,Chromium / 32・48・96px,tests/art.cjs / 通常・軽量・オフライン
+98,La,ランタ,3,A,逆さの鈴蘭をかぶる乳白のミミズク,花のレンズで文字を拡大する,assets/a9.webp,assets/j9.webp,assets/p9.webp,assets/k9.webp,3,4,,外形に合わせて余白を調整。4姿の一覧と照合,Chromium / 32・48・96px,tests/art.cjs / 通常・軽量・オフライン
+99,Ce,セリノ,3,A,蜜柑色のレッサーパンダ。房毛の大きな掌,すりガラスを両手で磨く,assets/a10.webp,assets/j10.webp,assets/p10.webp,assets/k10.webp,1,1,,外形に合わせて余白を調整。4姿の一覧と照合,Chromium / 32・48・96px,tests/art.cjs / 通常・軽量・オフライン
+100,Pr,プラノ,3,A,黄緑のガラス羽を持つ葉虫。細い枝脚,木の葉に擬態してゆらぐ,assets/a10.webp,assets/j10.webp,assets/p10.webp,assets/k10.webp,1,2,,外形に合わせて余白を調整。4姿の一覧と照合,Chromium / 32・48・96px,tests/art.cjs / 通常・軽量・オフライン
+101,Nd,ネオルガ,3,B,磁極の双角を持つ黒紺のバイソン,二本の角に鉱石を引き寄せる,assets/a10.webp,assets/j10.webp,assets/p10.webp,assets/k10.webp,1,3,,外形に合わせて余白を調整。4姿の一覧と照合,Chromium / 32・48・96px,tests/art.cjs / 通常・軽量・オフライン
+102,Pm,プロメル,3,B,橙の灯を抱く黒い尾長猿。輪形の尾,両手で灯を包んで守る,assets/a10.webp,assets/j10.webp,assets/p10.webp,assets/k10.webp,1,4,,外形に合わせて余白を調整。4姿の一覧と照合,Chromium / 32・48・96px,tests/art.cjs / 通常・軽量・オフライン
+103,Sm,サマロ,3,A,緋色のエリマキキツネ。蹄鉄形の襟,鉄の鈴を襟へ引き寄せる,assets/a10.webp,assets/j10.webp,assets/p10.webp,assets/k10.webp,2,1,,外形に合わせて余白を調整。4姿の一覧と照合,Chromium / 32・48・96px,tests/art.cjs / 通常・軽量・オフライン
+104,Eu,ユロップ,3,A,左右で紅と青に光るクリオネ,ひれをたたむと光が重なる,assets/a10.webp,assets/j10.webp,assets/p10.webp,assets/k10.webp,2,2,,外形に合わせて余白を調整。4姿の一覧と照合,Chromium / 32・48・96px,tests/art.cjs / 通常・軽量・オフライン
+105,Gd,ガドレ,3,C,白いベルーガ型観測艇。輪形の頭飾り,水に丸い波紋を投影する,assets/a10.webp,assets/j10.webp,assets/p10.webp,assets/k10.webp,2,3,,外形に合わせて余白を調整。4姿の一覧と照合,Chromium / 32・48・96px,tests/art.cjs / 通常・軽量・オフライン
+106,Tb,テルビー,3,A,緑の行灯を下げた小さなガ。葉形の触角,葉陰で腹の明かりをともす,assets/a10.webp,assets/j10.webp,assets/p10.webp,assets/k10.webp,2,4,,外形に合わせて余白を調整。4姿の一覧と照合,Chromium / 32・48・96px,tests/art.cjs / 通常・軽量・オフライン
+107,Dy,ディシオ,3,A,こげ茶のオオアリクイ。長い鼻と磁石の爪,砂鉄を鼻先で梳き上げる,assets/a10.webp,assets/j10.webp,assets/p10.webp,assets/k10.webp,3,1,,外形に合わせて余白を調整。4姿の一覧と照合,Chromium / 32・48・96px,tests/art.cjs / 通常・軽量・オフライン
+108,Ho,ホルミィ,3,A,琥珀のハチドリ。扇の羽に虹の切れ目,ホバリングしながら光を拾う,assets/a10.webp,assets/j10.webp,assets/p10.webp,assets/k10.webp,3,2,,外形に合わせて余白を調整。4姿の一覧と照合,Chromium / 32・48・96px,tests/art.cjs / 通常・軽量・オフライン
+109,Er,エルリ,3,A,桃色のリュウグウノツカイ。光糸の背びれ,尾の端まで光を走らせる,assets/a10.webp,assets/j10.webp,assets/p10.webp,assets/k10.webp,3,3,,外形に合わせて余白を調整。4姿の一覧と照合,Chromium / 32・48・96px,tests/art.cjs / 通常・軽量・オフライン
+110,Tm,ツルリス,3,B,氷青の長脚のツル。水晶の細いくちばし,翼を一直線に伸ばす,assets/a10.webp,assets/j10.webp,assets/p10.webp,assets/k10.webp,3,4,,外形に合わせて余白を調整。4姿の一覧と照合,Chromium / 32・48・96px,tests/art.cjs / 通常・軽量・オフライン
+111,Yb,イテルノ,3,C,格子の腹時計を持つ深緑のアマガエル,鼓動ごとに格子が灯る,assets/a11.webp,assets/j11.webp,assets/p11.webp,assets/k11.webp,1,1,,外形に合わせて余白を調整。4姿の一覧と照合,Chromium / 32・48・96px,tests/art.cjs / 通常・軽量・オフライン
+112,Lu,ルテラ,3,A,星粒の毛を持つ紫紺のチンチラ,額の小さな石で光を受ける,assets/a11.webp,assets/j11.webp,assets/p11.webp,assets/k11.webp,1,2,,外形に合わせて余白を調整。4姿の一覧と照合,Chromium / 32・48・96px,tests/art.cjs / 通常・軽量・オフライン
+113,Hf,ハフネ,3,A,乳青のミノムシ。透明な薄膜の寝袋,寝袋を頭まですっぽりかぶる,assets/a11.webp,assets/j11.webp,assets/p11.webp,assets/k11.webp,1,3,,外形に合わせて余白を調整。4姿の一覧と照合,Chromium / 32・48・96px,tests/art.cjs / 通常・軽量・オフライン
+114,Ta,タンタ,3,C,藍色のシマリス。縞状の蓄電ポーチ,頬の目盛りが一つずつ埋まる,assets/a11.webp,assets/j11.webp,assets/p11.webp,assets/k11.webp,1,4,,外形に合わせて余白を調整。4姿の一覧と照合,Chromium / 32・48・96px,tests/art.cjs / 通常・軽量・オフライン
+115,W,タング,3,A,黄金の光糸を丸く巻いた黒いカイコ,尾の糸を電球形に編む,assets/a11.webp,assets/j11.webp,assets/p11.webp,assets/k11.webp,2,1,,外形に合わせて余白を調整。4姿の一覧と照合,Chromium / 32・48・96px,tests/art.cjs / 通常・軽量・オフライン
+116,Re,レニアス,3,B,真紅のハヤブサ。後ろへ流れる銀の翼,風を切って翼端を細く絞る,assets/a11.webp,assets/j11.webp,assets/p11.webp,assets/k11.webp,2,2,,外形に合わせて余白を調整。4姿の一覧と照合,Chromium / 32・48・96px,tests/art.cjs / 通常・軽量・オフライン
+117,Os,オスモ,3,A,深藍の小さなカバ。幅広い四角の顎,小さな一歩で砂が沈む,assets/a11.webp,assets/j11.webp,assets/p11.webp,assets/k11.webp,2,3,,外形に合わせて余白を調整。4姿の一覧と照合,Chromium / 32・48・96px,tests/art.cjs / 通常・軽量・オフライン
+118,Ir,イリディ,3,B,虹色のカジキ。白金の細長い額角,空中で弧を描き虹を残す,assets/a11.webp,assets/j11.webp,assets/p11.webp,assets/k11.webp,2,4,,外形に合わせて余白を調整。4姿の一覧と照合,Chromium / 32・48・96px,tests/art.cjs / 通常・軽量・オフライン
+119,Hg,メルク,3,A,銀滴のアザラシ。鏡のような丸いひれ,潜ってはしずく形に戻る,assets/a11.webp,assets/j11.webp,assets/p11.webp,assets/k11.webp,3,1,,外形に合わせて余白を調整。4姿の一覧と照合,Chromium / 32・48・96px,tests/art.cjs / 通常・軽量・オフライン
+120,Tl,タリカ,3,A,翡翠のメガネザル。黒い環に囲まれた大きな瞳,瞳の縁に緑の線が瞬く,assets/a11.webp,assets/j11.webp,assets/p11.webp,assets/k11.webp,3,2,,外形に合わせて余白を調整。4姿の一覧と照合,Chromium / 32・48・96px,tests/art.cjs / 通常・軽量・オフライン
+121,Pb,ナマリオ,3,A,鉛色のウォンバット。四角く厚い背板,背を向けて光を遮る,assets/a11.webp,assets/j11.webp,assets/p11.webp,assets/k11.webp,3,3,,外形に合わせて余白を調整。4姿の一覧と照合,Chromium / 32・48・96px,tests/art.cjs / 通常・軽量・オフライン
+122,Bi,ビスミア,3,B,虹の階段結晶を背負うカタツムリ,殻の階段を上から光が伝う,assets/a11.webp,assets/j11.webp,assets/p11.webp,assets/k11.webp,3,4,,外形に合わせて余白を調整。4姿の一覧と照合,Chromium / 32・48・96px,tests/art.cjs / 通常・軽量・オフライン
+123,Po,ポロナ,3,A,雪白のコウノトリ。赤い靴下状の脚,翼で大きな円を描き着地する,assets/a12.webp,assets/j12.webp,assets/p12.webp,assets/k12.webp,1,1,,外形に合わせて余白を調整。4姿の一覧と照合,Chromium / 32・48・96px,tests/art.cjs / 通常・軽量・オフライン
+124,At,アスティ,3,A,半透明のタツノオトシゴ。菫色の消える尾,視線が合うと尾を巻き隠す,assets/a12.webp,assets/j12.webp,assets/p12.webp,assets/k12.webp,1,2,,外形に合わせて余白を調整。4姿の一覧と照合,Chromium / 32・48・96px,tests/art.cjs / 通常・軽量・オフライン
+125,Rn,ラドム,3,A,砂岩の隙間を漂う灰青のトビウオ,岩陰から薄い泡を浮かべる,assets/a12.webp,assets/j12.webp,assets/p12.webp,assets/k12.webp,1,3,,外形に合わせて余白を調整。4姿の一覧と照合,Chromium / 32・48・96px,tests/art.cjs / 通常・軽量・オフライン
+126,Fr,フランル,3,A,淡紅のトンボ。砂時計形の短い胴,一瞬止まり軌跡だけ残す,assets/a12.webp,assets/j12.webp,assets/p12.webp,assets/k12.webp,1,4,,外形に合わせて余白を調整。4姿の一覧と照合,Chromium / 32・48・96px,tests/art.cjs / 通常・軽量・オフライン
+127,Ra,ラディカ,3,B,白い環を背負った紺のヤマネコ。長い耳毛,ひげの先で星を結ぶ,assets/a12.webp,assets/j12.webp,assets/p12.webp,assets/k12.webp,2,1,,外形に合わせて余白を調整。4姿の一覧と照合,Chromium / 32・48・96px,tests/art.cjs / 通常・軽量・オフライン
+128,Ac,アクティア,3,B,群青の先導鹿。扇状に開いた光の角,一歩先の岩に足跡を灯す,assets/a12.webp,assets/j12.webp,assets/p12.webp,assets/k12.webp,2,2,,外形に合わせて余白を調整。4姿の一覧と照合,Chromium / 32・48・96px,tests/art.cjs / 通常・軽量・オフライン
+129,Th,トルガ,3,B,雷雲の毛皮を持つ灰青のジャコウウシ,頭を振り雲の毛束が弾む,assets/a12.webp,assets/j12.webp,assets/p12.webp,assets/k12.webp,2,3,,外形に合わせて余白を調整。4姿の一覧と照合,Chromium / 32・48・96px,tests/art.cjs / 通常・軽量・オフライン
+130,Pa,パルート,3,A,薄藤のハナグマ。道標形の長い縞尾,尾を掲げて道順を示す,assets/a12.webp,assets/j12.webp,assets/p12.webp,assets/k12.webp,2,4,,外形に合わせて余白を調整。4姿の一覧と照合,Chromium / 32・48・96px,tests/art.cjs / 通常・軽量・オフライン
+131,U,ウラニア,3,B,天王星を思わせる水色の環をまとう白熊,斜めの環に前足をかける,assets/a12.webp,assets/j12.webp,assets/p12.webp,assets/k12.webp,3,1,,外形に合わせて余白を調整。4姿の一覧と照合,Chromium / 32・48・96px,tests/art.cjs / 通常・軽量・オフライン
+132,Np,ネプリア,3,B,深い青の海竜。三叉の尾と波の首びれ,尾をひと振りして潮を分ける,assets/a12.webp,assets/j12.webp,assets/p12.webp,assets/k12.webp,3,2,,外形に合わせて余白を調整。4姿の一覧と照合,Chromium / 32・48・96px,tests/art.cjs / 通常・軽量・オフライン
+133,Pu,プルト,3,A,夜空に漂う栗色のウサギ。白いハートの斑,耳の陰から小さな月を出す,assets/a12.webp,assets/j12.webp,assets/p12.webp,assets/k12.webp,3,3,,外形に合わせて余白を調整。4姿の一覧と照合,Chromium / 32・48・96px,tests/art.cjs / 通常・軽量・オフライン
+134,Am,アメルカ,3,A,森の緑と砂の朱を背負うオオハシ,くちばしで地図を開く,assets/a12.webp,assets/j12.webp,assets/p12.webp,assets/k12.webp,3,4,,外形に合わせて余白を調整。4姿の一覧と照合,Chromium / 32・48・96px,tests/art.cjs / 通常・軽量・オフライン
+135,Cm,キュリナ,3,A,二粒の星飾りを胸につけた薄桃のフェレット,両手で二つの星を掲げる,assets/a13.webp,assets/j13.webp,assets/p13.webp,assets/k13.webp,1,1,,外形に合わせて余白を調整。4姿の一覧と照合,Chromium / 32・48・96px,tests/art.cjs / 通常・軽量・オフライン
+136,Bk,バクラ,3,A,黄土のホリネズミ。革表紙形の大耳,頬袋から地層の紙片を出す,assets/a13.webp,assets/j13.webp,assets/p13.webp,assets/k13.webp,1,2,,外形に合わせて余白を調整。4姿の一覧と照合,Chromium / 32・48・96px,tests/art.cjs / 通常・軽量・オフライン
+137,Cf,カリフォ,3,A,橙の花傘をさした海辺のラッコ,花を畳んで波を転がる,assets/a13.webp,assets/j13.webp,assets/p13.webp,assets/k13.webp,1,3,,外形に合わせて余白を調整。4姿の一覧と照合,Chromium / 32・48・96px,tests/art.cjs / 通常・軽量・オフライン
+138,Es,アイン,3,A,白い逆毛のタマリン。星形の毛先,指で空に光の曲線を引く,assets/a13.webp,assets/j13.webp,assets/p13.webp,assets/k13.webp,1,4,,外形に合わせて余白を調整。4姿の一覧と照合,Chromium / 32・48・96px,tests/art.cjs / 通常・軽量・オフライン
+139,Fm,フェミル,3,C,球を数える銀のアリ型記録係。大きな複眼,触角で珠を一つずつ送る,assets/a13.webp,assets/j13.webp,assets/p13.webp,assets/k13.webp,2,1,,外形に合わせて余白を調整。4姿の一覧と照合,Chromium / 32・48・96px,tests/art.cjs / 通常・軽量・オフライン
+140,Md,メンデル,3,C,小さな方眼の羽をもつ角帽姿のフクロウ,空欄へ四角い光をはめ込む,assets/a13.webp,assets/j13.webp,assets/p13.webp,assets/k13.webp,2,2,,外形に合わせて余白を調整。4姿の一覧と照合,Chromium / 32・48・96px,tests/art.cjs / 通常・軽量・オフライン
+141,No,ノベラ,3,A,金の月桂冠をかぶる白いハト,胸の丸いメダルを持ち上げる,assets/a13.webp,assets/j13.webp,assets/p13.webp,assets/k13.webp,2,3,,外形に合わせて余白を調整。4姿の一覧と照合,Chromium / 32・48・96px,tests/art.cjs / 通常・軽量・オフライン
+142,Lr,ローレル,3,C,青銅の円環を回すハムスター型走者,内輪と外輪を逆向きに回す,assets/a13.webp,assets/j13.webp,assets/p13.webp,assets/k13.webp,2,4,,外形に合わせて余白を調整。4姿の一覧と照合,Chromium / 32・48・96px,tests/art.cjs / 通常・軽量・オフライン
+143,Rf,ラザル,3,A,核のような琥珀を抱えた小さなヤシガニ,大きなはさみで光を受ける,assets/a13.webp,assets/j13.webp,assets/p13.webp,assets/k13.webp,3,1,,外形に合わせて余白を調整。4姿の一覧と照合,Chromium / 32・48・96px,tests/art.cjs / 通常・軽量・オフライン
+144,Db,ドゥナ,3,A,二つの川の青い筋をまとう長耳のカワネズミ,二筋の尾毛を水面で重ねる,assets/a13.webp,assets/j13.webp,assets/p13.webp,assets/k13.webp,3,2,,外形に合わせて余白を調整。4姿の一覧と照合,Chromium / 32・48・96px,tests/art.cjs / 通常・軽量・オフライン
+145,Sg,シーボン,3,A,藍色の背に頁状のひれがあるマンボウ,ひれを本のように開く,assets/a13.webp,assets/j13.webp,assets/p13.webp,assets/k13.webp,3,3,,外形に合わせて余白を調整。4姿の一覧と照合,Chromium / 32・48・96px,tests/art.cjs / 通常・軽量・オフライン
+146,Bh,ボーリィ,3,C,三本の真鍮の輪を運ぶ甲虫型の天球儀,輪を傾け一点に重ねる,assets/a13.webp,assets/j13.webp,assets/p13.webp,assets/k13.webp,3,4,,外形に合わせて余白を調整。4姿の一覧と照合,Chromium / 32・48・96px,tests/art.cjs / 通常・軽量・オフライン
+147,Hs,ヘッセン,3,A,赤白の縞がある若いオオヤマネコ。尖った耳房,左右の耳房で風を読む,assets/a14.webp,assets/j14.webp,assets/p14.webp,assets/k14.webp,1,1,,外形に合わせて余白を調整。4姿の一覧と照合,Chromium / 32・48・96px,tests/art.cjs / 通常・軽量・オフライン
+148,Mt,マイティア,3,B,金と藍の二枚の扇翼をもつ夜の大蝶,閉じた扇を静かに二分する,assets/a14.webp,assets/j14.webp,assets/p14.webp,assets/k14.webp,1,2,,外形に合わせて余白を調整。4姿の一覧と照合,Chromium / 32・48・96px,tests/art.cjs / 通常・軽量・オフライン
+149,Ds,ダルム,3,C,夜紺のハリネズミ型伝令。街並み状の背針,針の窓明かりを順につける,assets/a14.webp,assets/j14.webp,assets/p14.webp,assets/k14.webp,1,3,,外形に合わせて余白を調整。4姿の一覧と照合,Chromium / 32・48・96px,tests/art.cjs / 通常・軽量・オフライン
+150,Rg,レント,3,C,透視板を掲げる白いオニイトマキエイ,ひれを通して星の骨格を映す,assets/a14.webp,assets/j14.webp,assets/p14.webp,assets/k14.webp,1,4,,外形に合わせて余白を調整。4姿の一覧と照合,Chromium / 32・48・96px,tests/art.cjs / 通常・軽量・オフライン
+151,Cn,コペル,3,B,天球の円盤をまとう瑠璃のカブトガニ,金の小球を円盤に巡らせる,assets/a14.webp,assets/j14.webp,assets/p14.webp,assets/k14.webp,2,1,,外形に合わせて余白を調整。4姿の一覧と照合,Chromium / 32・48・96px,tests/art.cjs / 通常・軽量・オフライン
+152,Nh,ニホナ,3,B,白い長尾鶏。朝日を背負い尾羽は藍の波,朝の光に尾をなびかせる,assets/a14.webp,assets/j14.webp,assets/p14.webp,assets/k14.webp,2,2,,外形に合わせて余白を調整。4姿の一覧と照合,Chromium / 32・48・96px,tests/art.cjs / 通常・軽量・オフライン
+153,Fl,フレル,3,A,霞色の小さなアメンボ。先端だけ光る細脚,六点の波紋で水を渡る,assets/a14.webp,assets/j14.webp,assets/p14.webp,assets/k14.webp,2,3,,外形に合わせて余白を調整。4姿の一覧と照合,Chromium / 32・48・96px,tests/art.cjs / 通常・軽量・オフライン
+154,Mc,モスカ,3,A,雪の街の丸屋根を背負う葡萄色の二枚貝,ひさしから顔をそっと出す,assets/a14.webp,assets/j14.webp,assets/p14.webp,assets/k14.webp,2,4,,外形に合わせて余白を調整。4姿の一覧と照合,Chromium / 32・48・96px,tests/art.cjs / 通常・軽量・オフライン
+155,Lv,リヴェル,3,A,草原色のプロングホーン。風車形の小角,向かい風に合わせて駆け出す,assets/a14.webp,assets/j14.webp,assets/p14.webp,assets/k14.webp,3,1,,外形に合わせて余白を調整。4姿の一覧と照合,Chromium / 32・48・96px,tests/art.cjs / 通常・軽量・オフライン
+156,Ts,テネシア,3,A,紺と白のマネシツグミ。音符形の冠羽,仲間の挨拶をまねて歌う,assets/a14.webp,assets/j14.webp,assets/p14.webp,assets/k14.webp,3,2,,外形に合わせて余白を調整。4姿の一覧と照合,Chromium / 32・48・96px,tests/art.cjs / 通常・軽量・オフライン
+157,Og,オガノヴァ,3,B,星雲を背負った白紺の大獏。尾に星座の環,鼻先から小さな夜空を広げる,assets/a14.webp,assets/j14.webp,assets/p14.webp,assets/k14.webp,3,3,,外形に合わせて余白を調整。4姿の一覧と照合,Chromium / 32・48・96px,tests/art.cjs / 通常・軽量・オフライン
+158,LiCl,リチカク,4,A,紅い葉尾を角形の緑の袋にした子モモンガ,袋に朝露を集める,assets/a15.webp,assets/j15.webp,assets/p15.webp,assets/k15.webp,1,1,,外形に合わせて余白を調整。4姿の一覧と照合,Chromium / 32・48・96px,tests/art.cjs / 通常・軽量・オフライン
+159,MgCl2,ニガリム,4,A,二つの若草色の角箱を持つ海辺のヤギ,角箱の間に小さな雲を渡す,assets/a15.webp,assets/j15.webp,assets/p15.webp,assets/k15.webp,1,2,,外形に合わせて余白を調整。4姿の一覧と照合,Chromium / 32・48・96px,tests/art.cjs / 通常・軽量・オフライン
+160,CaCl2,シカクロ,4,A,角先の緑の立方晶で水滴を受ける鹿,首をかしげて露を移す,assets/a15.webp,assets/j15.webp,assets/p15.webp,assets/k15.webp,1,3,,外形に合わせて余白を調整。4姿の一覧と照合,Chromium / 32・48・96px,tests/art.cjs / 通常・軽量・オフライン
+161,AlCl3,アルキュブ,4,C,三枚の四角い葉を回す銀の甲虫型飛行機,翼を三角に組んで浮上する,assets/a15.webp,assets/j15.webp,assets/p15.webp,assets/k15.webp,1,4,,外形に合わせて余白を調整。4姿の一覧と照合,Chromium / 32・48・96px,tests/art.cjs / 通常・軽量・オフライン
+162,FeCl2,フェルバス,4,A,緑の角肩を両脇に持つ小さな鋼のカバ,両肩を合わせて身を守る,assets/a15.webp,assets/j15.webp,assets/p15.webp,assets/k15.webp,2,1,,FeCl3 と並べて比較,Chromium / 32・48・96px,tests/art.cjs / 通常・軽量・オフライン
+163,FeCl3,フェルトリ,4,B,三段の琥珀の角襟を持つ鉄のオオトカゲ,襟を上から一段ずつ展開する,assets/a15.webp,assets/j15.webp,assets/p15.webp,assets/k15.webp,2,2,,FeCl2 と並べて比較,Chromium / 32・48・96px,tests/art.cjs / 通常・軽量・オフライン
+164,AgCl,ギンセツ,4,A,銀狼の丸い子。白い箱状の耳と若草の縁,光に合わせ耳の模様が浮く,assets/a15.webp,assets/j15.webp,assets/p15.webp,assets/k15.webp,2,3,,外形に合わせて余白を調整。4姿の一覧と照合,Chromium / 32・48・96px,tests/art.cjs / 通常・軽量・オフライン
+165,NaF,ナフル,4,A,金の短いたてがみに黄の扇耳を持つ獅子の子,前足で耳をぱたぱた扇ぐ,assets/a15.webp,assets/j15.webp,assets/p15.webp,assets/k15.webp,2,4,,外形に合わせて余白を調整。4姿の一覧と照合,Chromium / 32・48・96px,tests/art.cjs / 通常・軽量・オフライン
+166,KF,カリフワ,4,A,薄紫のワラビー。袋の縁に黄色い帆,袋から小さな風を放つ,assets/a15.webp,assets/j15.webp,assets/p15.webp,assets/k15.webp,3,1,,外形に合わせて余白を調整。4姿の一覧と照合,Chromium / 32・48・96px,tests/art.cjs / 通常・軽量・オフライン
+167,MgF2,フタバヤギ,4,A,半透明の巻角に淡黄色の二枚の花びら,角の花びらを朝日に開く,assets/a15.webp,assets/j15.webp,assets/p15.webp,assets/k15.webp,3,2,,外形に合わせて余白を調整。4姿の一覧と照合,Chromium / 32・48・96px,tests/art.cjs / 通常・軽量・オフライン
+168,CaF2,ホタルカ,4,B,紫の八面体を角に結ぶ白い霊鹿。淡黄の双耳,角に淡い帯を巡らせる,assets/a15.webp,assets/j15.webp,assets/p15.webp,assets/k15.webp,3,3,,外形に合わせて余白を調整。4姿の一覧と照合,Chromium / 32・48・96px,tests/art.cjs / 通常・軽量・オフライン
+169,ZnF2,ジンフェル,4,C,銀の鋸歯状の背。黄の二枚の遮光板を持つ甲獣,目の前で二枚の板を重ねる,assets/a15.webp,assets/j15.webp,assets/p15.webp,assets/k15.webp,3,4,,外形に合わせて余白を調整。4姿の一覧と照合,Chromium / 32・48・96px,tests/art.cjs / 通常・軽量・オフライン
+170,CuF2,コッパレイ,4,A,背の銅渦と二枚の大きな黄色い翼を持つ海ガメ,片翼ずつ水面をかすめる,assets/a16.webp,assets/j16.webp,assets/p16.webp,assets/k16.webp,1,1,,外形に合わせて余白を調整。4姿の一覧と照合,Chromium / 32・48・96px,tests/art.cjs / 通常・軽量・オフライン
+171,AlF3,アルピネ,4,A,白銀の滑空リス。頭と両腕に三つの帆,三つの帆で空中に止まる,assets/a16.webp,assets/j16.webp,assets/p16.webp,assets/k16.webp,1,2,,外形に合わせて余白を調整。4姿の一覧と照合,Chromium / 32・48・96px,tests/art.cjs / 通常・軽量・オフライン
+172,FeF2,フェルツノ,4,A,二本の黄色い平角を掲げた鋼の水牛,左右の角で草をかき分ける,assets/a16.webp,assets/j16.webp,assets/p16.webp,assets/k16.webp,1,3,,外形に合わせて余白を調整。4姿の一覧と照合,Chromium / 32・48・96px,tests/art.cjs / 通常・軽量・オフライン
+173,FeF3,フェルサン,4,B,鉄の脚と三つの扇状の背びれを持つ甲竜,背びれを帆のように揃える,assets/a16.webp,assets/j16.webp,assets/p16.webp,assets/k16.webp,1,4,,外形に合わせて余白を調整。4姿の一覧と照合,Chromium / 32・48・96px,tests/art.cjs / 通常・軽量・オフライン
+174,AgF,ギンオリ,4,A,銀のフェネック。黄の細長い折り襟,耳と襟を一緒に畳む,assets/a16.webp,assets/j16.webp,assets/p16.webp,assets/k16.webp,2,1,,外形に合わせて余白を調整。4姿の一覧と照合,Chromium / 32・48・96px,tests/art.cjs / 通常・軽量・オフライン
+175,Li2O,リチコロ,4,A,紅の葉尾を二本持つ丸いネズミ。額に赤い羽,二本の尾を踏み台に跳ぶ,assets/a16.webp,assets/j16.webp,assets/p16.webp,assets/k16.webp,2,2,,外形に合わせて余白を調整。4姿の一覧と照合,Chromium / 32・48・96px,tests/art.cjs / 通常・軽量・オフライン
+176,Na2O,ソルレオ,4,B,白い胸の火花獅子。金の双輪と紅の前髪,左右の輪を朝日の形に重ねる,assets/a16.webp,assets/j16.webp,assets/p16.webp,assets/k16.webp,2,3,,外形に合わせて余白を調整。4姿の一覧と照合,Chromium / 32・48・96px,tests/art.cjs / 通常・軽量・オフライン
+177,K2O,カリポポ,4,A,薄紫の跳躍獣。両脚に銀輪と赤い一枚羽,脚の輪を回しながら着地する,assets/a16.webp,assets/j16.webp,assets/p16.webp,assets/k16.webp,2,4,,外形に合わせて余白を調整。4姿の一覧と照合,Chromium / 32・48・96px,tests/art.cjs / 通常・軽量・オフライン
+178,Cu2O,アカガネ,4,A,朱い甲羅に銅の渦が二つ並ぶカブトエビ,砂の上に渦を二つ残す,assets/a16.webp,assets/j16.webp,assets/p16.webp,assets/k16.webp,3,1,,CuO と並べて比較,Chromium / 32・48・96px,tests/art.cjs / 通常・軽量・オフライン
+179,FeO,フェロク,4,A,墨色のイノシシ。鉄の一枚板と赤い耳毛,背板を低く構えて土をならす,assets/a16.webp,assets/j16.webp,assets/p16.webp,assets/k16.webp,3,2,,外形に合わせて余白を調整。4姿の一覧と照合,Chromium / 32・48・96px,tests/art.cjs / 通常・軽量・オフライン
+180,Ag2O,ツキガネ,4,B,黒い山狼。両肩に銀の月輪、額に赤い羽,影の中で月輪だけを残す,assets/a16.webp,assets/j16.webp,assets/p16.webp,assets/k16.webp,3,3,,外形に合わせて余白を調整。4姿の一覧と照合,Chromium / 32・48・96px,tests/art.cjs / 通常・軽量・オフライン
+181,Li2S,リチボシ,4,A,左右に紅い飛膜と黄の山紋を持つトビウオ,岩の間を二段跳びする,assets/a16.webp,assets/j16.webp,assets/p16.webp,assets/k16.webp,3,4,,外形に合わせて余白を調整。4姿の一覧と照合,Chromium / 32・48・96px,tests/art.cjs / 通常・軽量・オフライン
+182,Na2S,ソルマル,4,A,金の丸耳を二つ持つ黄色い山の子獅子,耳をすぼめ丸い頭で転がる,assets/a17.webp,assets/j17.webp,assets/p17.webp,assets/k17.webp,1,1,,外形に合わせて余白を調整。4姿の一覧と照合,Chromium / 32・48・96px,tests/art.cjs / 通常・軽量・オフライン
+183,K2S,イオホップ,4,A,紫の長脚を黄色い山裾から出すカエル,左右の脚で違う高さに跳ぶ,assets/a17.webp,assets/j17.webp,assets/p17.webp,assets/k17.webp,1,2,,外形に合わせて余白を調整。4姿の一覧と照合,Chromium / 32・48・96px,tests/art.cjs / 通常・軽量・オフライン
+184,MgS,マグモコ,4,A,乳白の羊。黄の山形に盛り上がる巻き毛,毛山を小さく震わせる,assets/a17.webp,assets/j17.webp,assets/p17.webp,assets/k17.webp,1,3,,外形に合わせて余白を調整。4姿の一覧と照合,Chromium / 32・48・96px,tests/art.cjs / 通常・軽量・オフライン
+185,CaS,カルシェル,4,A,貝の枝角と黄の山型の背を持つ小さな貝獣,角を殻へゆっくり引き込む,assets/a17.webp,assets/j17.webp,assets/p17.webp,assets/k17.webp,1,4,,外形に合わせて余白を調整。4姿の一覧と照合,Chromium / 32・48・96px,tests/art.cjs / 通常・軽量・オフライン
+186,ZnS,ヒカリコ,4,A,背板が黄緑に光る小さなダンゴムシ,丸まると細い光が漏れる,assets/a17.webp,assets/j17.webp,assets/p17.webp,assets/k17.webp,2,1,,外形に合わせて余白を調整。4姿の一覧と照合,Chromium / 32・48・96px,tests/art.cjs / 通常・軽量・オフライン
+187,CuS,アイガメ,4,A,藍色の銅甲羅。山形の黄線と長い首,水底で甲羅を水平に保つ,assets/a17.webp,assets/j17.webp,assets/p17.webp,assets/k17.webp,2,2,,外形に合わせて余白を調整。4姿の一覧と照合,Chromium / 32・48・96px,tests/art.cjs / 通常・軽量・オフライン
+188,Cu2S,ツインパ,4,A,紺のカニ。双はさみに銅の渦と黄の稜線,片はさみずつ岩をつつく,assets/a17.webp,assets/j17.webp,assets/p17.webp,assets/k17.webp,2,3,,外形に合わせて余白を調整。4姿の一覧と照合,Chromium / 32・48・96px,tests/art.cjs / 通常・軽量・オフライン
+189,Al2S3,アルリッジ,4,C,銀の二枚翼と黄色い三つの峰を持つ滑空艇獣,峰を格納し翼を水平に伸ばす,assets/a17.webp,assets/j17.webp,assets/p17.webp,assets/k17.webp,2,4,,外形に合わせて余白を調整。4姿の一覧と照合,Chromium / 32・48・96px,tests/art.cjs / 通常・軽量・オフライン
+190,FeS,クロイワ,4,A,黒いバク。鉄の鼻当てと黄の一本峰,鼻当てを上げ足元を確かめる,assets/a17.webp,assets/j17.webp,assets/p17.webp,assets/k17.webp,3,1,,外形に合わせて余白を調整。4姿の一覧と照合,Chromium / 32・48・96px,tests/art.cjs / 通常・軽量・オフライン
+191,Ag2S,カゲツ,4,B,宵闇の双尾狼。尾に銀の月と三角の黄紋,尾を重ねて日食の輪を作る,assets/a17.webp,assets/j17.webp,assets/p17.webp,assets/k17.webp,3,2,,外形に合わせて余白を調整。4姿の一覧と照合,Chromium / 32・48・96px,tests/art.cjs / 通常・軽量・オフライン
+192,Li2CO3,リチバル,4,A,白泡の輪を背負う紅の双尾モモンガ,泡の輪を宙返りでくぐる,assets/a17.webp,assets/j17.webp,assets/p17.webp,assets/k17.webp,3,3,,外形に合わせて余白を調整。4姿の一覧と照合,Chromium / 32・48・96px,tests/art.cjs / 通常・軽量・オフライン
+193,Na2CO3,ソダリオ,4,A,金の双房と白泡のたてがみを持つ青い獅子,首を振って丸い泡を飛ばす,assets/a17.webp,assets/j17.webp,assets/p17.webp,assets/k17.webp,3,4,,外形に合わせて余白を調整。4姿の一覧と照合,Chromium / 32・48・96px,tests/art.cjs / 通常・軽量・オフライン
+194,K2CO3,カリップ,4,A,白い泡を両足に履いた紫のトビウサギ,一歩ごとに泡の足跡を残す,assets/a18.webp,assets/j18.webp,assets/p18.webp,assets/k18.webp,1,1,,外形に合わせて余白を調整。4姿の一覧と照合,Chromium / 32・48・96px,tests/art.cjs / 通常・軽量・オフライン
+195,MgCO3,マグシロ,4,A,白い雲角を持つ崖のアイベックス。黒い三角の鼻,前蹄で白い粉の円を描く,assets/a18.webp,assets/j18.webp,assets/p18.webp,assets/k18.webp,1,2,,外形に合わせて余白を調整。4姿の一覧と照合,Chromium / 32・48・96px,tests/art.cjs / 通常・軽量・オフライン
+196,CaCO3,シロサンゴ,4,B,巻貝の体とサンゴの枝角を持つ白い海鹿,角の隙間から小魚がのぞく,assets/a18.webp,assets/j18.webp,assets/p18.webp,assets/k18.webp,1,3,,外形に合わせて余白を調整。4姿の一覧と照合,Chromium / 32・48・96px,tests/art.cjs / 通常・軽量・オフライン
+197,ZnCO3,ジンクォ,4,A,薄青の泡を抱えた丸いセンザンコウ,鱗を逆立て泡を守る,assets/a18.webp,assets/j18.webp,assets/p18.webp,assets/k18.webp,1,4,,外形に合わせて余白を調整。4姿の一覧と照合,Chromium / 32・48・96px,tests/art.cjs / 通常・軽量・オフライン
+198,FeCO3,テッコイ,4,A,鉄色の鯉。岩のような頬と泡の首輪,泡を一列に並べて進む,assets/a18.webp,assets/j18.webp,assets/p18.webp,assets/k18.webp,2,1,,外形に合わせて余白を調整。4姿の一覧と照合,Chromium / 32・48・96px,tests/art.cjs / 通常・軽量・オフライン
+199,Ag2CO3,ツキアワ,4,B,金砂色のウミウシ。銀の二本角と月の泡,角の間で泡を満月に育てる,assets/a18.webp,assets/j18.webp,assets/p18.webp,assets/k18.webp,2,2,,外形に合わせて余白を調整。4姿の一覧と照合,Chromium / 32・48・96px,tests/art.cjs / 通常・軽量・オフライン
+200,Li2SO4,リチリボ,4,A,紅の双耳と四枚の黄リボンをまとう野うさぎ,リボンを結んで尾の形にする,assets/a18.webp,assets/j18.webp,assets/p18.webp,assets/k18.webp,2,3,,外形に合わせて余白を調整。4姿の一覧と照合,Chromium / 32・48・96px,tests/art.cjs / 通常・軽量・オフライン
+201,Na2SO4,ソルシル,4,A,金の双房と白い四弁の襟を持つ獅子,舌先で襟の端を整える,assets/a18.webp,assets/j18.webp,assets/p18.webp,assets/k18.webp,2,4,,外形に合わせて余白を調整。4姿の一覧と照合,Chromium / 32・48・96px,tests/art.cjs / 通常・軽量・オフライン
+202,K2SO4,カリハナ,4,A,紫の二本脚に四弁の花傘を載せた跳躍獣,花傘でゆっくり降りてくる,assets/a18.webp,assets/j18.webp,assets/p18.webp,assets/k18.webp,3,1,,外形に合わせて余白を調整。4姿の一覧と照合,Chromium / 32・48・96px,tests/art.cjs / 通常・軽量・オフライン
+203,MgSO4,マグミル,4,A,結晶の巻角と四房の毛束を持つ白い長毛ヤギ,房の先で霧をからめ取る,assets/a18.webp,assets/j18.webp,assets/p18.webp,assets/k18.webp,3,2,,外形に合わせて余白を調整。4姿の一覧と照合,Chromium / 32・48・96px,tests/art.cjs / 通常・軽量・オフライン
+204,CaSO4,カルセッコ,4,A,白い石膏のようなウサギ。四枚の花びら形の耳,耳を寄せて花のつぼみになる,assets/a18.webp,assets/j18.webp,assets/p18.webp,assets/k18.webp,3,3,,外形に合わせて余白を調整。4姿の一覧と照合,Chromium / 32・48・96px,tests/art.cjs / 通常・軽量・オフライン
+205,ZnSO4,ジンクロス,4,C,透明な四つの背板を広げる白い甲獣型観測機,十字の背板で風向きを測る,assets/a18.webp,assets/j18.webp,assets/p18.webp,assets/k18.webp,3,4,,外形に合わせて余白を調整。4姿の一覧と照合,Chromium / 32・48・96px,tests/art.cjs / 通常・軽量・オフライン
+206,CuSO4,アズコラ,4,B,銅の縁を持つ水晶ガメ。四方へ張る蒼い結晶の帆,帆を開くと背中に海が映る,assets/a19.webp,assets/j19.webp,assets/p19.webp,assets/k19.webp,1,1,,外形に合わせて余白を調整。4姿の一覧と照合,Chromium / 32・48・96px,tests/art.cjs / 通常・軽量・オフライン
+207,FeSO4,フェルリーフ,4,A,青緑の四枚葉を肩に重ねたくろがねの子牛,肩の葉をそっと持ち上げる,assets/a19.webp,assets/j19.webp,assets/p19.webp,assets/k19.webp,1,2,,外形に合わせて余白を調整。4姿の一覧と照合,Chromium / 32・48・96px,tests/art.cjs / 通常・軽量・オフライン
+208,Ag2SO4,ハクギン,4,B,白銀の双尾狼。四枚の花びらが首元を包む,双尾で花びらを舞い上げる,assets/a19.webp,assets/j19.webp,assets/p19.webp,assets/k19.webp,1,3,,外形に合わせて余白を調整。4姿の一覧と照合,Chromium / 32・48・96px,tests/art.cjs / 通常・軽量・オフライン
