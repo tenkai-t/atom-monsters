@@ -75,3 +75,12 @@ body:has(.battle-controls) #app{padding-bottom:20px}
 .trailMark{position:absolute;pointer-events:none;font-size:25px;color:#f9d789;text-shadow:0 0 8px #ffe9a3;animation:bestfriend 2s ease-in-out infinite alternate}
 .chapterBtn .guide svg{width:45px}
 .chapterBtn{text-align:left}
+.atlasScroll{overflow:auto;max-height:62dvh;overscroll-behavior:contain}
+.atomGrid{display:grid;width:max-content;grid-template-columns:repeat(18,var(--tile));grid-template-rows:repeat(9,var(--tile));gap:4px;padding:12px 0;align-items:center}
+#atlasRows button{border:1px solid #3c6074;background:#162e3f;padding:6px;font-size:13px;border-radius:10px;overflow-wrap:anywhere}
+#atlasRows button.atomCell{height:var(--tile);font-size:calc(var(--tile)*.32);padding:0;line-height:1.2}
+.atomCell small{display:block;font-size:11px}
+#atlasRows button.collected{background:#1b514e;border-color:#66cdb5;color:#b9ffed}
+#atlasRows button.met{border-color:#edbd72}
+#atlasRows button small{display:block}
+#app a{color:#8ce1cc}
