@@ -54,7 +54,16 @@ async function main(){
         check(M[id]&&name&&move&&look,'design',id);
         for(const state of 'njahkf')check(chr(id,state).includes('data-beast="'+id+'"')&&chr(id,state).includes('pose-'+state),'pose',id,state);
         await validate(sheet,i,4,3);await validate(sheet+'-mini',i,4,3);
-        if(sheet==='a1')await validate('j1',i,4,3);
+        await validate('j'+sheet.slice(1),i,4,3);
+        check(chr(id,'j').includes('/j'+sheet.slice(1)+'.webp'),'joy',id);
+        check(!chr(id).includes('sentinel'),'unwanted boss',id);
+      }
+      check(studio.leaders.length===16,'boss count');
+      for(const [index,id] of studio.leaders.entries()){
+        const key='b'+(1+Math.floor(index/8));
+        await validate(key,index%8,4,2);
+        await validate(key+'-mini',index%8,4,2);
+        check(BESTIARY[id].entry&&studio.sprite(id,'n',true).includes('/'+key+'.webp'),'boss',id);
       }
       for(const a of actors){
         let r=CAST[a];
@@ -67,6 +76,25 @@ async function main(){
     console.log('Sprites, speakers, sheets',meta);
     assert.equal(await page.locator('.portraitGrid button').count(),meta[0]);
     assert.equal(await page.locator('.contact .castArt').count(),meta[1]*6);
+    await click('original');
+    await page.locator('.sceneRef').evaluate(el=>el.decode());
+    await click('guard.Na');
+    assert.equal(await page.locator('.guardPair .sentinel').count(),1);
+    await click('close');
+    for(const width of [320,375,390,430,1024]){
+      await page.setViewportSize({width,height:780});
+      const sizes=await page.evaluate(()=>{
+        const x=[];
+        for(const state of ['n','tiny','black']){
+          studio.gallery(state);
+          const grid=document.querySelector('.portraitGrid');
+          if(![...grid.querySelectorAll('.spriteArt')].every(item=>getComputedStyle(item).backgroundImage.includes('-mini.webp')))x.push('source '+state);
+          if(document.documentElement.scrollWidth>innerWidth)x.push(state)
+        }
+        return x;
+      });
+      assert.deepEqual(sizes,[],'gallery at '+width+' '+sizes);
+    }
     await click('poses.tiny');
     assert.equal(await page.locator('.portraitGrid.tiny .beast').first().evaluate(el=>el.offsetWidth),48);
     await click('entry.H');
@@ -129,6 +157,31 @@ async function main(){
       }finally{installSave(snap);save();draw()}
     });
     assert.equal(remote,95);
+    const battles=await page.evaluate(()=>{
+      let n=0;
+      const snapshot=normalizeSave(saveEnvelope());
+      try{
+        for(const [level,pair] of BOSS.entries()){
+          G.rg=level;
+          for(let k=0;k<2;k++){
+            const id=pair[k],e={id,boss:k?'b':'m',lv:3};
+            S='field';journey.warn(e);
+            if(document.querySelector('#labdlg .sentinel')?.dataset.beast!==id)throw Error('boss warning '+id);
+            lab.onClose=null;lab.close();journey.boss=null;
+            fight(e);
+            const boss=B3.Ep.find(m=>m.boss);
+            if(!boss||boss.id!==id)throw Error('missing boss '+id);
+            for(const v of 'nahkn'){
+              ex(boss,v);
+              if(EL(boss).querySelector('.sentinel.pose-'+v)?.dataset.beast!==id)throw Error('battle sprite '+id+' '+v);
+            }
+            B3=null;n++;
+          }
+        }
+        return n;
+      }finally{installSave(snapshot);save();draw()}
+    });
+    assert.equal(battles,16);
     await page.waitForFunction(()=>!!navigator.serviceWorker.controller);
     await page.context().setOffline(true);
     const count=await page.evaluate(async()=>{

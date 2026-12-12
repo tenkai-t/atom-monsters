@@ -83,7 +83,7 @@ const journey={
   warn(e){
     this.boss=e;
     lab.onClose=()=>{this.boss=null;G.inv=Date.now()+3500;draw()};
-    lab.dialog(e.boss==='m'?'中ボスが近くにいる！':'ボスが近くにいる！',`<div class="guide"><div style="width:78px">${chr(e.id)}</div><b>${short(e.id)}　Lv${e.lv}</b></div><p>${chapters[region()][0]}「${e.boss==='m'?'道をふさぐ強敵だ！':'最後の試練だよ！'}」<br>お供2体と登場。戦闘中は逃げられません。</p>${btn('challenge','挑戦する','major labwide')}${btn('close','今は離れる','labwide')}`);
+    lab.dialog(e.boss==='m'?'中ボスが近くにいる！':'ボスが近くにいる！',`${studio.bossCard(e)}<p>お供2体と登場。戦闘中は逃げられません。</p>${btn('challenge','挑戦する','major labwide')}${btn('close','今は離れる','labwide')}`);
   }
 };
 Object.assign(lab.buttons,{

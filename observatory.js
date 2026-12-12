@@ -59,13 +59,3 @@ lab.observeButton=id=>observatory.species[id]?btn('signal.'+id,'観測記録を�
 lab.menu.push(btn('remote','遠隔調査'));
 Object.assign(lab.buttons,{remote:()=>observatory.open(),site:i=>observatory.site(+i),signal:id=>observatory.signal(id),match:k=>observatory.match(k)});
 lab.after.push(s=>{if(s==='map')$('app').querySelector('h1').insertAdjacentHTML('afterend',btn('remote','遠隔調査 ・ 6つの観測地','labwide major'))});
-const legacySprite=chr;
-chr=function(id,x='n'){
-  const entry=observatory.species[id];if(!entry)return legacySprite(id,x);
-  const {z,period,group}=elements[id],f=entry.shape,coat=atomColors[id],accent=observatory.sites[entry.site][3],uid='sky'+(++spriteSeq);
-  const bodies=['M18 57Q15 30 37 29L49 15 62 30Q92 35 81 66Q70 93 35 83Q18 79 18 57Z','M26 43Q22 22 45 23Q63 14 73 38Q93 42 83 63Q80 80 64 78Q50 93 35 80Q13 86 12 61Q9 43 26 43Z','M50 12Q50 32 75 42C99 68 70 88 50 86C21 86 3 65 28 38Z','M19 44L30 23 70 23 81 44 76 75 61 86 39 86 24 75Z','M23 47L16 19 42 33 66 16 68 31 84 24 78 65Q76 89 42 86Q12 81 23 47Z','M16 54L29 32 50 14 71 32 84 54 70 79 50 88 30 79Z','M50 12L64 35 90 40 73 60 76 85 50 75 24 85 27 60 10 40 36 35Z'];
-  const ears=['M29 45Q-3 14 9 47L26 62Z','M32 45Q14 2 26 8Q47 13 42 41Z','M25 48L5 42 14 55 5 57 22 67Z','M23 38L5 31 12 47 5 68 25 63Z','M35 32Q7 -1 14 22Q17 44 35 44Z','M30 35L13 17 11 42 23 57Z'][z%6];
-  const jewels=Array.from({length:1+z%4},(_,i)=>`<circle cx="${50+(i-z%4/2)*8}" cy="${31+Math.abs(i-z%4/2)*2}" r="3.2" fill="${accent}"/>`).join('');
-  const eye=x==='k'?'m-4 -4 8 8m0 -8-8 8':x==='j'?'M-5 1Q0 -8 5 1':x==='h'?'M-4 -3L3 1 -4 3':z%3?'M0 -3V3':'M-2 -3L1 3';
-  return `<svg class="ch newAtom" role="img" aria-label="${short(id)}" viewBox="0 0 100 106" style="width:100%;display:block"><defs><linearGradient id="${uid}" x2=".25" y2="1"><stop stop-color="white"/><stop offset=".63" stop-color="${coat}"/><stop offset="1" stop-color="${accent}"/></linearGradient></defs><ellipse cx="50" cy="96" rx="25" ry="4" fill="#081c2b66"/><g stroke="#163341" stroke-width="2" stroke-linejoin="round" fill="${accent}"><path d="${ears}"/><path transform="translate(100) scale(-1 1)" d="${ears}"/><path d="${bodies[f]}" fill="url(#${uid})"/></g><path d="M33 41Q49 31 66 41" fill="none" stroke="#ffffffaa" stroke-width="4" stroke-linecap="round"/>${jewels}<g class="ey" stroke="#143047" stroke-linecap="round" stroke-width="5"><path transform="translate(${42-period/2} 54)" d="${eye}"/><path transform="translate(${58+period/2} 54)" d="${eye}"/></g><path d="M45 65q5 ${x==='h'||x==='k'?-6:6} 10 0" fill="none" stroke="#163341" stroke-width="2"/><rect x="34" y="80" width="32" height="17" rx="7" fill="#123347"/><text x="50" y="93" fill="#fff" font-size="13" font-weight="700" text-anchor="middle">${id}</text></svg>`
-};

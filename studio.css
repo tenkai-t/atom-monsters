@@ -108,3 +108,54 @@ body:has(#titlePage) #app{max-width:1120px;display:grid;place-content:center;min
 .modelHint{font-size:14px;color:#acf4df}
 @keyframes waveBorn{0%,20%{scale:.1;opacity:0}70%{scale:1.03;opacity:1}100%{scale:.98;opacity:.65}}
 @media(prefers-reduced-motion:reduce){.fusionShow *,.fusionShow *:before,.fusionShow *:after{animation:none!important}}
+
+.fieldbar #nextStep .castArt{flex:none;width:37px}
+body:has(.proof) .sidebar{display:none!important}
+body:has(.proof) .layout{display:block;max-width:1200px;margin:0 auto;padding:0}
+.sentinel .spriteArt{background-size:400% 200%}
+.sentinel{--paint:var(--fine)}
+.sentinelList{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:8px}
+.sentinelList button{display:grid;justify-items:center;font-size:14px;padding:6px;background:radial-gradient(#614b44,#122d41)}
+.sentinelList button .beast{width:100%;--paint:var(--small)}
+.sentinelList small{font-size:12px}
+.sentinel .spriteArt{filter:drop-shadow(0 0 4px #ffd16967)}
+.bossWindow{background:radial-gradient(ellipse at 50% 55%,#82573b,#19243e 70%)}
+.bossWindow>div,.salute{width:min(206px,50vw,30dvh);margin:10px auto}
+.guardPair{text-align:center;color:#b5eae5}
+.guardPair .beast{width:100%}
+.reactLine{display:flex;align-items:center;gap:12px;line-height:1.45;text-align:left}
+.reactLine .castArt{width:62px}
+.reactLine p{font-size:14px;margin:3px 0}
+.reactLine b{color:#ffe6a0}
+.prismatic .beast:after{content:'✧';color:#fff8bf;position:absolute;right:4%;top:6%;font-size:24px;animation:glints 1.5s ease-in-out infinite alternate}
+.prismatic .beast:before{content:'';inset:5%;border:2px solid #ffebbc99;border-radius:50%;position:absolute;transform:rotate(-25deg) scaleY(.38);box-shadow:0 0 14px #80fff8}
+@keyframes glints{to{opacity:.5;transform:rotate(50deg) scale(.8)}}
+.motionOff .beast,.motionOff .beast *,.motionOff .beast:after,.motionOff .waterBirth *:before,.motionOff .waterBirth *:after{animation:none!important}
+@media(prefers-reduced-motion:reduce){.beast:after{animation:none!important}}
+
+.proof{padding-inline:clamp(10px,2vw,22px)}
+body:has(.proof) #app{margin-inline:auto}
+.proof .moodStrip{position:sticky;top:0;z-index:5}
+.proof .portraitGrid button:focus-visible,.lineup button:focus-visible{outline:3px solid #fbd697}
+.proof .portraitGrid button:hover{border-color:#97f4d9}
+.sentinelList .beast{min-width:0}
+#app .pm-m b{text-overflow:ellipsis;overflow:hidden;white-space:nowrap}
+.waterBirth>div:first-child{opacity:.85;animation:none!important}
+.waterBirth>div:first-child:after{content:'2H₂ ＋ O₂ → 2H₂O';font-weight:750;color:#acf4df;flex-basis:100%;margin-bottom:10px}
+
+.galleryJump{display:flex;gap:6px;margin-bottom:12px}
+.galleryJump button{flex:1;font-size:13px;padding-inline:5px}
+.proof .castHeading{scroll-margin-top:120px;margin-bottom:8px}
+.proof .castHeading button{background:none;padding:0;min-height:32px;color:#ffdb93;box-shadow:none;border:0}
+.proof .contact{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;margin:0 auto 22px;max-width:none}
+.contact button{padding:6px;min-width:0;display:flex;flex-direction:column;justify-content:end;align-items:center}
+.contact button .castArt{width:100%;margin:auto}
+.proof .contact small{font-size:12px;padding:4px 0;white-space:nowrap}
+.sceneRef{display:block;width:100%;height:auto;border-radius:14px;margin-bottom:12px}
+.originRow{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));align-items:center}
+.originRow .castArt{width:100%}
+.originRow .beast{--paint:var(--fine)}
+@media(max-width:590px){.proof .contact{grid-template-columns:repeat(3,1fr)}}
+
+.openGallery{color:#a5f9e1;text-decoration:none;text-align:center;margin:8px auto 0;display:block;font-size:14px;padding:8px}
+.openGallery:hover{text-decoration:underline}
