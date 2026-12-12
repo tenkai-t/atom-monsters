@@ -133,3 +133,9 @@ body:has(#titlePage) #app{margin:auto;width:100%;max-width:560px;padding:0}
 @keyframes puddle{to{scale:1.16;opacity:.35}}
 .motionOff *,.motionOff *:before,.motionOff *:after{animation:none!important;transition:none!important}
 @media(max-height:720px){.cover{height:49dvh;min-height:310px}#app .logo h1{font-size:34px}.startMenu button{min-height:46px}.startMenu .labgrid{margin:12px 0}}
+#fv .healthPill{display:flex;gap:3px;align-self:flex-end;order:-1}
+#fv .healthPill button{background:#0e2639e6;width:auto;border:1px solid #80dec9;color:#abf1db;min-width:44px}
+#titlePage{background:linear-gradient(#08182f 43%,#0a1e30 55%)}
+#titlePage .cover{mask-image:linear-gradient(transparent,#000 10%)}
+#app .list .it{min-width:0;overflow-wrap:anywhere}
+#app .list .it .t{min-width:0}

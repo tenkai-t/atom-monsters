@@ -110,3 +110,4 @@ lab.after.push(s=>{
 });
 lab.buttons.meds=()=>document.querySelector('#pst')?.scrollIntoView({block:'start'});
 window.addEventListener('blur',()=>{for(const k in K)delete K[k]});
+lab.buttons.hidePill=()=>{HEALDISMISS11=healSnapshot11();stage11Tick()};

@@ -34,16 +34,19 @@ const launch={
       <div class="logo"><div>✦　 A T O M　 L A B　 ✦</div><h1>アトム<span>モンスターズ</span></h1><small>元素とめぐる、発見の冒険</small></div>
       ${[lead.id,'O','Au'].map((id,i)=>`<div class="titleSpirit t${i}">${chr(id,i===1?'j':'n')}</div>`).join('')}</div>
       <div class="startMenu">
-      ${first?btn('begin','はじめから　 ›','startPlay'):btn('continue',`<span>つづきから　 ›</span><small>${B3?'バトル中 ・ ターン '+(B3.turn||1):REG[region()][0]+'　 Lv'+topLv()+'　 図鑑 '+Object.keys(G.got).length+'種'}</small>`,'startPlay')}
-      <div class="labgrid">${first?'':btn('newAsk','はじめから')}${btn('slots','セーブを選ぶ',first?'span2':'')}${btn('help','あそびかた')}${btn('settings','設定')}</div>
-      <small>進み具合は、このブラウザに自動保存します。</small></div>
+      ${saveQuarantined?btn('slots','記録を復元する　 ›','startPlay'):first?btn('begin','はじめから　 ›','startPlay'):btn('continue',`<span>つづきから　 ›</span><small>${B3?'バトル中 ・ ターン '+(B3.turn||1):REG[region()][0]+'　 Lv'+topLv()+'　 図鑑 '+Object.keys(G.got).length+'種'}</small>`,'startPlay')}
+      <div class="labgrid">${first?'':btn('newAsk','はじめから')}${saveQuarantined?btn('help','あそびかた'):btn('slots','セーブを選ぶ',first?'span2':'')}${saveQuarantined?'':btn('help','あそびかた')}${btn('settings','設定',saveQuarantined?'span2':'')}</div>
+      <small>${saveQuarantined?'自動保存を読み込めません。スロットかコードで復元できます。':'進み具合は、このブラウザに自動保存します。'}</small></div>
     </section>`;
   },
   start(reset=false){
     lab.close();
     if(reset){
       if(this.existing){
-        try{localStorage.setItem('am1.beforeNew',JSON.stringify(saveEnvelope()))}
+        try{
+          if(saveQuarantined)localStorage.setItem('am1.unreadable',localStorage.getItem('am1'));
+          else localStorage.setItem('am1.beforeNew',JSON.stringify(saveEnvelope()))
+        }
         catch{storageAlert('元の記録を保管できないため、新規開始を中止しました。');return}
       }
       B3=null;battleBusy=false;battleCheckpoint=null;newG();installSave({G,E});ROSTER.selected=0;G.inv=Date.now()+1800;
@@ -104,7 +107,7 @@ Object.assign(lab.buttons,{
     try{const data=i==='old'?normalizeSave(JSON.parse(localStorage.getItem('am1.beforeNew'))):sinfo(i);if(!data)return;
     installSave(data);launch.start()}catch{storageAlert('記録を読み込めませんでした。')}
   },
-  newAsk:()=>lab.dialog('新しい冒険を始めますか？',`<p>自動保存を新しい冒険に切り替えます。直前の冒険は「セーブを選ぶ」から復元できます。手動スロットは残ります。</p>${btn('begin','新しく始める','major labwide')}${btn('close','やめる','labwide')}`),
+  newAsk:()=>lab.dialog('新しい冒険を始めますか？',`<p>自動保存を新しい冒険に切り替えます。${saveQuarantined?'読み取れない記録は別に保管しますが、ゲーム内では復元できません。':'直前の冒険は「セーブを選ぶ」から復元できます。'}手動スロットは残ります。</p>${btn('begin','新しく始める','major labwide')}${btn('close','やめる','labwide')}`),
   homeTitle:()=>{if(B3)return;lab.close();save();launch.existing=true;nv('title')},
   settings:()=>launch.settings(),master:()=>{snd=+!snd;music.write();launch.settings()},motion:()=>{music.reduce=!music.reduce;music.write();launch.settings()},
   help:()=>lab.dialog('ネムのあそびかた',`<div class="guide">${nemu}画面を指でなぞって出発！</div>${journey.tasks.map(([t,h])=>block(t,h)).join('')}<p>研究所は安全地帯。その他から図鑑・研究所・設定を開けます。</p>`)

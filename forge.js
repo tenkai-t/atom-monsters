@@ -109,9 +109,26 @@ lab.after.push(s=>{
   if(s==='fuse'){
     $('app').querySelector('h1').insertAdjacentHTML('afterend',`<div class="labtools">${btn('recipes','配合ツリー・逆引き','major')}${btn('quickFx',G.quickFx?'演出 OFF':'演出 ON')}</div>`);
     const go=document.querySelector('.fusion-actions [onclick^="fuse"]');go.disabled=!forge.plan();go.textContent='配合内容を確認';
-    document.querySelectorAll('#app .list .it').forEach((el,i)=>{
-      const m=G.r[i];el.disabled=!!(m.lock&&!F.cm);el.querySelector('.t').insertAdjacentHTML('beforeend',`<small> #${m.u} ${htmlText(m.nick||'')} ${m.lock?'🔒配合保護':''}${m.fav?'★':''}</small>`);
-    });
+    forge.rows(0);
   }
   const d=document.querySelector('.roster-detail[data-uid]');if(d){const m=byUID(d.dataset.uid);d.insertAdjacentHTML('afterbegin',btn('lock.'+m.u,m.lock?'🔒 配合ロックを解除':'配合から保護する','labwide'))}
 });
+// Build only the visible page of portraits, including while typing or after a selection.
+forge.rows=function(offset=0){
+  if(S!=='fuse')return;
+  const list=document.querySelector('#app>.list');if(!list)return;
+  const key=sub(FUSEQ9.trim().toLowerCase()),limit=24;
+  const rows=key?G.r.filter(m=>sub((M[m.id][0]+' '+M[m.id][1]+' '+(m.nick||'')+' #'+String(m.u).padStart(3,'0')+' lv'+m.lv).toLowerCase()).includes(key)):G.r;
+  if(this.lastKey!==key)this.offset=0;
+  this.lastKey=key;
+  const n=Math.max(0,Math.min(offset===0?this.offset||0:offset-1,Math.max(0,Math.floor((rows.length-1)/limit)*limit)));this.offset=n;
+  const prev=btn('matPage.'+(n-limit+1),'前へ','',n?'':'disabled'),next=btn('matPage.'+(n+limit+1),'次へ','',n+limit<rows.length?'':'disabled');
+  const pages=rows.length>limit?`<div class="labtools">${prev}${Math.floor(n/limit)+1} / ${Math.ceil(rows.length/limit)}${next}</div>`:'';
+  const picked=new Set(F.s||[]);
+  list.innerHTML=pages+rows.slice(n,n+limit).map(m=>{
+    const chosen=picked.has(m.u)||F.c===m.u;
+    return item(m,chosen?'sel':'','pick').replace('<button ',`<button ${m.lock&&!F.cm?'disabled':''} `).replace('</span></button>',`<small> #${m.u} ${htmlText(m.nick||'')} ${m.lock?'🔒配合保護':''}${m.fav?'★':''}${m.shiny?' ✦色違い':''}</small></span></button>`)
+  }).join('')+pages;
+  const count=$('fuseCount9');if(count)count.textContent=key?'該当 '+rows.length+'体':'';
+};
+lab.buttons.matPage=n=>{forge.rows(+n);$('fuseSearch9')?.scrollIntoView({block:'center'})};
