@@ -161,7 +161,7 @@ body{padding-bottom:calc(92px + env(safe-area-inset-bottom))!important}.main-nav
 body:has(.battle-controls) #app>.sub{display:flow-root}
 .bf{clear:both}.level-progress{padding:10px;border:1px solid var(--ln);border-radius:10px;font-size:13px}.sp-policy{margin:10px 0;font-size:13px}.sp-policy p{line-height:1.8}
 
-</style><link rel="stylesheet" href="./lab.css"></head><body><header class="brandbar"><div class="brand"><span class="brand-emblem">Am</span><div><strong>ATOM LAB</strong><small>ELEMENTAL ADVENTURE / アトムモンスターズ</small></div></div><span class="status">NO LOGIN · PLAY FREE</span><span class="app-version">LAB 2.3</span></header><div class="layout"><aside class="sidebar"><span class="eyebrow">DISCOVER. BOND. CREATE.</span><h2>小さな元素と、<br>大きな発見を。</h2><p>未知のフィールドを探索して、<br>元素の仲間を集めよう。<br>組み合わせの先に、新しい世界。</p><div class="feature-art"><div id="specimenArt"></div><div class="specimen"><b>H</b><small>水素 / HYDROGEN</small></div></div><div class="side-note"><strong>FIELD GUIDE ／ あそびかた</strong><p>① 画面をドラッグして探索<br>② バトルで「ボンド」して仲間に<br>③ 配合して新しい物質を発見</p><p>PCでは矢印・WASDキーで移動。研究所は安全地帯です。探索中の自然回復や回復薬・回復スキルを利用できます。</p></div></aside><main id="app" aria-label="ゲーム画面"></main></div><footer class="footer-note">ATOM LAB — 元素と分子の冒険<br>姿・バトル・配合条件はゲームの演出です。実際の構造や実験手順を示すものではありません。<br>進行状況はこの端末・ブラウザに保存されます。端末間の自動共有はありません。</footer>
+</style><link rel="stylesheet" href="./lab.css"></head><body><header class="brandbar"><div class="brand"><span class="brand-emblem">Am</span><div><strong>ATOM LAB</strong><small>ELEMENTAL ADVENTURE / アトムモンスターズ</small></div></div><span class="status">NO LOGIN · PLAY FREE</span><span class="app-version">LAB 2.4</span></header><div class="layout"><aside class="sidebar"><span class="eyebrow">DISCOVER. BOND. CREATE.</span><h2>小さな元素と、<br>大きな発見を。</h2><p>未知のフィールドを探索して、<br>元素の仲間を集めよう。<br>組み合わせの先に、新しい世界。</p><div class="feature-art"><div id="specimenArt"></div><div class="specimen"><b>H</b><small>水素 / HYDROGEN</small></div></div><div class="side-note"><strong>FIELD GUIDE ／ あそびかた</strong><p>① 画面をドラッグして探索<br>② バトルで「ボンド」して仲間に<br>③ 配合して新しい物質を発見</p><p>PCでは矢印・WASDキーで移動。研究所は安全地帯です。探索中の自然回復や回復薬・回復スキルを利用できます。</p></div></aside><main id="app" aria-label="ゲーム画面"></main></div><footer class="footer-note">ATOM LAB — 元素と分子の冒険<br>姿・バトル・配合条件はゲームの演出です。実際の構造や実験手順を示すものではありません。<br>進行状況はこの端末・ブラウザに保存されます。端末間の自動共有はありません。</footer>
 <script>
 const $=id=>document.getElementById(id),rnd=(a,b)=>a+Math.floor(battleRandom()*(b-a+1));
 const SK={fire:['点火','燃焼'],water:['溶解','水和'],oxid:['酸化','酸化'],none:['強打',''],acid:['酸の霧','中和'],base:['アルカリ液','中和']};
@@ -273,9 +273,9 @@ const mo={s:`<path d='M27 ${y+10}q5 5 10 0' ${S} fill='none' stroke-linecap='rou
 return `<svg viewBox='0 0 64 64' class='ch' style='width:100%;display:block;overflow:visible'><g ${id=='DME'?`transform='translate(64 0) scale(-1 1)'`:''}>${M[id]&&M[id][2]==3?`<circle class='au' cx='32' cy='38' r='31' fill='${c2}' opacity='.5'/>`:''}<g ${S} fill='${c}'>${BD[s]}</g><ellipse cx='32' cy='${y+16}' rx='${s=='q'?15:11}' ry='6' fill='${c2}' opacity='.7'/><ellipse cx='22' cy='61' rx='7' ry='3' fill='${c}' ${S}/><ellipse cx='42' cy='61' rx='7' ry='3' fill='${c}' ${S}/>${AC[a]||''}${ch?`<circle cx='16' cy='${y+6}' r='3.5' fill='#ff8aa8' opacity='.7'/><circle cx='48' cy='${y+6}' r='3.5' fill='#ff8aa8' opacity='.7'/>`:''}<g class='ey'>${E}</g>${mo}</g></svg>`}
 function chrOld(id){const[c,a]=CL[id]||['#aaa','b'];const A={f:'<path d="M32 3c8 9 8 14 0 19-8-5-8-10 0-19z" fill="#ff8a3d"/>',s:'<path d="M12 22l-5-11 11 6zM52 22l5-11-11 6zM32 17l-4-12h8z" fill="#2b3a42"/>',h:'<path d="M12 28a20 20 0 0 1 40 0z" fill="#56606b"/>',d:'<path d="M32 2c9 11 11 15 0 20-11-5-9-9 0-20z" fill="#7fe0ff"/>',q:'<rect x="24" y="4" width="16" height="14" fill="#fff" stroke="#9fb0bd" stroke-width="2"/>',b:'<circle cx="14" cy="14" r="5" fill="#fff" opacity=".8"/><circle cx="50" cy="10" r="4" fill="#fff" opacity=".8"/>',c:'<path d="M14 24c-8-12 4-18 8-8M50 24c8-12-4-18-8-8" fill="none" stroke="#2b3a42" stroke-width="3"/>'}[a];return `<svg viewBox="0 0 64 64" style="width:100%;max-width:64px;display:block"><circle cx="32" cy="40" r="22" fill="${c}" stroke="#17262a" stroke-width="2.5"/>${A}<circle cx="24" cy="38" r="4.5" fill="#fff"/><circle cx="40" cy="38" r="4.5" fill="#fff"/><circle cx="25" cy="39" r="2.2" fill="#17262a"/><circle cx="41" cy="39" r="2.2" fill="#17262a"/><path d="M26 49q6 5 12 0" fill="none" stroke="#17262a" stroke-width="2.5" stroke-linecap="round"/></svg>`}
 let G,B=null,S='field',F={a:0,b:0,c:0},msg='',E=[];
-const gr=m=>1+.1*(m.lv-1),tt=(m,j)=>1+.1*((m.t||[])[j]||0)+sb(m,j),mx=m=>Math.floor(M[m.id][3]*gr(m)*tt(m,2)*(m.iv?m.iv[0]:1)*(m.bh||1)),stt=(m,k)=>Math.floor(M[m.id][k]*gr(m)*(k==4?tt(m,0):k==5?tt(m,1):k==6?tt(m,3):1)*(m.iv?m.iv[k-3]:1)*(k==4?(m.ba||1):k==5?(m.bd||1):1));
+const gr=m=>1+.1*(m.lv-1),tt=(m,j)=>1+.1*((m.t||[])[j]||0)+sb(m,j),mx=m=>Math.floor(M[m.id][3]*gr(m)*tt(m,2)*(m.iv?m.iv[0]:1)*(m.bh||1)),stt=(m,k)=>Math.floor(M[m.id][k]*gr(m)*(k==4?tt(m,0):k==5?tt(m,1):k==6?tt(m,3):1)*(m.iv?m.iv[k-3]:1)*(m.friend>=100&&k<6?1.03:1)*(k==4?(m.ba||1):k==5?(m.bd||1):1));
 const party=()=>G.r.filter(m=>m.p),topLv=()=>Math.max(...party().map(m=>m.lv)),act=()=>G.r.find(m=>m.u==B.pu);
-function add(id,lv,p){lv=Math.max(1,Math.min(99,lv));const m={u:G.nu++,id,lv,xp:0,p:p?1:0,s:3,iv:rollIV(),hue:rnd(-14,14)};m.hp=mx(m);G.r.push(m);G.got[id]=1;return m}
+function add(id,lv,p){lv=Math.max(1,Math.min(99,lv));const m={u:G.nu++,id,lv,xp:0,p:p?1:0,s:3,iv:rollIV(),hue:rnd(-14,14)};partners.register(m);m.hp=mx(m);G.r.push(m);G.got[id]=1;return m}
 function spawn(){const pool=REG[G.rg||0][1];for(let t=0;t<50;t++){const x=rnd(0,W-1),y=rnd(0,HH-2);if(!(x==G.x&&y==G.y)&&!E.some(e=>e.x==x&&e.y==y)){E.push({x,y,id:pool[rnd(0,pool.length-1)],lv:rnd(1,3)+Math.floor(topLv()/3)+(G.rg||0)});return}}}
 function newG(){G={r:[],x:3,y:6,seen:{H:1,O:1},got:{},rc:{},nu:1,g:0,it:{h:1,l:1,e:1},cl:0};['H','H','O'].forEach(i=>add(i,1,1));E=[];while(E.length<5)spawn()}
 function save(){try{localStorage.setItem('am1',JSON.stringify({G,E}))}catch(e){}}
@@ -394,6 +394,7 @@ async function win3(){
 }
 function end3(t,rm){
  const b=B3;if(!b)return;
+ partners.battle(b,!!rm);lab.battleResult?.(b,!!rm);
  if(rm){if(b.ref?.boss){if(b.Ep.some(x=>x.boss&&x.hp<=0)){G.bk=G.bk||{};const bk=(G.rg||0)+':'+b.ref.boss,first=!G.bk[bk];G.bk[bk]=1;if(b.ref.boss==='b'&&first){party().forEach(m=>m.s=(m.s||0)+3);t+=' ボスを撃破！ 全員のSPが3増えた！'}else t+=b.ref.rematch?' 強化版を撃破！':b.ref.boss==='b'?' ボスを撃破！':' 中ボスを撃破！'}}else if(!b.ref?.quest){E=E.filter(x=>x!==b.ref);spawn()}}
  G.r.forEach(m=>{if(Object.hasOwn(b.mp,m.u))m.mp=Math.max(0,Math.min(mpmax(m),b.mp[m.u]));m.df=0;m.sta=0;m.st=BS[m.id]||'l';});
  B3=null;battleBusy=false;battleCheckpoint=null;S='field';G.inv=Date.now()+2200;msg=t;save();draw();
@@ -445,7 +446,7 @@ K.rg=(K.rg||0)+dt;if(K.rg>12){K.rg=0;G._rn=(G._rn||0)+1;G.r.forEach(m=>{if(G._rn
 const go=gateOpen(),gk=(G.rg||0)+':'+go;if(G._gk!==gk){if(go&&G._gk==(G.rg||0)+':false'){fmE.textContent='周期表ゲートが開いた！ 奥の宝箱に行ける。';sfx(880,.3,'sine')}G._gk=gk}const gd=$('gd');if(gd)gd.classList.toggle('open',go);
 if(!go&&Math.abs(G.py-430)<70&&fmE.textContent.indexOf('周期表ゲート：')<0)fmE.textContent='周期表ゲート：'+ggl(1);
 if(Math.hypot(G.px-360,G.py-860)<56&&!(G.heal>Date.now())){G.heal=Date.now()+4000;$('fm').textContent='研究所は安全地帯です。探索中にHP・MPが自然回復します。回復薬や回復スキルも利用できます。';sfx(660,.2,'sine')}
-journey.tick(dt,ix,iy);if(hitE){save();if(hitE.boss)return journey.warn(hitE);return fight(hitE)}raf=requestAnimationFrame(loop)}
+if(ix||iy){K.friendTime=(K.friendTime||0)+dt;if(K.friendTime>=30){party().forEach(m=>partners.boost(m,1));K.friendTime=0}}journey.tick(dt,ix,iy);if(hitE){save();if(hitE.boss)return journey.warn(hitE);return fight(hitE)}raf=requestAnimationFrame(loop)}
 addEventListener('keydown',e=>{if(S==='field'&&!document.querySelector('dialog[open]')&&!['INPUT','TEXTAREA','SELECT'].includes(e.target?.tagName))K[e.key.toLowerCase()]=1});addEventListener('keyup',e=>{delete K[e.key.toLowerCase()]});setInterval(()=>{if(S=='field')save()},3000);HD.nv=nv;
 const mk=(n,t,p,m,x)=>[{at:3,n:n[0],t,p:p[0],mp:m[0],k:'dmg'},{at:6,n:n[1],t,p:p[1],mp:m[1],k:'dmg'},{at:10,n:n[2],t,p:p[2],mp:m[2],k:'dmg',all:1}];
 const SKL={comb:{n:'燃焼の心得',st:0,mv:mk(['着火','燃焼','大燃焼'],'fire',[1.3,1.9,1.3],[3,6,11])},oxid:{n:'酸化の心得',st:0,mv:mk(['さび付け','酸化','酸化爆発'],'oxid',[1.3,1.9,1.3],[3,6,11])},hydr:{n:'水和の心得',st:2,mv:mk(['水しぶき','溶解','大水流'],'water',[1.3,1.9,1.3],[3,6,11])},acid:{n:'酸の心得',st:0,mv:mk(['酸の霧','強酸','王水'],'acid',[1.3,1.9,1.3],[3,6,11])},base:{n:'塩基の心得',st:1,mv:mk(['アルカリ液','中和反応','強アルカリ'],'base',[1.3,1.9,1.3],[3,6,11])},
@@ -497,7 +498,7 @@ if(t=='l'){const s=sinfo(n);if(!s){msg='データがありません。';return d
 let CSEL=-1,CCF='';
 function cryUI(){const c=G.cry||[];return `<div class='msg'><b>スキル結晶</b> <small>（${c.length}個）</small>${c.length?`<div class='avs' style='grid-template-columns:repeat(2,1fr)'>${c.map((x,i)=>`<button class='av${i==CSEL?' on':''}' data-a='cs:${i}'>${SKL[x.s].n}<small>${x.p}pt</small></button>`).join('')}</div><small>結晶を選び、仲間の詳細で「選んだ結晶を使う」を押します。</small>`:`<br><small>仲間の詳細にある「仲間の管理」から、仲間を手放して結晶にできます。</small>`}</div>`}
 HD.cs=x=>{CSEL=CSEL==+x?-1:+x;CCF='';draw()};
-HD.cr=x=>{const[u,i]=x.split('.'),m=G.r.find(r=>r.u==+u);gsk(m);const s=m.sk[+i],p=Math.floor((m.pt[s]||0)/2);
+HD.cr=x=>{const[u,i]=x.split('.'),m=G.r.find(r=>r.u==+u);gsk(m);if(m.lock){msg='ロック中の仲間は結晶にできません。';return draw()}const s=m.sk[+i],p=Math.floor((m.pt[s]||0)/2);
 if(G.r.length<2||(m.p&&party().length<2)){msg='最後のパーティの仲間は手放せません。';return draw()}
 if(CCF!=x){CCF=x;msg=`「${SKL[s].n}」(${p}pt)の結晶にして${M[m.id][0]}を手放します。もう一度「結晶」を押すと確定します。`;return draw()}
 CCF='';G.r=G.r.filter(r=>r!=m);if(G.av==m.u)G.av=0;(G.cry=G.cry||[]).push({s,p});msg=`${M[m.id][0]}は「${SKL[s].n}」の結晶になった！`;CSEL=G.cry.length-1;save();draw()};
@@ -832,7 +833,7 @@ function normalizeSave(input){
  if(g.av!==undefined){saveAssert(nonnegative(g.av));if(g.av!==0&&!ids.has(g.av))g.av=0;}
  if(g.chs!==undefined)saveAssert(Array.isArray(g.chs)&&g.chs.every(c=>record(c)&&finite(c.x)&&finite(c.y)&&[0,1,true,false,undefined].includes(c.open)));
  const enemies=copy.E??[];saveAssert(Array.isArray(enemies)&&enemies.length<=100);enemies.forEach(e=>{saveAssert(record(e)&&typeof e.id==='string'&&Object.hasOwn(M,e.id)&&Number.isSafeInteger(e.lv)&&e.lv>=1&&finite(e.x)&&finite(e.y));if(e.boss!==undefined)saveAssert(['m','b'].includes(e.boss));for(const k of ['a','t','lu'])if(e[k]!==undefined)saveAssert(finite(e[k]));});copy.E=enemies;
- if(copy.battle)validateBattle(copy.battle,g,enemies);else delete copy.battle;
+ for(const fn of lab.validate)fn(g);if(copy.battle)validateBattle(copy.battle,g,enemies);else delete copy.battle;
  return copy;
 }
 function refKey(m){return m?`${m.e?'e':'p'}:${m.u}`:null;}
@@ -1191,6 +1192,7 @@ setInterval(stage11Tick,300);
 <script src="./journey.js"></script>
 <script src="./forge.js"></script>
 <script src="./battle.js"></script>
+<script src="./partners.js"></script>
 <script id="boot">load();draw();
 
 

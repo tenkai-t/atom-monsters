@@ -68,3 +68,5 @@ body:has(.battle-controls) #app{padding-bottom:20px}
 .bf .u .spr svg{max-height:100%}
 .battle-controls .command-plan{grid-column:1 / -1}
 }
+.happy{filter:drop-shadow(0 0 9px #7ffdd799);animation:bestfriend 2s ease-in-out infinite alternate}
+@keyframes bestfriend{to{transform:translateY(-6px) rotate(5deg)}}
