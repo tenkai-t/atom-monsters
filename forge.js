@@ -57,7 +57,7 @@ const forge={
   },
   tree(i,reveal=false){
     i=+i;const r=RR[i],known=G.rd?.[i],info=recipeInfo(r),rule=REACTION_RULES[r.conditionKey];
-    lab.dialog(r.model?'組成模型':'必要な素材',`<div class="guide"><div style="width:74px">${chr(Object.keys(r.o)[0])}</div><div><b>${fstr(r.o)}</b><small>${known?'発見済み':'未発見'} ／ ${this.state(r)}</small></div></div>${!known&&!reveal?block('手がかり',`${Object.keys(r.i).map(id=>M[id][1]).join(' と ')} の仲間が必要だよ。${btn('reveal.'+i,'必要な数と入手先を見る','labwide major')}`):`${block(eq(r),`<small>${info?.text||''}</small>${rule?`<p>設備　${rule.dest}</p>`:''}${r.c?`<p>触媒　${short(r.c)}（消費なし）・${sourceOf(r.c)}</p>`:''}${this.branch(i)}<small>所持数から配合ロック中の仲間を除いています。</small>`)}${btn('fill.'+i,'手持ちの素材を選択','major labwide')}`}${btn('recipes','一覧へ戻る','labwide')}`);
+    lab.dialog(r.model?'組成模型':'必要な素材',`<div class="guide"><div style="width:74px">${chr(Object.keys(r.o)[0])}</div><div><b>${fstr(r.o)}</b><small>${Object.keys(r.o).map(id=>BESTIARY[id].name).join('・')}</small><small>${known?'発見済み':'未発見'} ／ ${this.state(r)}</small></div></div>${!known&&!reveal?block('手がかり',`${Object.keys(r.i).map(id=>M[id][1]).join(' と ')} の仲間が必要だよ。${btn('reveal.'+i,'必要な数と入手先を見る','labwide major')}`):`${block(eq(r),`<small>${info?.text||''}</small>${rule?`<p>設備　${rule.dest}</p>`:''}${r.c?`<p>触媒　${short(r.c)}（消費なし）・${sourceOf(r.c)}</p>`:''}${this.branch(i)}<small>所持数から配合ロック中の仲間を除いています。</small>`)}${btn('fill.'+i,'手持ちの素材を選択','major labwide')}`}${btn('recipes','一覧へ戻る','labwide')}`);
   },
   fill(i){
     const r=RR[i];lab.go('fuse');FUSEQ9='';
@@ -95,7 +95,7 @@ const forge={
     for(const m of kids){m.parents=p.ms.map(x=>[x.id,x.u]);m.method='配合'}
     save();lab.chime?.('fusion');
     if(G.quickFx)return;
-    lab.dialog(fresh?'初発見！':'配合成功',`<div class="fusionShow"><div>${p.ms.map(m=>`<span>${chr(m.id)}</span>`).join('')}</div><div>${kids.map(m=>`<span>${chr(m.id,'j')}</span>`).join('')}</div></div><center><b>${fstr(p.r.o)}　Lv${p.level}</b><p class="gold">${kids[0].evo?'スキル進化！ ':''}${kids[0].gl?'希少な輝きを継承！':''}</p>図鑑に記録しました</center>${btn('close','配合所に戻る','major labwide')}${btn('quickFx','次回から演出を省略','labwide')}`);
+    lab.dialog(fresh?'初発見！':'配合成功',`<div class="fusionShow${p.r.i.H2===2&&p.r.o.H2O===2?' waterBirth':''}"><div>${p.ms.map(m=>`<span>${chr(m.id)}</span>`).join('')}</div><div class="births">${kids.map(m=>`<span>${chr(m.id,'j')}</span>`).join('')}</div></div><center>${p.r.i.H2===2&&p.r.o.H2O===2?'<b>ミナモが2体、誕生！</b><p>白い耳がふたつ、赤い冠羽がひとつ。ハクモとオキュの面影があるね。</p>':'<p>'+Object.entries(p.r.o).map(([id,n])=>BESTIARY[id].name+' × '+n).join(' ・ ')+'</p>'}<b>${fstr(p.r.o)}　Lv${p.level}</b><p class="gold">${kids[0].evo?'スキル進化！ ':''}${kids[0].gl?'希少な輝きを継承！':''}</p>図鑑に記録しました</center>${p.r.model?'<p class="modelHint">組成模型は、元素の数の比を合わせるパズルです。</p>':''}${btn('close','配合所に戻る','major labwide')}${btn('quickFx','次回から演出を省略','labwide')}`);
   },
   commit:fuse
 };

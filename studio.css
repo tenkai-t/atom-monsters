@@ -96,3 +96,15 @@ body:has(#titlePage) #app{max-width:1120px;display:grid;place-content:center;min
 .signalNote{font-size:14px;color:#ffdfa0;text-align:center;margin:6px 0 10px}
 .labgrid button:has(.signal){overflow-wrap:anywhere;min-width:0}
 .labgrid button:has(.signal) b{display:block;line-height:1.4}
+
+.fusionShow>div{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:4px}
+.fusionShow .births>span{max-width:46%;position:relative;isolation:isolate}
+.fusionShow .births .beast,.fusionShow>div:first-child .beast{width:100%;display:block;animation:none}
+.fusionShow .births>span:only-child{width:140px;max-width:70%}
+.fusionShow.waterBirth .births>span{width:128px}
+.waterBirth .births>span:before,.waterBirth .births>span:after{content:'';position:absolute;left:6%;width:88%;height:33%;top:60%;border-radius:100%;border:2px solid #a9ecff;border-top-color:transparent;box-shadow:0 5px 7px #6fe4ff7c;animation:waveBorn 1.2s both;z-index:-1}
+.waterBirth .births>span:after{top:50%;transform:rotate(155deg);animation-delay:.15s}
+.waterBirth .births>span:nth-child(2){animation-delay:.18s}
+.modelHint{font-size:14px;color:#acf4df}
+@keyframes waveBorn{0%,20%{scale:.1;opacity:0}70%{scale:1.03;opacity:1}100%{scale:.98;opacity:.65}}
+@media(prefers-reduced-motion:reduce){.fusionShow *,.fusionShow *:before,.fusionShow *:after{animation:none!important}}

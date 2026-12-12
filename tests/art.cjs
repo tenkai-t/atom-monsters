@@ -62,6 +62,8 @@ async function main(){
       }
       return [ids.length,actors.length,Object.keys(decoded).length]
     });
+    assert.deepEqual(meta.slice(0,2),[208,9]);
+    assert.deepEqual(await page.evaluate(()=>['A','B','C'].map(k=>Object.values(BESTIARY).filter(d=>d.kind===k).length)),[149,40,19]);
     console.log('Sprites, speakers, sheets',meta);
     assert.equal(await page.locator('.portraitGrid button').count(),meta[0]);
     assert.equal(await page.locator('.contact .castArt').count(),meta[1]*6);
