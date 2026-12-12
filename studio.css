@@ -1,0 +1,76 @@
+/* 結晶の草原 */
+.beast{width:100%;display:block;aspect-ratio:1;isolation:isolate;position:relative;pointer-events:none;line-height:1;--paint:var(--small)}
+.spriteArt,.castArt i{display:block;inset:0;position:absolute;background:var(--paint) var(--pos) /400% 300% no-repeat}
+.spriteArt{transform-origin:center 82%}
+.artWindow .beast,.detail-face .beast,.specimen-large .beast,.signal.large .beast,.fusionShow .beast,.bs .beast,#specimenArt .beast,.pose-j{--paint:var(--fine)}
+.beast.pose-a .spriteArt{animation:leap .35s ease-in both}
+.beast.pose-k .spriteArt{filter:grayscale(.88) brightness(.75);transform:translateY(9%) rotate(-19deg) scale(.84)}
+.beast.pose-h .spriteArt{filter:sepia(.66) saturate(3) hue-rotate(315deg);animation:reel .29s both}
+.beast.pose-j .spriteArt{animation:cheer .58s cubic-bezier(.19,.74,.5,1) both}
+.beast.pose-f .spriteArt{transform:rotate(10deg);opacity:.55}
+.spark{position:absolute;right:3%;top:3%;line-height:1;font-size:16px;color:#ffda73;font-weight:900;filter:drop-shadow(1px 2px 2px #23384c)}
+.pose-j .spark:before{content:"♥";color:#ffa995}
+.pose-k .spark:before{content:"zZ";color:#d4e8ff}
+.pose-h .spark:before{content:"✹";color:#ffd4a8}
+.pose-a .spark:before{content:"✦"}
+.pose-f .spark:before{content:"➜"}
+@keyframes cheer{0%,100%{transform:translateY(0)}48%{transform:translateY(-9%) rotate(-5deg)}}
+@keyframes reel{40%{transform:translateX(8%) rotate(8deg)}80%{transform:translateX(-4%)}}
+@keyframes leap{50%{transform:translateY(-10%) rotate(-7deg)}}
+#app .cover{height:auto;min-height:0;mask-image:none;padding-top:max(env(safe-area-inset-top),14px);background:linear-gradient(#071d2c,#163e50 42%,#0a2230 80%);display:flex;flex-direction:column}
+#app .logo{position:relative;inset:auto;z-index:2}
+#app .logo h1{font-size:clamp(33px,min(11vw,5.5dvh),54px);line-height:1.02;margin:6px auto 12px;letter-spacing:.04em;transform:rotate(-2deg);text-shadow:0 3px #115262,0 6px #082535,0 7px 12px #001923a8}
+#app .logo>div{color:#ffdc9b;font-size:11px}
+#app .meadow{margin-top:-26px;position:relative;overflow:hidden}
+.meadow img{display:block;width:100%;height:auto;aspect-ratio:1.5;object-fit:cover}
+.meadow:after{content:'';position:absolute;inset:-1px;background:linear-gradient(#163e50 1%,transparent 18%,transparent 82%,#0a1e30 100%)}
+#app #titlePage{justify-content:flex-start;background:linear-gradient(#0a1e30 62%,#0b2737);padding-bottom:24px}
+#app .startMenu{margin:0 auto;padding:12px 0 0}
+#app .startMenu button{font-size:16px}
+#app .startMenu .startPlay{font-size:21px}
+@media(max-height:690px){#app .logo small{display:none}#app .meadow{margin-top:-6px}#app .startMenu{padding-top:0}#app .startMenu .startPlay{min-height:52px;padding:7px}#app .startMenu>.labgrid{margin:11px 0}}
+@media(min-width:900px) and (min-height:630px){
+body:has(#titlePage){background:radial-gradient(ellipse at 50% 25%,#174154,#071929 69%)}
+body:has(#titlePage) #app{max-width:1120px;display:grid;place-content:center;min-height:100dvh}
+#app #titlePage{display:grid;grid-template-columns:minmax(450px,1.9fr) minmax(330px,1fr);align-items:center;min-height:0;padding:0;margin:20px;overflow:hidden;border-radius:32px;box-shadow:0 20px 60px #03121db0;border:1px solid #336072}
+#app .cover{padding-top:36px}#app .startMenu{width:84%;padding-top:0}
+}
+.castArt{position:relative;display:inline-block;width:96px;aspect-ratio:1 / 1.6;flex:none;vertical-align:middle}
+.castArt i{background-image:var(--face);background-size:600% 200%;background-position:var(--place)}
+.nemu{aspect-ratio:1;width:64px}
+.nemu i{background-size:600% 320%}
+#nextStep .nemu{width:36px}
+.chapterBtn .castArt{width:48px;max-height:64px;overflow:hidden}
+.chapterBtn .castArt i{height:77px}
+.conversation{border-radius:18px;background:linear-gradient(143deg,#255f69,#122c42 76%);display:flex;align-items:center;overflow:hidden;padding:6px 12px 0 4px;gap:9px}
+.conversation strong{color:#ffe2a9;font-size:19px}
+.conversation small{display:block;color:#9be3d4;font-size:12px}
+.conversation p{font-size:14px;line-height:1.65}
+.labdlg button.speaker{align-self:end;display:flex;flex:none;min-width:0;justify-content:center;background:transparent;border:none;padding:0;overflow:hidden}
+.speaker .castArt{width:clamp(76px,26vw,146px)}
+.artWindow{position:relative;text-align:center;border-radius:18px;overflow:hidden;background:radial-gradient(ellipse at 50% 44%,#458b8c,#134155 53%,#0c2638 86%);border:1px solid #467b84;margin:10px 0}
+.artWindow:before{content:'';position:absolute;width:69%;height:44%;left:15%;top:20%;border-radius:100%;border:1px solid #c8ffed36;transform:rotate(-23deg);pointer-events:none}
+.artWindow>span:last-child{display:block;position:relative;padding:8px;font-size:19px;font-weight:750;background:#081e2c99;color:#fff3d6}
+.artWindow .pet{display:block;padding:0;background:none!important;margin:8px auto;width:min(210px,52vw);border:0;box-shadow:none}
+.pet .spark{font-size:26px}
+.artWindow .castArt{width:min(150px,44vw)}
+.actorWindow .castArt.nemu{margin:22px 0}
+.labdlg .moodStrip,.moodStrip{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:10px 0}
+.labdlg .moodStrip button{padding:6px;font-size:14px;min-width:0}
+.lookNote,.science,.voice{font-size:15px;line-height:1.6}
+.lookNote b,.voice{color:#ffdb94}
+.lookNote small{color:#bcdedc}
+.science{margin:14px 0 8px;padding-top:12px;border-top:1px solid #416772;color:#9cf3d4}
+#atlasRows .album button,.portraitGrid button{display:flex;flex-direction:column;align-items:center;justify-content:center;padding:7px;min-width:0;overflow-wrap:anywhere}
+.album .ch{width:min(92px,100%)}
+.album button b{font-size:16px}
+.album small,.portraitGrid small{font-size:12px;line-height:1.5}
+.portraitGrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(94px,1fr));gap:6px}
+.portraitGrid.black .spriteArt{filter:brightness(0)}
+.portraitGrid.black button{background:#eee;color:#122532}
+.portraitGrid.tiny .beast{width:48px}
+.contact{display:flex;gap:2px}
+.contact .castArt{width:16%}
+.proof .moodStrip{position:sticky;top:0;padding:6px;background:var(--deep);z-index:3;grid-template-columns:repeat(4,minmax(0,1fr))}
+.proof .moodStrip button{font-size:13px;padding:6px}
+@media(prefers-reduced-motion:reduce){.beast,.spriteArt,.spark,.castArt{animation:none!important;transition:none!important}}

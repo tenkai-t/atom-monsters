@@ -40,7 +40,7 @@ const forge={
     const show=()=>{
       const q=sub($('forgeQuery').value.toLowerCase().trim()),k=$('forgeStatus').value;
       $('forgeRows').innerHTML=RR.map((r,i)=>{
-        const known=!!G.rd?.[i],label=Object.keys(r.o).map(id=>short(id)+' '+M[id][1]).join(' ・ ');
+        const known=!!G.rd?.[i],label=Object.keys(r.o).map(id=>short(id)+' '+M[id][1]+' '+(BESTIARY[id]?.name||'')).join(' ・ ');
         if(!sub(label.toLowerCase()).includes(q)||k&&![states[i],known?'発見済み':'未発見',r.model?'組成模型':''].includes(k))return '';
         return btn('tree.'+i,`<span class="${known?'mint':''}">${known?'✓':'◇'} ${label}</span><small>${r.model?'組成模型':'配合'}　／　${states[i]}　›</small>`,'labwide');
       }).join('')||'<p>一致するレシピがありません。</p>';
@@ -118,7 +118,7 @@ forge.rows=function(offset=0){
   if(S!=='fuse')return;
   const list=document.querySelector('#app>.list');if(!list)return;
   const key=sub(FUSEQ9.trim().toLowerCase()),limit=24;
-  const rows=key?G.r.filter(m=>sub((M[m.id][0]+' '+M[m.id][1]+' '+(m.nick||'')+' #'+String(m.u).padStart(3,'0')+' lv'+m.lv).toLowerCase()).includes(key)):G.r;
+  const rows=key?G.r.filter(m=>sub((M[m.id][0]+' '+(BESTIARY[m.id]?.name||'')+' '+M[m.id][1]+' '+(m.nick||'')+' #'+String(m.u).padStart(3,'0')+' lv'+m.lv).toLowerCase()).includes(key)):G.r;
   if(this.lastKey!==key)this.offset=0;
   this.lastKey=key;
   const n=Math.max(0,Math.min(offset===0?this.offset||0:offset-1,Math.max(0,Math.floor((rows.length-1)/limit)*limit)));this.offset=n;

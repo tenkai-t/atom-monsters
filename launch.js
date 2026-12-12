@@ -2,37 +2,12 @@
 // An original pocket observatory panorama, drawn in layers to keep it sharp at any size.
 const launch={
   existing:false,
-  sky(){
-    const seed=sr(31415);
-    const stars=Array.from({length:83},(_,i)=>`<circle cx="${Math.floor(seed()*480)}" cy="${Math.floor(seed()*315)}" r="${.4+seed()*1.3}" fill="${i%4?'#d5fbff':'#ffde91'}" opacity="${.3+.65*seed()}"/>`).join('');
-    const pines=Array.from({length:33},(_,i)=>`<g transform="translate(${i*16-15},${343-Math.cos(i*.4)*7+(i>10&&i<21?32:0)}) scale(${.55+seed()})"><path fill="#102f40" d="M0 0v-16h-10l6-11h-4l5-11h-3l7-15 7 15H5l5 11H7l6 11H3V0Z"/></g>`).join('');
-    return `<svg class="skyline" viewBox="0 0 480 458" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
-    <defs><linearGradient id="dawn" x2="0" y2="1"><stop stop-color="#08182f"/><stop offset=".42" stop-color="#165169"/><stop offset=".62" stop-color="#5bb8b1"/><stop offset=".77" stop-color="#ffd497"/><stop offset="1" stop-color="#102034"/></linearGradient>
-    <linearGradient id="waterway" x2="0" y2="1"><stop stop-color="#ffe7b1"/><stop offset="1" stop-color="#37b4bd"/></linearGradient>
-    <linearGradient id="mist" x2="0" y2="1"><stop stop-color="#0a1e30" stop-opacity="0"/><stop offset=".94" stop-color="#0a1e30"/></linearGradient></defs>
-    <rect width="480" height="458" fill="url(#dawn)"/>${stars}
-    <g fill="none" stroke="#dcfffa" stroke-opacity=".23"><ellipse cx="240" cy="202" rx="238" ry="80" transform="rotate(-19 240 202)"/><ellipse cx="240" cy="163" rx="241" ry="85" transform="rotate(19 240 163)"/></g>
-    <g fill="#ffe99f"><path d="M397 40q0 11 9 11-9 0-9 13 0-13-9-13 9 0 9-11M80 188q0 10 9 10-9 0-9 12 0-12-9-12 9 0 9-10"/><circle cx="52" cy="156" r="4"/><circle cx="440" cy="183" r="3"/></g>
-    <path fill="#d3f9f3" opacity=".35" d="M-12 256q15-14 38-7 18-20 57 0l48 8zm361-22q46-16 63-8 18-24 46-5l34 12z"/>
-    <circle cx="218" cy="338" r="65" fill="#fff0bd"/>
-    <path fill="#52969b" d="M0 263l67 19 54-27 72 48 41-13 53 20 77-45 116 25v144H0"/>
-    <path fill="#347784" d="M0 272l115 28 53 10 64 13 74-15 69-16 105-50v142H0"/>
-    <path fill="#184559" d="M0 292Q91 310 161 334L237 348 333 320Q420 295 480 278V460H0Z"/>
-    <g transform="translate(325 240)"><path stroke="#184052" stroke-width="3" d="M38 24V-8"/><circle cx="38" cy="-9" r="3" fill="#ffbd75"/>
-    <path fill="#265365" d="M0 76V23C5-10 65-10 70 23V76Z"/><path fill="#acdaca" d="M4 26C4-6 54-6 63 26Z"/><path fill="#63939a" d="M26 2Q42 5 42 29H22Q32 13 26 2"/>
-    <path fill="#173748" d="M-6 25H75V32H-6ZM-16 57H90V85H-16Z"/>
-    <path fill="#ffdb90" d="M6 36H17V47H6ZM23 36H34V47H23ZM40 36H51V47H40ZM57 36H64V47H57ZM-8 65H14V73H-8ZM51 65H82V73H51Z"/>
-    <g transform="rotate(-27 40 15)"><rect x="38" y="9" width="57" height="15" fill="#245067"/><rect x="80" y="4" width="16" height="25" rx="3" fill="#b0d6d4"/><path stroke="#f6d075" stroke-width="3" d="M77 8V25"/></g></g>
-    <path fill="url(#waterway)" d="M197 339Q260 343 302 339L249 350Q155 362 225 371 384 382 342 405L272 448H0Q110 400 208 399T162 379Q100 365 219 348Z"/>
-    ${pines}<path d="M0 321Q104 335 188 423L268 451Q354 321 480 310V470H0" fill="#0c293a"/>
-    <g fill="#ffdb84">${Array.from({length:25},(_,i)=>`<circle cx="${i%2?seed()*144:480-seed()*134}" cy="${318+seed()*82}" r="${1.5+seed()}"/>`).join('')}</g>
-    <rect y="355" width="480" height="104" fill="url(#mist)"/></svg>`
-  },
   render(){
-    const first=!this.existing,lead=party().find(m=>m.u===G.av)||party()[0];
-    $('app').innerHTML=`<section id="titlePage"><div class="cover">${this.sky()}
+    const first=!this.existing;
+    $('app').innerHTML=`<section id="titlePage"><div class="cover">
       <div class="logo"><div>✦　 A T O M　 L A B　 ✦</div><h1>アトム<span>モンスターズ</span></h1><small>元素とめぐる、発見の冒険</small></div>
-      ${[lead.id,'O','Au'].map((id,i)=>`<div class="titleSpirit t${i}">${chr(id,i===1?'j':'n')}</div>`).join('')}</div>
+      <div class="meadow"><img src="./assets/crystal-clearing.webp" alt="結晶を調べるミオとネム、ハクモ、リチル。丘の上にはナトレオ" fetchpriority="high"></div>
+      </div>
       <div class="startMenu">
       ${saveQuarantined?btn('slots','記録を復元する　 ›','startPlay'):first?btn('begin','はじめから　 ›','startPlay'):btn('continue',`<span>つづきから　 ›</span><small>${B3?'バトル中 ・ ターン '+(B3.turn||1):REG[region()][0]+'　 Lv'+topLv()+'　 図鑑 '+Object.keys(G.got).length+'種'}</small>`,'startPlay')}
       <div class="labgrid">${first?'':btn('newAsk','はじめから')}${saveQuarantined?btn('help','あそびかた'):btn('slots','セーブを選ぶ',first?'span2':'')}${saveQuarantined?'':btn('help','あそびかた')}${btn('settings','設定',saveQuarantined?'span2':'')}</div>
@@ -110,7 +85,7 @@ Object.assign(lab.buttons,{
   newAsk:()=>lab.dialog('新しい冒険を始めますか？',`<p>自動保存を新しい冒険に切り替えます。${saveQuarantined?'読み取れない記録は別に保管しますが、ゲーム内では復元できません。':'直前の冒険は「セーブを選ぶ」から復元できます。'}手動スロットは残ります。</p>${btn('begin','新しく始める','major labwide')}${btn('close','やめる','labwide')}`),
   homeTitle:()=>{if(B3)return;lab.close();save();launch.existing=true;nv('title')},
   settings:()=>launch.settings(),master:()=>{snd=+!snd;music.write();launch.settings()},motion:()=>{music.reduce=!music.reduce;music.write();launch.settings()},
-  help:()=>lab.dialog('ネムのあそびかた',`<div class="guide">${nemu}画面を指でなぞって出発！</div>${journey.tasks.map(([t,h])=>block(t,h)).join('')}<p>研究所は安全地帯。その他から図鑑・研究所・設定を開けます。</p>`)
+  help:()=>lab.dialog('ネムのあそびかた',`<div class="guide">${studio.face(-1,2)}画面を指でなぞって出発！</div>${journey.tasks.map(([t,h])=>block(t,h)).join('')}<p>研究所は安全地帯。その他から図鑑・研究所・設定を開けます。</p>`)
 });
 lab.pages.title=()=>launch.render();
 lab.menu.push(btn('settings','設定・タイトル'));

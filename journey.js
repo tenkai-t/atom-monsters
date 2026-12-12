@@ -22,7 +22,6 @@ const lab={
 const btn=(cmd,label,cls='',attr='')=>`<button class="${cls}" data-a="lab:${cmd}" ${attr}>${label}</button>`;
 const block=(title,body)=>`<section class="labbox">${title?`<h3>${title}</h3>`:''}${body}</section>`;
 const byUID=id=>G.r.find(m=>m.u===+id),region=()=>G.rg||0,short=id=>M[id][0].split('（')[0];
-const nemu=`<svg class="nemu" viewBox="0 0 64 64" aria-hidden="true"><path fill="none" stroke="#8de0bf" stroke-width="3" d="M32 18V9M9 35H4M55 35H60"/><circle fill="#fecd76" cx="32" cy="7" r="5"/><rect x="7" y="15" width="50" height="40" rx="18" fill="#a0f4da"/><rect x="12" y="21" width="40" height="25" rx="12" fill="#103144"/><path stroke="#dcfff9" stroke-width="4" stroke-linecap="round" d="M23 30v6m18-6v6"/><path fill="#e89d57" d="M24 49h16l-8 11z"/></svg>`;
 HD.lab=cmd=>{const [name,...args]=cmd.split('.');lab.buttons[name]?.(...args)};
 const journey={
   tasks:[
@@ -48,7 +47,7 @@ const journey={
   },
   guide(){
     const goal=this.goal(),done=this.done();
-    lab.dialog('ネムの探検ガイド',`<div class="guide">${nemu}<div><small>案内ロボ・ネム　${done.filter(Boolean).length} / 7</small><b class="mint">${goal[0]}</b></div></div><p>${goal[1]}</p>${btn('dest.'+goal[2],{field:'探索へ',train:'仲間を選ぶ',fuse:'配合所へ',gate:'編成を試す',atlas:'地図で見る',home:'研究所へ戻る',map:'地域を選ぶ'}[goal[2]],'major labwide')}${this.tasks.map(([t,h,k],i)=>`<details class="labbox"><summary>${done[i]?'✓':i+1+'．'} ${t}</summary>${h}${btn('dest.'+k,'やってみる','labwide')}</details>`).join('')}${btn('skip',G.skipIntro?'ガイドを再開':'ガイドをスキップ','labwide')}<small>「その他」から何度でも見直せます。</small>`);
+    lab.dialog('ネムの探検ガイド',`<div class="guide">${studio.face(-1,done.every(Boolean)?2:4)}<div><small>案内ロボ・ネム　${done.filter(Boolean).length} / 7</small><b class="mint">${goal[0]}</b></div></div><p>${goal[1]}</p>${btn('dest.'+goal[2],{field:'探索へ',train:'仲間を選ぶ',fuse:'配合所へ',gate:'編成を試す',atlas:'地図で見る',home:'研究所へ戻る',map:'地域を選ぶ'}[goal[2]],'major labwide')}${this.tasks.map(([t,h,k],i)=>`<details class="labbox"><summary>${done[i]?'✓':i+1+'．'} ${t}</summary>${h}${btn('dest.'+k,'やってみる','labwide')}</details>`).join('')}${btn('skip',G.skipIntro?'ガイドを再開':'ガイドをスキップ','labwide')}<small>「その他」から何度でも見直せます。</small>`);
   },
   gate(){
     const team=party(),rule=REGG[region()],isZ=rule.t==='z';
@@ -103,7 +102,7 @@ lab.menu.push(btn('guide','遊び方・目標'),btn('gate','ゲート計算'));
 lab.after.push(s=>{
   if(s!=='field'||!$('fv'))return;
   const v=$('fv'),mm=v.querySelector('.mm');
-  v.insertAdjacentHTML('beforebegin',`<div class="fieldbar">${btn('guide',nemu+`<span id="nextLabel">${journey.goal()[0]}</span>›`,'','id="nextStep"')}${btn('sprint',G.fast?'走行中':'歩行中','','id="sprint"')}${btn('atlas','地図')}</div>`);
+  v.insertAdjacentHTML('beforebegin',`<div class="fieldbar">${btn('guide',studio.face(-1,0)+`<span id="nextLabel">${journey.goal()[0]}</span>›`,'','id="nextStep"')}${btn('sprint',G.fast?'走行中':'歩行中','','id="sprint"')}${btn('atlas','地図')}</div>`);
   v.insertAdjacentHTML('beforeend','<div id="needle" hidden>↑</div>');
   mm.setAttribute('data-a','lab:atlas');mm.setAttribute('aria-label','地図を拡大');
   v.insertAdjacentHTML('afterend',`<div class="labtools">${btn('gate','ゲート '+(gateOpen()?'✓':REGG[region()].t==='z'?zsum()+'/'+REGG[region()].v:REGG[region()].id))}${btn('home','研究所へ')}${btn('meds','回復')}</div>`);

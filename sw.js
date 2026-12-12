@@ -1,18 +1,30 @@
-// Keep each version's scripts and markup together, including on GitHub Pages subpaths.
-const version='210a',prefix='atom-monsters-shell-',name=prefix+version;
-const files=['engine.css','lab.css','precious.js','engine.js','journey.js','forge.js','battle.js','partners.js','chapters.js','elements.js','catalog.js','observatory.js','club.js','launch.js'];
-const resources=['./index.html','./manifest.webmanifest','./assets/apple-touch-icon-v1.png','./assets/icon-192-v1.png','./assets/icon-512-v1.png','./assets/atom-icon-v1.svg',...files.map(f=>'./'+f+'?v='+version)];
+'use strict';
+const version='311a', prefix='atom-monsters-shell-', name=prefix+version;
+const files=["artbook.js","battle.js","catalog.js","chapters.js","club.js","elements.js","engine.css","engine.js","forge.js","journey.js","lab.css","launch.js","observatory.js","partners.js","precious.js","studio.css","studio.js"], illustrations=["a1-mini.webp","c1.webp","crystal-clearing.webp"];
+const base=new URL(self.registration.scope);
+const resources=['./index.html','./manifest.webmanifest','./assets/apple-touch-icon-v1.png','./assets/icon-192-v1.png','./assets/icon-512-v1.png','./assets/atom-icon-v1.svg',...files.map(f=>'./'+f+'?v='+version),...illustrations.map(f=>'./assets/'+f)];
 self.addEventListener('install',e=>e.waitUntil((async()=>{
-  const cache=await caches.open(name);
-  await cache.addAll(resources.map(f=>new Request(new URL(f,self.registration.scope),{cache:'reload'})));
-  await self.skipWaiting();
+ const cache=await caches.open(name);
+ await cache.addAll(resources.map(f=>new Request(new URL(f,base),{cache:'reload'})));
+ await self.skipWaiting();
 })()));
 self.addEventListener('activate',e=>e.waitUntil((async()=>{
-  for(const k of await caches.keys())if(k.startsWith(prefix)&&k!==name)await caches.delete(k);
-  await self.clients.claim();
+ for(const k of await caches.keys())if(k.startsWith(prefix)&&k!==name)await caches.delete(k);
+ await self.clients.claim();
 })()));
 self.addEventListener('fetch',e=>{
-  const req=e.request;if(req.method!=='GET'||!req.url.startsWith(self.registration.scope))return;
-  const key=req.mode==='navigate'?new URL('index.html',self.registration.scope).href:req.url;
-  e.respondWith(caches.open(name).then(async cache=>(await cache.match(key))||fetch(req)));
+ const req=e.request;
+ if(req.method!=='GET'||!req.url.startsWith(base.href))return;
+ const key=req.mode==='navigate'?new URL('index.html',base).href:req.url;
+ e.respondWith((async()=>{
+  const cache=await caches.open(name);
+  const saved=await cache.match(key);if(saved)return saved;
+  const match=key.match(/\/assets\/([aj])(\d+)\.webp$/);
+  if(!match)return fetch(req);
+  try{
+   const r=await fetch(req);
+   if(r.ok&&r.headers.get('content-type')?.includes('image')){cache.put(req,r.clone()).catch(()=>{});return r}
+  }catch{}
+  return await cache.match(new URL('assets/a'+match[2]+'-mini.webp',base))||Response.error();
+ })());
 });
