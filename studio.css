@@ -165,6 +165,7 @@ body:has(.proof) #app{margin-inline:auto}
 body.motionOff #fv.walking .pl .beast.pose-n .spriteArt{background-image:var(--paint)}
 .portraitGrid .beast,.u .beast,.bs .beast,.displayRoom .beast,.pm-ic .beast{--paint:var(--small)}
 body.lowArt .spriteArt{--paint:var(--small)!important}
+#labdlg .preview .spriteArt{--paint:var(--small)}
 .portraitGrid button[hidden]{display:none!important}
 .proof .studioFind{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px;margin-bottom:5px}
 .studioFind input,.studioFind select{width:100%;min-width:0;border:1px solid #507483;background:#112e41;border-radius:10px;padding:9px;color:#eaffff;font:inherit;font-size:16px}

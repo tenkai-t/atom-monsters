@@ -14,6 +14,7 @@ const lab={
     }
     const y=keep?d.scrollTop:0;
     d.innerHTML=`<header><h2 id="labTitle">${title}</h2>${btn('close','×','','aria-label="閉じる"')}</header>${body}`;
+    studio.refine(d);
     if(!d.open)d.showModal();d.scrollTop=y;
   },
   close(){if($('labdlg')?.open)$('labdlg').close();for(const k in K)delete K[k];this.onClose?.();this.onClose=null},

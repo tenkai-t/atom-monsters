@@ -4,7 +4,7 @@
 
 元素を仲間にして、配合や地域調査に挑む日本語の一人用RPGです。ログインやビルドは不要です。
 
-## 結晶の草原　LAB 3.6
+## 結晶の草原　LAB 3.6.1
 
 [仲間のアトリエ](https://tenkai-t.github.io/atom-monsters/#sheet)　・　[変更前後の画面と検証記録](docs/character-review.md)　・　[全208種の照合表](docs/art-progress.csv)
 

@@ -120,7 +120,7 @@ async function main(){
     assert.equal(await page.locator('.artWindow .pose-j').count(),1);
     for(const [pose,src] of [['a','p1'],['k','k1'],['n','a1'],['j','j1']]){
       await click('petPose.H.'+pose);
-      const image=await page.locator('.pet .pose-'+pose+' .spriteArt').evaluate(el=>getComputedStyle(el).backgroundImage);
+      const image=await page.locator('.pet .pose-'+pose+':not(.preview) .spriteArt').evaluate(el=>getComputedStyle(el).backgroundImage);
       assert.ok(image.includes('/'+src+'.webp'),image);
     }
     await click('close');
@@ -214,6 +214,22 @@ async function main(){
       }finally{installSave(snapshot);save();draw()}
     });
     assert.equal(battles,16);
+    // Hold a large frame back, then check that the small version switches in place.
+    const slow=await browser.newContext({serviceWorkers:'block'});
+    const card=await slow.newPage();
+    let resume;
+    const gate=new Promise(resolve=>{resume=resolve});
+    await card.route('**/assets/p19.webp',async route=>{await gate;await route.continue()});
+    await card.goto(url+'#sheet');
+    await card.locator('#galleryQ').fill('ハクギン');
+    await card.locator('.portraitGrid button:visible').click();
+    await card.locator('[data-a="lab:petPose.Ag2SO4.a"]').click();
+    const preview=card.locator('.pet .pose-a.preview .spriteArt');
+    assert.ok(await preview.evaluate(el=>getComputedStyle(el).backgroundImage.includes('/p19-mini.webp')));
+    resume();
+    await card.locator('.pet .pose-a:not(.preview)').waitFor({timeout:5000});
+    assert.ok(await card.locator('.pet .spriteArt').evaluate(el=>getComputedStyle(el).backgroundImage.includes('/p19.webp')));
+    await slow.close();
     // A new player has only seen the title when the connection is lost.
     const fresh=await browser.newContext({viewport:{width:390,height:844},isMobile:true});
     const offline=await fresh.newPage();

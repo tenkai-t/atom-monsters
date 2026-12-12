@@ -54,11 +54,24 @@ const studio={
     const next=step=>list[(index+list.length+step)%list.length];
     lab.dialog('旅の仲間',`<div class="artWindow actorWindow">${this.face(i,pose)}<span>${c.role}　${c.name}</span></div><div class="moodStrip">${this.moods.map((m,n)=>btn('meet.'+i+'.'+n,m,n===pose?'major':'')).join('')}</div><p class="voice">${c.line}</p><small>${c.move}</small><div class="labtools">${btn('meet.'+next(-1),'‹ '+CAST[next(-1)].name)}${btn('meet.'+next(1),CAST[next(1)].name+' ›')}</div>`,true);
   },
+  // Show the same frame from the offline pack until its large sheet is decoded.
+  refine(root){
+    if(music.lite)return;
+    for(const node of root.querySelectorAll('.artWindow .beast,.lineup .beast,.originRow .beast,.fusionShow .beast,.signal.large .beast')){
+      const url=node.style.getPropertyValue('--fine').match(/\.\/assets\/[ajbpk]\d+\.webp/);
+      if(!url)continue;
+      node.classList.add('preview');
+      const image=new Image();
+      image.src=url[0];
+      image.decode().then(()=>node.classList.remove('preview')).catch(()=>{ /* Keep the cached small frame. */ });
+    }
+  },
   pose(id,state){
     const p=document.querySelector('.pet');
     if(!p||p.closest('.artWindow')?.dataset.portrait!==id)return;
     clearTimeout(this.back);
     p.innerHTML=chr(id,state);
+    this.refine(p);
     document.querySelectorAll('.petStates button').forEach(b=>{
       let selected=b.dataset.a.endsWith('.'+state);
       b.setAttribute('aria-pressed',selected);b.classList.toggle('major',selected)
