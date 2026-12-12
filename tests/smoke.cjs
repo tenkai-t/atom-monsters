@@ -88,7 +88,7 @@ async function main(){
     await page.reload();
     await click('continue');
     assert.ok(await page.evaluate(()=>G.got.H2&&G.rd[0]&&G.r.length===2));
-    for(const width of [320,375,430,1024]){
+    for(const width of [320,375,390,430,1024]){
       await page.setViewportSize({width,height:width===320?568:812});
       for(const screen of ['field','fuse','train','zukan','club','shop','map','save']){
         const w=await page.evaluate(s=>{nv(s);return document.documentElement.scrollWidth},screen);

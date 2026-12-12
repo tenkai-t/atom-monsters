@@ -1,0 +1,113 @@
+// Run with Node and Playwright. Everything uses a temporary, isolated browser profile.
+const {chromium} = require('playwright');
+const assert = require('node:assert/strict');
+const http = require('node:http');
+const fs = require('node:fs/promises');
+const path = require('node:path');
+const types = {'.js':'text/javascript','.css':'text/css','.html':'text/html','.webp':'image/webp','.svg':'image/svg+xml','.png':'image/png','.webmanifest':'application/manifest+json'};
+const server = http.createServer(async (req,res) => {
+  const url = new URL(req.url,'http://localhost');
+  const file = url.pathname.replace(/\/$/,'/index.html');
+  if (!/^\/atom-monsters\/(assets\/)?[\w.-]+$/.test(file) || !types[path.extname(file)]) {
+    res.writeHead(404).end();
+    return;
+  }
+  try {
+    const body = await fs.readFile(path.join(__dirname,'..',file.slice('/atom-monsters/'.length)));
+    res.writeHead(200,{'Content-Type':types[path.extname(file)]});
+    res.end(body);
+  } catch { res.writeHead(404).end(); }
+});
+
+async function main(){
+  const errors=[];
+  await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));
+  const browser = await chromium.launch({executablePath:process.env.CHROMIUM_PATH});
+  try {
+    const page = await browser.newPage({viewport:{width:375,height:812},isMobile:true,hasTouch:true});
+    page.on('pageerror',err=>errors.push(err.message));
+    page.on('dialog',dialog=>dialog.accept());
+    const click = command => page.locator('[data-a="lab:'+command+'"]:visible').first().click();
+    const url='http://127.0.0.1:'+server.address().port+'/atom-monsters/';
+    page.setDefaultTimeout(7500);
+    await page.goto(url+'#sheet');
+    await page.waitForSelector('.portraitGrid button');
+    const meta=await page.evaluate(async()=>{
+      const ids=Object.keys(BESTIARY),actors=Object.keys(CAST);
+      const check=(pass,...msg)=>{if(!pass)throw Error(msg.join(' '))};
+      check(ids.length===new Set(ids.map(id=>BESTIARY[id].sheet+'-'+BESTIARY[id].i)).size,'duplicate sprite');
+      const decoded={}, canvas=document.createElement('canvas'),ctx=canvas.getContext('2d',{willReadFrequently:true});
+      async function validate(src,i,nx,ny){
+        if(!decoded[src]){
+          const image=new Image();image.src='./assets/'+src+'.webp';await image.decode();
+          decoded[src]=image;
+        }
+        let img=decoded[src], w=img.width/nx,h=img.height/ny;
+        canvas.width=48;canvas.height=48;
+        ctx.drawImage(img,i%nx*w,Math.floor(i/nx)*h,w,h,0,0,48,48);
+        let alpha=ctx.getImageData(0,0,48,48).data.filter((_,j)=>j%4===3);
+        const n=alpha.filter(a=>a>80).length;
+        check(n>130&&n<2200,'empty or opaque',src,i,n);
+      }
+      for(const id of ids){
+        const {i,sheet,name,move,look}=BESTIARY[id];
+        check(M[id]&&name&&move&&look,'design',id);
+        for(const state of 'njahkf')check(chr(id,state).includes('data-beast="'+id+'"')&&chr(id,state).includes('pose-'+state),'pose',id,state);
+        await validate(sheet,i,4,3);await validate(sheet+'-mini',i,4,3);
+        if(sheet==='a1')await validate('j1',i,4,3);
+      }
+      for(const a of actors){
+        let r=CAST[a];
+        for(let i=0;i<6;i++)await validate(r.src,6*r.row+i,6,2);
+      }
+      return [ids.length,actors.length,Object.keys(decoded).length]
+    });
+    console.log('Sprites, speakers, sheets',meta);
+    assert.equal(await page.locator('.portraitGrid button').count(),meta[0]);
+    assert.equal(await page.locator('.contact .castArt').count(),meta[1]*6);
+    await click('poses.tiny');
+    assert.equal(await page.locator('.portraitGrid.tiny .beast').first().evaluate(el=>el.offsetWidth),48);
+    await click('entry.H');
+    await click('pet.H');
+    assert.equal(await page.locator('.artWindow .pose-j').count(),1);
+    await click('close');
+    await page.goto(url+'?test=1');
+    await click('begin');await click('skip');
+    const actors=await page.evaluate(()=>{
+      let found=[];
+      for(let i=0;i<8;i++){
+        if(!CAST[i])continue;
+        G.rg=i;stories.open();
+        found.push(document.querySelector('.conversation .castArt')?.dataset.actor);
+        lab.close();
+      }
+      G.rg=0;return found
+    });
+    assert.deepEqual(actors,Array.from({length:meta[1]-1},(_,i)=>String(i)));
+    for(const width of [320,375,390,430,1024]){
+      await page.setViewportSize({width,height:780});
+      const invalid=await page.evaluate(()=>{
+        const failures=[];
+        function check(test){if(document.documentElement.scrollWidth>innerWidth||[...document.querySelectorAll('dialog[open]')].some(d=>d.scrollWidth>d.clientWidth+2))failures.push(test)}
+        for(const i of Object.keys(CAST)){studio.people(+i);check('cast '+i);lab.close()}
+        for(const id of ['H','H2O','Au','NaCl','C2H5OH','Al2O3','Og','Ag2SO4'])if(BESTIARY[id]){
+          catalog.entry(id);check('dex '+id);lab.close()
+        }
+        return failures;
+      });
+      assert.deepEqual(invalid,[],'layout at '+width+' '+invalid);
+    }
+    await page.waitForFunction(()=>!!navigator.serviceWorker.controller);
+    await page.context().setOffline(true);
+    const count=await page.evaluate(async()=>{
+      const groups=Array.from(new Set(Object.values(BESTIARY).map(d=>d.sheet)));
+      for(const k of groups){
+        let pic=new Image();pic.src='./assets/'+k+'.webp';await pic.decode()
+      }
+      return groups.length
+    });
+    assert.deepEqual(errors,[]);
+    console.log('OK: all registered species, portraits, expressions, scenes, sizes and offline art',count);
+  } finally {await browser.close()}
+}
+main().catch(e=>{console.error(e);process.exitCode=1}).finally(()=>server.close());

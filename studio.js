@@ -18,9 +18,12 @@ const studio={
     const x=mood*20,y=i===-1?86.36:c.row*100;
     return `<span class="castArt ${i===-1?'nemu':''} ${mood?'portrait':'standing'} ${style}" data-actor="${i}" data-pose="${mood}" role="img" aria-label="${c.name}・${this.moods[mood]}" style="--face:url(./assets/${c.src}.webp);--place:${x}% ${y}%"><i></i></span>`
   },
+  compare(ids){
+    return '<div class="lineup">'+ids.filter(id=>BESTIARY[id]).map(id=>btn('entry.'+id,chr(id)+'<b>'+BESTIARY[id].name+'</b><small>'+M[id][1]+'</small>')).join('')+'</div>'
+  },
   scene(i,opening,mood){
     const c=CAST[i];
-    return `<div class="conversation">${btn('meet.'+i,this.face(i,mood),'speaker','aria-label="'+c.name+'の紹介"')}<div><strong>${c.name}</strong><small>${c.role}</small><p>${opening}</p></div></div>`;
+    return `<div class="conversation">${btn('meet.'+i,this.face(i,mood),'speaker','aria-label="'+c.name+'の紹介"')}<div><strong>${c.name}</strong><small>${c.role}</small><p>${opening}</p></div></div>${i===6?this.compare(['C2H5OH','DME'])+'<small>エトリスの尾の先と、エミルナの胸の左右に注目しよう。姿のしるしは、つながり方を思い出すヒントだよ。</small>':''}`;
   },
   people(i=-1,pose=0){
     i=Number(i);pose=Number(pose);const c=CAST[i];if(!c)return;
@@ -40,7 +43,7 @@ const studio={
   },
   gallery(state='n'){
     const ids=Object.keys(BESTIARY);
-    $('app').innerHTML=`<div class="proof"><h1>仲間のアトリエ</h1><p>モンスター ${ids.length} / ${Object.keys(M).length}　・　案内役 ${Object.keys(CAST).length}</p><div class="moodStrip">${['通常','喜び','行動','ダメージ','休息','離脱','影絵','48px'].map((n,i)=>btn('poses.'+['n','j','a','h','k','f','black','tiny'][i],n)).join('')}</div><div class="portraitGrid ${state}">${ids.map(id=>btn('entry.'+id,chr(id,['black','tiny'].includes(state)?'n':state)+'<b>'+BESTIARY[id].name+'</b><small>'+M[id][1]+'・'+M[id][0]+'</small>')).join('')}</div>${Object.keys(CAST).map(i=>`<h3>${CAST[i].name}</h3><div class="contact">${this.moods.map((m,n)=>this.face(+i,n)).join('')}</div>`).join('')}<a href="./">タイトルへ</a></div>`
+    $('app').innerHTML=`<div class="proof"><div class="galleryHead"><h1>仲間のアトリエ</h1><a href="./">タイトルへ</a></div><p>モンスター ${ids.length} / ${Object.keys(M).length}　・　案内役 ${Object.keys(CAST).length}</p><details class="labbox"><summary>似ている仲間を見比べる</summary>${[['H','Li'],['Na','Au'],['CO','CO2'],['H2O','H2O2'],['CuO','Cu2O'],['FeCl2','FeCl3'],['C2H5OH','DME']].filter(g=>g.every(id=>BESTIARY[id])).map(g=>this.compare(g)).join('')}</details><div class="moodStrip">${['通常','喜び','行動','ダメージ','休息','離脱','影絵','48px'].map((n,i)=>btn('poses.'+['n','j','a','h','k','f','black','tiny'][i],n,['n','j','a','h','k','f','black','tiny'][i]===state?'major':'')).join('')}</div><div class="portraitGrid ${state}">${ids.map(id=>btn('entry.'+id,chr(id,['black','tiny'].includes(state)?'n':state)+'<b>'+BESTIARY[id].name+'</b><small>'+M[id][1]+'・'+M[id][0]+'</small>')).join('')}</div>${Object.keys(CAST).map(Number).sort((a,b)=>a-b).map(i=>`<h3>${CAST[i].name}</h3><div class="contact">${this.moods.map((m,n)=>this.face(+i,n)).join('')}</div>`).join('')}<a href="./">タイトルへ</a></div>`
   }
 };
 chr=(id,state)=>studio.sprite(id,state);

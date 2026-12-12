@@ -74,3 +74,20 @@ body:has(#titlePage) #app{max-width:1120px;display:grid;place-content:center;min
 .proof .moodStrip{position:sticky;top:0;padding:6px;background:var(--deep);z-index:3;grid-template-columns:repeat(4,minmax(0,1fr))}
 .proof .moodStrip button{font-size:13px;padding:6px}
 @media(prefers-reduced-motion:reduce){.beast,.spriteArt,.spark,.castArt{animation:none!important;transition:none!important}}
+
+.lineup{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:10px auto;max-width:440px}
+.lineup button{display:grid;justify-items:center;gap:4px;min-width:0;padding:6px}
+.lineup .beast{width:min(120px,100%)}
+.lineup .spriteArt{--paint:var(--fine)}
+#app .lineup b{font-size:14px}
+.galleryHead{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.proof h1{font-size:clamp(18px,5vw,25px)}
+.proof a{font-size:14px;color:#a0f9e2;padding-block:10px}
+.proof{padding-bottom:64px}
+.proof .moodStrip{background:#092132}
+.proof button.major{background:#9af0d8;color:#123b4c}
+.proof .contact{max-width:840px}
+@media(min-width:900px){
+ body:has(.proof) #app{width:min(94vw,1180px);margin:auto;max-width:none}
+ .proof .portraitGrid{grid-template-columns:repeat(auto-fill,minmax(128px,1fr))}
+}
