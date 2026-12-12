@@ -44,3 +44,12 @@ button.gold,.gold{color:var(--sun)}
 #fv{height:clamp(250px,calc(100dvh - 324px),530px)}
 body:has(dialog[open]){overflow:hidden}
 @media(max-width:600px){.layout{margin-top:8px}.brandbar{padding:8px 14px}#app h1{font-size:18px}#app>.sub{margin:2px 0}.fieldbar button{padding:4px 7px}.labdlg{width:94vw}.labbox{padding:11px}.labdlg button{padding:8px}.labdlg{padding:14px}}
+.twig{margin:9px 0;border-left:2px solid #508d92;padding-left:10px;font-size:14px}
+.twig summary{color:#b5cbdd;cursor:pointer}
+#forgeRows button{text-align:left}
+.fusionShow{text-align:center;background:radial-gradient(ellipse,#43959488,transparent 65%);margin:20px 0}
+.fusionShow span{display:inline-block;width:45px}
+.fusionShow div:last-child span{width:94px;animation:born 1s both}
+.fusionShow div:first-child{animation:pieces .75s both}
+@keyframes pieces{to{transform:translateY(34px) scale(.55);opacity:.3}}
+@keyframes born{0%,40%{transform:scale(.01);opacity:0}80%{transform:scale(1.15)}}
