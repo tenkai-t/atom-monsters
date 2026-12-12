@@ -97,6 +97,36 @@ async function main(){
       });
       assert.deepEqual(invalid,[],'layout at '+width+' '+invalid);
     }
+    const remote=await page.evaluate(()=>{
+      const ids=Object.keys(observatory.species),assert=(v,id)=>{if(!v)throw Error('remote '+id)};
+      const snap=normalizeSave(saveEnvelope());
+      try{
+        for(let i=0;i<observatory.sites.length;i++){
+          const group=observatory.ids(i),lv=observatory.sites[i][1];
+          G.r[0].lv=lv-1;
+          assert(!observatory.ready(group[0]),'locked '+i);
+          G.r[0].lv=lv;
+          observatory.site(i);
+          assert(document.querySelectorAll('#labdlg .signal .beast').length===group.length,'portraits '+i);
+          for(const id of group){
+            assert(observatory.ready(id),id);
+            observatory.signal(id);
+            assert(document.querySelector('.signal.large .beast')?.dataset.beast===id,id);
+          }
+          const k=group[0],n=G.r.length;
+          observatory.signal(k);
+          observatory.match('H');
+          assert(G.r.length===n,'incorrect match');
+          observatory.match(k);
+          assert(G.r.length===n+1&&G.r.at(-1).id===k&&!observatory.ready(k),'bond '+k);
+          observatory.match(k);
+          assert(G.r.length===n+1,'duplicate '+k);
+          lab.close()
+        }
+        return ids.length
+      }finally{installSave(snap);save();draw()}
+    });
+    assert.equal(remote,95);
     await page.waitForFunction(()=>!!navigator.serviceWorker.controller);
     await page.context().setOffline(true);
     const count=await page.evaluate(async()=>{

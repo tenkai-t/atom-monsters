@@ -20,7 +20,7 @@ const observatory={
   ids(i){return Object.keys(this.species).filter(id=>this.species[id].site===i)},
   site(i){
     const [n,lv,d,c,icon]=this.sites[i];if(topLv()<lv)return;
-    lab.dialog(n,`<div class="siteBand" style="--lamp:${c}"><b>${icon}</b>${d}</div><div class="labgrid">${this.ids(i).map(id=>btn('signal.'+id,`<div class="signal">${chr(id)}</div>${M[id][0]}<small>${G.got[id]?'✓ 記録済み':'No. '+elements[id].z}　${'★'.repeat(M[id][2])}</small>`)).join('')}</div>${btn('remote','観測地を選ぶ','labwide')}`)
+    lab.dialog(n,`<div class="siteBand" style="--lamp:${c}"><b>${icon}</b>${d}</div><div class="labgrid">${this.ids(i).map(id=>btn('signal.'+id,`<div class="signal" style="--lamp:${c}">${chr(id)}</div><b>${BESTIARY[id].name}</b><small>${M[id][0]}</small><small>${G.got[id]?'✓ 記録済み':'No. '+elements[id].z}　${'★'.repeat(M[id][2])}</small>`)).join('')}</div>${btn('remote','観測地を選ぶ','labwide')}`)
   },
   ready(id){const s=this.species[id];return s&&topLv()>=this.sites[s.site][1]&&!G.r.some(m=>m.id===id)},
   signal(id){
@@ -28,7 +28,7 @@ const observatory={
     const pool=Object.keys(elements).filter(k=>k!==id&&elements[k].period===el.period);
     const choices=[id];while(choices.length<3&&pool.length)choices.splice(rnd(0,choices.length),0,pool.splice(rnd(0,pool.length-1),1)[0]);
     this.current=id;
-    lab.dialog('観測番号 '+el.z,`<div class="signal large">${chr(id)}</div><p>${el.name}　・　${el.note}</p>${block(lab.moveName(id),TN[TR[id]]+'<small>ゲームでの特性・固有技です。</small>')}${this.ready(id)?`<b>この元素の記号はどれ？</b><div class="labtools">${choices.map(a=>btn('match.'+a,a)).join('')}</div><small id="matchHint"></small>`:`<p>${topLv()<where[1]?'最高Lv'+where[1]+'で解放':'すでに仲間にいます。'}</p>`}${btn('remote','観測地一覧','labwide')}`)
+    lab.dialog('観測番号 '+el.z,`<div class="signal large" style="--lamp:${where[3]}">${chr(id)}</div><center><b>${BESTIARY[id].name}</b>　${el.name}</center><p class="signalNote">${BESTIARY[id].move}。</p><p>${el.name}　・　${el.note}</p>${block(lab.moveName(id),TN[TR[id]]+'<small>ゲームでの特性・固有技です。</small>')}${this.ready(id)?`<b>この元素の記号はどれ？</b><div class="labtools">${choices.map(a=>btn('match.'+a,a)).join('')}</div><small id="matchHint"></small>`:`<p>${topLv()<where[1]?'最高Lv'+where[1]+'で解放':'すでに仲間にいます。'}</p>`}${btn('remote','観測地一覧','labwide')}`)
   },
   match(k){
     const id=this.current;if(!id||!this.ready(id))return;

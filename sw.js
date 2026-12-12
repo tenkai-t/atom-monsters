@@ -1,6 +1,6 @@
 'use strict';
-const version='312a', prefix='atom-monsters-shell-', name=prefix+version;
-const files=["artbook.js","battle.js","catalog.js","chapters.js","club.js","elements.js","engine.css","engine.js","forge.js","journey.js","lab.css","launch.js","observatory.js","partners.js","precious.js","studio.css","studio.js"], illustrations=["a1-mini.webp","a2-mini.webp","a3-mini.webp","a4-mini.webp","a5-mini.webp","a6-mini.webp","c1.webp","c2.webp","c3.webp","c4.webp","c5.webp","crystal-clearing.webp"];
+const version='313a', prefix='atom-monsters-shell-', name=prefix+version;
+const files=["artbook.js","battle.js","catalog.js","chapters.js","club.js","elements.js","engine.css","engine.js","forge.js","journey.js","lab.css","launch.js","observatory.js","partners.js","precious.js","studio.css","studio.js"], illustrations=["a1-mini.webp","a10-mini.webp","a11-mini.webp","a12-mini.webp","a13-mini.webp","a14-mini.webp","a2-mini.webp","a3-mini.webp","a4-mini.webp","a5-mini.webp","a6-mini.webp","a7-mini.webp","a8-mini.webp","a9-mini.webp","c1.webp","c2.webp","c3.webp","c4.webp","c5.webp","crystal-clearing.webp"];
 const base=new URL(self.registration.scope);
 const resources=['./index.html','./manifest.webmanifest','./assets/apple-touch-icon-v1.png','./assets/icon-192-v1.png','./assets/icon-512-v1.png','./assets/atom-icon-v1.svg',...files.map(f=>'./'+f+'?v='+version),...illustrations.map(f=>'./assets/'+f)];
 self.addEventListener('install',e=>e.waitUntil((async()=>{

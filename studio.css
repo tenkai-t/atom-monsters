@@ -91,3 +91,8 @@ body:has(#titlePage) #app{max-width:1120px;display:grid;place-content:center;min
  body:has(.proof) #app{width:min(94vw,1180px);margin:auto;max-width:none}
  .proof .portraitGrid{grid-template-columns:repeat(auto-fill,minmax(128px,1fr))}
 }
+
+.signal{background:radial-gradient(closest-side,color-mix(in srgb,var(--lamp,#87fff0) 17%,transparent),transparent)}
+.signalNote{font-size:14px;color:#ffdfa0;text-align:center;margin:6px 0 10px}
+.labgrid button:has(.signal){overflow-wrap:anywhere;min-width:0}
+.labgrid button:has(.signal) b{display:block;line-height:1.4}
