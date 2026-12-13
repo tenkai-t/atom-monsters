@@ -1,0 +1,234 @@
+// Geometry for the clearing. Y is up, local +Z looks towards the viewer.
+// Static surfaces sharing a joint are welded into one indexed draw batch.
+import * as T from './lens.js?v=401'
+export {T}
+export const {sin,cos,PI,abs,max,min,sqrt,pow,floor,atan2}=Math, tau=2*PI
+export const V=(...v)=>new T.Vector3(...v),sat=x=>min(1,max(0,x)),mix=(a,b,t)=>a+(b-a)*t
+export const smooth=(a,b,t)=>{t=sat((t-a)/(b-a));return t*t*(3-2*t)}
+export const ease=(a,b,rate,dt)=>mix(a,b,1-Math.exp(-rate*dt))
+export const angle=(a,b)=>atan2(sin(b-a),cos(b-a))
+export function seeded(state){return ()=>((state=Math.imul(1664525,state)+1013904223>>>0)/4294967296)}
+export function joint(parent,x=0,y=0,z=0){const g=new T.Group();g.position.set(x,y,z);parent?.add(g);return g}
+const colours=new Map()
+export function rgb(x){
+ if(typeof x!='number')return x
+ if(!colours.has(x))colours.set(x,[(x>>16&255)/255,(x>>8&255)/255,(x&255)/255])
+ return colours.get(x)
+}
+export const tint=(a,b,u)=>{a=rgb(a);b=rgb(b);return a.map((c,i)=>mix(c,b[i],u))}
+const cat=(a,b,c,d,t)=>b+.5*t*((c-a)+t*(2*a-5*b+4*c-d+t*(3*(b-c)+d-a)))
+export function spline(p,t){
+ let i=min(floor(t),p.length-2),b=p[i],c=p[i+1],a=p[max(0,i-1)],d=p[min(p.length-1,i+2)]
+ return b.map((v,k)=>cat(a[k],v,c[k],d[k],t-i))
+}
+let lod=1
+export function detail(quality){lod=quality}
+export class Skin{
+ constructor(){this.p=[];this.col=[];this.ind=[];this.uv=[];this.fx=[]}
+ get count(){return this.p.length/3}
+ point(x,y,z,c,k=0,u=0,v=0,w=0){
+  const a=rgb(c);this.p.push(x,y,z);this.col.push(a[0],a[1],a[2]);this.uv.push(u,v);this.fx.push(k,w)
+ }
+ grid(cols,rows,fn,loop=false,inv=false){
+  let offs=this.count
+  for(let j=0;j<=rows;j++)for(let i=0;i<cols;i++){
+   fn(i/(cols-(loop?0:1)),j/rows,i,j)
+   if(j===rows||(!loop&&i===cols-1))continue
+   let a=offs+j*cols+i,b=a+1-(i===cols-1?cols:0)
+   if(inv)this.ind.push(a,a+cols,b,b,a+cols,b+cols)
+   else this.ind.push(a,b,a+cols,b,b+cols,a+cols)
+  }
+  return this
+ }
+ // Profiles are ordered from the chin or foot to the crown.
+ profile(rows,c,k=0,n=28,sub=2,fn=null){
+  n=max(8,Math.round(n*lod)); sub=max(1,Math.round(sub*lod))
+  let s=(rows.length-1)*sub,r
+  return this.grid(n,s,(u,v,i,j)=>{
+   if(!i)r=spline(rows,j/sub)
+   let a=u*tau,x=sin(a)*max(.00015,r[1])+(r[4]||0),z=cos(a)*max(.00015,r[2])+(r[3]||0)
+   if(fn)fn(this,x,r[0],z,a,v)
+   else this.point(x,r[0],z,typeof c==='function'?c(v,a):c,k)
+  },true)
+ }
+ oval(x,y,z,rx,ry,rz,c,k=0,n=14,m=9,rotz=0,tilt=0){
+  n=max(7,Math.round(n*lod));m=max(5,Math.round(m*lod))
+  let cr=cos(rotz),sr=sin(rotz),ct=cos(tilt),st=sin(tilt)
+  return this.grid(n,m,(u,v)=>{
+   const b=(v-.5)*(PI-.002),a=u*tau,w=cos(b),X=sin(a)*w*rx,Y=sin(b)*ry,Z=cos(a)*w*rz,R=Y*ct-Z*st
+   this.point(x+X*cr-R*sr,y+R*cr+X*sr,z+Z*ct+Y*st,typeof c==='function'?c(v,a):c,k)
+  },true)
+ }
+ // Tapered, curved, elliptical sweeps. The fifth column sets strand thickness.
+ stroke(p,c,k=0,front=[0,0,1],n=10,sub=3){
+  n=max(5,Math.round(n*lod));sub=max(1,Math.round(sub*lod))
+  const rows=sub*(p.length-1),r=V(),d=V(),b=V(),a=V(),F=V(...front)
+  let w,h
+  this.grid(n,rows,(u,v,i,j)=>{
+   if(!i){
+    const t=j/sub,e=spline(p,t)
+    r.fromArray(e)
+    d.fromArray(spline(p,min(t+.01,p.length-1))).sub(b.fromArray(spline(p,max(t-.01,0)))).normalize()
+    const prev=a.clone()
+    a.crossVectors(d,F)
+    if(a.lengthSq()<.0001)a.crossVectors(d,V(0,1,0))
+    if(j&&prev.dot(a)<0)a.negate()
+    a.normalize();b.crossVectors(a,d).normalize()
+    w=max(.0002,e[3]);h=max(.0002,e[4]??e[3])
+   }
+   let x=w*sin(u*tau),z=h*cos(u*tau)
+   this.point(r.x+a.x*x+b.x*z,r.y+a.y*x+b.y*z,r.z+a.z*x+b.z*z,typeof c==='function'?c(v,u):c,k)
+  },true)
+  return this
+ }
+ line(p,r,c,k=0,n=7,front=[0,0,1],sub=2){return this.stroke(p.map(a=>[...a,r]),c,k,front,n,sub)}
+ hoop(x,y,z,rx,ry,b,c,k=0,n=28,e=8){
+  n=max(12,Math.round(n*lod));e=max(5,Math.round(e*lod))
+  return this.grid(n,e,(u,v)=>{
+   const r=b*cos(v*tau)
+   this.point(x+(rx+r)*cos(u*tau),y+(ry+r)*sin(u*tau),z+b*sin(v*tau),c,k)
+  },true)
+ }
+ cube(x,y,z,sx,sy,sz,col,k=0,rot=0,tilt=0,roll=0){
+  const mat=new T.Matrix4().makeRotationY(rot).multiply(new T.Matrix4().makeRotationX(tilt)).multiply(new T.Matrix4().makeRotationZ(roll))
+  for(let i=0;i<3;i++)for(let s of [-1,1]){
+   this.grid(2,1,(u,v)=>{
+    let a=[]; a[i]=s;a[(i+1)%3]=s*(2*u-1);a[(i+2)%3]=2*v-1
+    let r=V(a[0]*sx,a[1]*sy,a[2]*sz).applyMatrix4(mat)
+    this.point(x+r.x,y+r.y,z+r.z,typeof col==='function'?col(i,s,u,v):col,k,u,v)
+   })
+  }
+  return this
+ }
+ geometry(){
+  const g=new T.BufferGeometry()
+  for(const [key,x,n] of [['position',this.p,3],['ink',this.col,3],['uv',this.uv,2],['fx',this.fx,2]])g.setAttribute(key,new T.Float32BufferAttribute(x,n))
+  g.setIndex(this.ind);g.computeVertexNormals();return g
+ }
+ put(parent,mat,edge){
+  const g=this.geometry(),mesh=new T.Mesh(g,mat);parent.add(mesh)
+  if(edge){const line=new T.Mesh(g,edge);line.renderOrder=-1;parent.add(line)}
+  return mesh
+ }
+}
+// Shaders use display-space swatches from the illustrated guide.
+export const vertex=`
+attribute vec3 ink;
+attribute vec2 fx;
+varying vec3 tint, norm, ray, world;
+varying vec2 st,mode;
+uniform float clock, wind, outline;
+uniform vec3 foot, trail;
+void main(){
+ st=uv; mode=fx; tint=ink;
+ vec4 wp=modelMatrix*vec4(position,1.);
+ vec3 n=normalize(normalMatrix*normal);
+ norm=n;
+ if(fx.x>6.5&&fx.x<7.5) {
+   float wave=sin(wp.x*1.3+wp.z*.8-clock*2.1)+.5*sin(wp.x*3.8+wp.z*2.4-clock*3.3);
+   wp.xz+=vec2(.065,.02)*fx.y*wind*(.7+wave);
+   vec2 r=wp.xz-foot.xz, h=trail.xz-foot.xz;
+   vec2 j=r-h*clamp(dot(r,h)/max(.0001,dot(h,h)),0.,1.);
+   float press=(1.-smoothstep(.0,.84,length(j)))*fx.y;
+   wp.xz+=j*1.5*press;
+   wp.y-=press*.12;
+ }
+ world=wp.xyz;
+ vec4 pos=viewMatrix*wp;
+ ray=-pos.xyz;
+ if(outline>0.){
+   float ow=outline*clamp(-pos.z*.185,.84,1.9);
+   pos.xyz+=n*ow;pos.z-=ow*.4;
+ }
+ gl_Position=projectionMatrix*pos;
+}`
+export const fragment=`
+varying vec3 tint,norm,ray,world;
+varying vec2 st,mode;
+uniform float clock, outline, haze, mood;
+uniform vec3 sun;
+uniform sampler2D decal;
+void main(){
+ vec3 n=normalize(norm), v=normalize(ray);
+ if(!gl_FrontFacing&&outline<.001)n=-n;
+ float L=dot(n,sun);
+ float edge=1.-max(0.,dot(n,v));
+ float kind=mode.x;
+ float f=.22+.34*smoothstep(-.42,-.32,L)+.24*smoothstep(-.02,.04,L)+.18*smoothstep(.56,.75,L)+L*.09;
+ vec3 s=tint;
+ if(kind>2.5&&kind<3.5){
+    vec4 art=texture2D(decal,st);
+    s=mix(s,art.rgb,art.a);
+    f=max(f,.62);
+ }
+ vec3 col=mix(s*vec3(.73,.65,.72)+vec3(.031,.042,.078),s*vec3(1.057,1.016,1.)+vec3(.019,.007,0.),f);
+ float rim=smoothstep(.5,.93,edge)*smoothstep(-.6,.55,L);
+ col+=vec3(1.,.74,.39)*(.48*rim+.37*smoothstep(.84,.9,edge)*smoothstep(-.26,.8,L));
+ if(kind>.5&&kind<1.5){
+   float shine=pow(max(0.,dot(n,normalize(sun+v))),14.);
+   col=col*(.8+.2*sin(n.y*13.))+vec3(1.,.89,.6)*(shine+.42*smoothstep(.77,.81,n.y)+.32*rim);
+ } else if(kind>1.5&&kind<2.5)col=tint;
+ else if(kind>3.5&&kind<4.5){
+   float a=dot(reflect(-v,n),vec3(.22,.8,.66));
+   col=mix(vec3(.11,.10,.20),tint,smoothstep(-.56,.55,a));
+   col+=smoothstep(.7,.95,a)*vec3(.76,.83,.97)+pow(max(0.,dot(n,normalize(sun+v))),32.)*.78;
+   col+=vec3(.93,.92,1.)*(.23*smoothstep(-.07,-.015,a)*(1.-smoothstep(.04,.09,a))+.32*edge);
+ }else if(kind>4.5&&kind<5.5){
+   vec2 b=min(st,1.-st);
+   float a=.5+.5*sin(dot(world,vec3(2.,4.,6.))+dot(n,v)*9.);
+   float fleck=fract(st.x*3.+st.y*2.);
+   float d=step(st.y,st.x*.7+.14)+step(.8,st.x+.29*st.y);
+   float shine=step(.88,fleck)*(1.-st.y)*.23;
+   col=mix(vec3(.38,.50,.91),vec3(.97,.67,.72),a);
+   col=mix(col,vec3(.57,.92,.93),.34*d*(1.-a));
+   col=mix(col,s,.24)+.125*d+.22*st.y*st.y+.17*max(.0,n.y)+shine;
+   col+=(1.-smoothstep(.0,.032,min(b.x,b.y)))*.66+smoothstep(.85,.88,a)*vec3(.17,.075,.026);
+ }else if(kind>5.5&&kind<6.5){
+   col=s*(.84+.16*f)+.06*rim;
+ }else if(kind>6.5&&kind<7.5){
+   col=tint*(.9+.1*f)+rim*.05;
+ }else if(kind>7.5&&kind<8.5){
+   float stripe=abs(n.y-.47+.09*sin(n.x*7.));
+   col+=vec3(.22,.125,.084)*(1.-smoothstep(.02,.09,stripe))*(.4+.6*max(0.,n.z));
+ }
+ if(outline>.0)col=tint*vec3(.39,.26,.32)+vec3(.073,.037,.051);
+ if(kind>8.5&&kind<9.5){
+   float curves=sin(world.y*7.+world.z*6.)+sin(world.x*6.+world.z*4.)+sin(world.x*4.+world.y*9.);
+   float p=.35+.44*n.y+.074*curves+.1*n.x;
+   col=mix(vec3(.095,.242,.29),vec3(.18,.47,.31),smoothstep(.12,.42,p));
+   col=mix(col,vec3(.57,.70,.22),smoothstep(.45,.9,p));
+   col+=vec3(.22,.176,.06)*smoothstep(.7,1.,p);
+ }
+ float fog=smoothstep(9.,47.,length(ray))*haze;
+ col=mix(col,col*vec3(.8,.89,.98),mood);
+ gl_FragColor=vec4(mix(col,vec3(.73,.78,.88),fog),1.);
+}`
+export function cloth(uniforms,texture=null,border=0){
+ return new T.ShaderMaterial({uniforms:{...uniforms,outline:{value:border},decal:{value:texture}},vertexShader:vertex,fragmentShader:fragment,side:border?T.BackSide:T.DoubleSide})
+}
+export function brushes(){
+ const u={sun:{value:V(-.49,.76,-.38).normalize()},wind:{value:1},clock:{value:0},foot:{value:V()},trail:{value:V()},haze:{value:.78},mood:{value:0}}
+ return {u,paint:cloth(u),pen:cloth(u,null,.0062),fine:cloth(u,null,.0051)}
+}
+export function plane(parent,w,h,uniforms,fs,vs,transparent=true){
+ const mat=new T.ShaderMaterial({uniforms,transparent,depthWrite:!transparent,side:T.DoubleSide,
+ vertexShader:vs||'varying vec2 st; void main(){st=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',fragmentShader:fs})
+ const mesh=new T.Mesh(new T.PlaneGeometry(w,h),mat)
+ parent.add(mesh)
+ return mesh
+}
+export function contact(parent,x,y,z,rx,rz,a=.5){
+ const mesh=plane(parent,rx*2,rz*2,{alpha:{value:a}},`varying vec2 st; uniform float alpha;
+ void main(){float d=length(st*2.-1.);gl_FragColor=vec4(.13,.105,.24,alpha*(1.-smoothstep(.18,1.,d)));}`)
+ mesh.position.set(x,y,z);mesh.rotation.x=-PI/2;return mesh
+}
+export function release(root){
+ const bag=new Set()
+ root.traverse(x=>{
+  if(x.material){
+   bag.add(x.geometry);bag.add(x.material)
+   for(const u of Object.values(x.material.uniforms||{}))if(u.value?.isTexture)bag.add(u.value)
+  }
+ })
+ bag.forEach(x=>x.dispose())
+}

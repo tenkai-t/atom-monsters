@@ -1,0 +1,241 @@
+// Rendering adapter. All gameplay, collisions, party and survey state remain in engine.js.
+import {T,V,PI,detail,tau,mix,sat,ease,smooth,abs,sin,cos,atan2,max,min,angle,seeded,plane,contact,Skin,joint,brushes,release} from './sculpt.js?v=401'
+import {world,X,Z,elevation,spot,path,unit} from './meadow.js?v=401'
+import {hakumo} from './hakumo.js?v=401'
+import {mio} from './mio.js?v=401'
+import {nemu} from './nemu.js?v=401'
+
+function sky(root,B,img){
+ const tex=new T.Texture(img);tex.needsUpdate=true
+ const u={...B.u,sky:{value:tex},horizon:{value:.7},aspect:{value:1},yaw:{value:0}}
+ const m=plane(root,2,2,u,`varying vec2 st;
+ uniform sampler2D sky;uniform float horizon,aspect,yaw,mood;
+ void main(){
+  vec2 p=vec2(.496+(st.x-.5)*aspect*.574-yaw*.092,.26+1.27*(st.y-horizon));
+  vec3 c=texture2D(sky,clamp(p,.001,.999)).rgb;
+  gl_FragColor=vec4(mix(c,vec3(.38,.49,.63),mood*.36),1.);
+ }`,'varying vec2 st;void main(){st=uv;gl_Position=vec4(position.xy,.99999,1.);}',false)
+ m.frustumCulled=false;m.renderOrder=-99;m.material.depthWrite=false
+ return u
+}
+function fireflies(root,B,light){
+ const s=new Skin(),rand=seeded(291)
+ for(let i=0;i<(light?135:435);i++){
+  const x=rand()*32-7,z=rand()*38-27,y=elevation(x,z)+rand()*2.67+.19,h=.012+rand()*.023
+  s.grid(2,1,(u,v)=>s.point(x,y,z,0xfff593,0,u,v,h))
+ }
+ const m=s.put(root,new T.ShaderMaterial({uniforms:B.u,transparent:true,depthWrite:false,side:T.DoubleSide,
+ vertexShader:`attribute vec2 fx;varying vec2 st;varying float amount; uniform float clock;void main(){
+ float t=clock*.66+position.x*10.+position.z;
+ vec4 p=modelViewMatrix*vec4(position,1.);
+ amount=pow(max(0.,cos(t*2.8)),2.);
+ p.y+=sin(t)*.211;p.x+=cos(t)*.333;p.xy+=(uv-.5)*fx.y*4.;
+ st=uv;gl_Position=projectionMatrix*p;}`,
+ fragmentShader:`varying vec2 st;varying float amount;void main(){
+ float f=length(st-.5);gl_FragColor=vec4(1.,.964,.646,amount*(1.-smoothstep(.0,.46,f)));}`}))
+ m.frustumCulled=false
+}
+function glint(parent,x,y,z,width){
+ const dot=plane(parent,width,width,{op:{value:1}},`varying vec2 st;uniform float op;void main(){
+  vec2 p=abs(st*2.-1.);float a=length(p);
+  float b=1.-smoothstep(.04,.18,sqrt(p.x*p.y)+.12*a);
+  gl_FragColor=vec4(1.,.979,.787,op*(b+.623*exp(-a*a*8.))*(1.-smoothstep(.74,.99,a)));
+ }`)
+ dot.position.set(x,y,z);dot.renderOrder=3;return dot
+}
+function boxes(B,root){
+ const S=new Skin(),C=new Skin()
+ S.cube(0,.222,0,.378,.223,.23,0x8a382d)
+ C.cube(0,.056,0,.395,.08,.249,0xa54433)
+ for(let d of [-1,1]){
+   S.cube(.312*d,.224,0,.04,.23,.255,gold,1)
+   C.cube(.312*d,.083,0,.04,.081,.265,gold,1)
+ }
+ C.cube(0,.011,.249,.072,.072,.024,gold,1)
+ const box=joint(root),lid=joint(box,0,.436,0)
+ S.put(box,B.paint);C.put(lid,B.paint);return {box,lid}
+}
+const gold=0xffbc5e
+export function create(canvas,gl,img,light){
+ const renderer=new T.WebGLRenderer({canvas,context:gl,antialias:!light,alpha:false,powerPreference:'high-performance'})
+ renderer.setClearColor(0x98c3f9)
+ detail(light?.521:.752)
+ const scene=new T.Scene(),camera=new T.PerspectiveCamera(51,1,.043,105)
+ const B=brushes(),u=B.u,atmos=sky(scene,B,img)
+ const hero=hakumo(B),guide=mio(B),bot=nemu(B)
+ scene.add(hero.root,guide.root,bot.root)
+ detail(light?.51:.67)
+ const land=world(scene,B,CT,light)
+ fireflies(scene,B,light)
+ const sparks=[[.187,1.128,.104,.893],[-.452,.771,.146,.592],[.651,.586,.281,.456],[-.42,.357,.446,.361]].map(p=>glint(scene,...p))
+ const beam=new Skin()
+ beam.hoop(0,0,0,.563,.563,.012,0x6bffec,2,56,5)
+ const halo=beam.put(scene,B.paint);halo.rotation.x=1.39
+ const list=[]
+ const marks=document.createElement('div');marks.className='trailMarkers'
+ const vec=V(),pt=V(),look=V(),facing=V(),dest=V(),aim=V(),last=V(),tip=V(),turnTo=V()
+ let lensX=0,lensZ=0,run=0,phase=0,idle=0,heading=0,passed=false
+ let frame=0,stageTime=0,prev=0,width=0,height=0,inspect=0,kneel=0,surveyTime=0,smile=0,active=false
+ let yaw=0,baseYaw=.96,host=null,stamps=[],lost=false
+ const orient=(x,z,found)=>found?0:baseYaw*smooth(-6.,2.,z)*smooth(13.9,8.93,x)
+ function reset(fv){
+   const exact=host&&Math.hypot(last.x-X(G.px),last.z-Z(G.py))<.12
+   prev=0;host=fv;fv.prepend(canvas);fv.append(marks)
+   last.set(X(G.px),0,Z(G.py));lensX=last.x;lensZ=last.z
+   if(!exact)yaw=orient(last.x,last.z,researchState().found.mineral)
+   if(!exact){heading=atan2(-lensX,-lensZ);inspect=kneel=smile=0}
+   idle=.51;u.trail.value.copy(last);phase=run=0
+   active=false;canvas.style.filter=''
+   marks.replaceChildren();stamps=[]
+   for(let i=0;i<G.chs.length;i++)if(!list[i])list[i]=boxes(B,scene)
+   for(let i=0;i<list.length;i++)list[i].box.visible=i<G.chs.length
+   const make=(k,content)=>{
+    const node=document.createElement('div');node.className='trailMark '+k
+    node.innerHTML=content;marks.append(node);stamps.push(node)
+   }
+   for(let e of E)make('wild',chr(e.id)+'<b>'+M[e.id][1]+'</b>')
+   for(let n of ['m','b'])make('guard',chr(BOSS[0][n==='m'?0:1])+'<b>'+(n==='m'?'カリノ':'ナトレオ')+'</b>')
+   for(let n of ['白い結晶','観測装置','資料庫'])make('landmark','<b>◇ '+n+'</b>')
+   make('landmark','<b>研究所</b>')
+   make('landmark','<b></b>')
+ }
+ function start(){active=true;surveyTime=0}
+ function stop(){active=false}
+ function label(i,x,z,h,visible,limit){
+   const el=stamps[i]
+   if(!el)return
+   vec.set(x,elevation(x,z)+h,z)
+   const d=vec.distanceTo(camera.position)
+   vec.project(camera)
+   const ok=visible&&d<limit&&abs(vec.x)<1.09&&abs(vec.y)<1.1&&abs(vec.z)<1
+   el.hidden=!ok
+   if(ok){
+    const x=(vec.x*.5+.5)*width,y=(.5-vec.y*.5)*height
+    el.style.transform='translate3d('+x.toFixed(1)+'px,'+y.toFixed(1)+'px,0) translate(-50%,-100%) scale('+min(1.095,max(.64,6.8/d)).toFixed(2)+')'
+    el.style.zIndex=String(50-floorD(d))
+   }
+ }
+ function floorD(x){return Math.floor(x)}
+ function signs(){
+  if(E.length+7!==stamps.length)return
+  let i=0
+  for(const e of E)label(i++,X(e.x),Z(e.y),.075,true,15.5)
+  for(const k of ['m','b'])label(i++,X(BOSSP[k][0]),Z(BOSSP[k][1]),.08,!G.bk?.['0:'+k],17.3)
+  for(let p of regionResearch().points)label(i++,X(p.x),Z(p.y),p.id==='mineral'?1.452:p.id==='archive'?3.56:2.098,Math.hypot(G.px-p.x,G.py-p.y)>76,16.6)
+  label(i++,X(360),Z(890),3.876,true,17)
+  label(i,X(360),Z(430),2.89,true,11.8)
+  const text=gateOpen()?'門が開いた':'ゲート　'+zsum()+' / 12'
+  if(stamps[i].firstChild.textContent!==text)stamps[i].firstChild.textContent=text
+ }
+ function frameAt(t,audio){
+  if(lost||!canvas.isConnected||!host)return
+  const w=host.clientWidth,h=host.clientHeight;if(w<2||h<2)return
+  const calm=music.reduce,found=!!researchState().found.mineral
+  if(w!==width||h!==height){
+    width=w;height=h;camera.aspect=w/h
+    renderer.setPixelRatio(min(window.devicePixelRatio||1,light?1.16:2,Math.sqrt((light?382000:1160000)/(w*h))))
+    renderer.setSize(w,h,false);camera.updateProjectionMatrix()
+  }
+  const dt=prev?min(.105,(t-prev)/1000):.017
+  prev=t
+  if(dt<0)return
+  stageTime+=dt;frame++
+  const time=stageTime,wind=calm?.15:G.wx==='wind'?1.64:.81
+  u.clock.value=time;u.wind.value=wind;u.mood.value=G.wx==='rain'?.69:0
+  if(active)surveyTime+=dt
+  const st=surveyTime
+
+  inspect=active?(calm?1:smooth(.0,.874,st)):ease(inspect,0,calm?100:5.6,dt)
+  kneel=active?(calm?1:smooth(.231,1.47,st)):ease(kneel,0,4.63,dt)
+  smile=active?(calm?1:smooth(1.54,2.21,st)):ease(smile,0,4.6,dt)
+  if(active&&st-dt<1.84&&st>=1.84)audio('bell')
+  const x=X(G.px),z=Z(G.py),d=Math.hypot(x,z),dx=x-last.x,dz=z-last.z,travel=Math.hypot(dx,dz)
+  last.set(x,0,z)
+  if(travel>.00005&&travel<1.48&&!active){
+   idle=0;const before=phase
+   phase=(phase+travel/(G.fast?2.93:2.06))%1
+   if(before<.748&&phase>=.748||phase<before&&before<.748)audio(path(x,z)>.62?'grass':'step')
+   turnTo.set(dx,0,dz).normalize()
+  }else idle+=dt
+  run=ease(run,idle<.04?1:0,20,dt)
+  if(idle>.05)phase=mix(phase,1,min(1,dt*12))
+  let desired=idle<.22?atan2(turnTo.x,turnTo.z):d<3.36?atan2(-x,-z):idle>1.53?yaw-.42:heading
+  if(active)desired=atan2(-1,.79)
+  const delta=angle(heading,desired)
+  heading+=delta*(1-Math.exp(-dt*(idle<.22?11.8:5.8)))
+  const faceTime=active||inspect>.07
+  if(!faceTime&&idle>.12&&!calm){
+    // Keep the specimen beside the ears while the party stops to inspect it.
+    const near=smooth(4.46,2.86,d)*smooth(0,1.42,x)
+    const base=orient(x,z,found)
+    const target=mix(base,found?.34:.391,near)
+    yaw+=angle(yaw,target)*(1-Math.exp(-dt*(near?3.42:1.22)))
+  }
+
+  const a=sin(yaw),b=cos(yaw)
+  // Travel follows the original planar coordinates. For the close-up the
+  // party arranges itself around the specimen without changing the save.
+  pt.copy(spot(x,z))
+  const safe=active?smooth(.01,.77,st):inspect
+  const blend=calm?inspect:safe
+  if(d<1.226)pt.addScaledVector(V(x||.001,0,z).normalize(),1.226-d)
+  pt.lerp(dest.set(1.116,0,.033),blend)
+  if(active&&!calm&&blend<1)pt.y+=.135*sin(blend*PI)
+  hero.root.position.copy(pt);hero.root.rotation.y=heading
+  const lean=smooth(4.25,1.5,d)
+  hero.animate({time,phase,run,wind,calm,turn:max(-1,min(1,delta))*.36,notice:lean*(1-smile*.7),look:active?-.16:min(.47,max(-.47,delta)),joy:max(smile,idle>1.68&&d>4?.69:0)})
+  // Personal shadows are oriented along the grade at the point of contact.
+  const shadow=hero.root.children.find(v=>v.isMesh)
+  if(shadow){
+    let n=V(elevation(x-.15,z)-elevation(x+.15,z),.3,elevation(x,z-.15)-elevation(x,z+.15)).normalize()
+    shadow.quaternion.setFromUnitVectors(V(0,0,1),n.applyAxisAngle(V(0,1,0),-heading))
+  }
+  u.foot.value.copy(pt);u.trail.value.lerp(pt,1-Math.exp(-dt*7))
+  guide.root.position.set(-1.24,0,-.317)
+  guide.root.rotation.y=1.03-.16*inspect
+  guide.root.visible=d<18&&(active||Math.hypot(x+1.24,z+.32)>.56)
+  bot.root.visible=d<19
+  guide.animate({time,wind,calm,lean:kneel,notice:active?smooth(.12,1.7,st):.24*lean,joy:smile})
+  bot.root.position.set(-1.914+.048*sin(time*2)+.469*kneel,3.683-.631*kneel+.031*wind*sin(time*2.14),.201+.026*kneel)
+  bot.root.scale.setScalar(1.045-.174*inspect)
+  bot.root.rotation.y=.751-.091*smile
+  bot.animate({time,notice:lean,calm,joy:smile})
+  const hscale=.826+.102*inspect
+  hero.root.scale.setScalar(hscale*.967)
+  land.door.visible=!gateOpen()
+  land.lab.visible=Math.hypot(x-X(360),z-Z(910))>3.6&&!(z<Z(910)&&Math.hypot(x-X(360),z-Z(910))<10.6)
+  list.forEach(({box,lid},j)=>{
+    const c=G.chs[j];if(!c)return
+    box.position.copy(spot(X(c.x),Z(c.y)));box.visible=!(inspect>.08&&Math.hypot(box.position.x,box.position.z)<6);box.rotation.y=-.12;lid.rotation.x=c.open?-1.412:0
+  })
+  lensX=ease(lensX,x,calm?55:12,dt);lensZ=ease(lensZ,z,calm?55:12,dt)
+  const W=width/height,k=max(0,.7-W)
+  const arm=6.54+k*2.31,camY=3.36+k+(.125*run)
+  facing.lerp(turnTo,1-Math.exp(-dt*6))
+  const slide=.984*smooth(5.44,2.52,d)*smooth(.47,2.07,x)
+  const ox=lensX+.4*run*facing.x-b*slide,oz=lensZ+.4*run*facing.z+a*slide
+  const base=elevation(lensX,lensZ)
+  dest.set(ox+a*arm,base+camY,oz+b*arm)
+  aim.set(ox-.63*a,base+1.49,oz-.63*b)
+  const toward=min(.106,st*.041)*(calm?0:1)
+  dest.lerp(tip.set(.19-.47*toward,1.65-toward,.38+max(5.01,4.83/W)-toward*3.386),inspect)
+  aim.lerp(look.set(-.166,1.294-.467*max(0,.9-W),0),inspect)
+  camera.position.copy(dest);camera.lookAt(aim);camera.updateMatrixWorld()
+  const pitch=atan2(dest.y-aim.y,Math.hypot(dest.x-aim.x,dest.z-aim.z))
+  atmos.horizon.value=.5+Math.tan(pitch)/(2*Math.tan(camera.fov*PI/360))
+  atmos.aspect.value=W;atmos.yaw.value=yaw*(1-inspect)
+  halo.visible=active&&st>1.19&&st<2.89
+  halo.position.set(0,.453+.678*smooth(1.235,2.68,st),0)
+  halo.scale.setScalar(.94-.88*smooth(2.19,2.89,st))
+  sparks.forEach((m,i)=>{
+   m.quaternion.copy(camera.quaternion)
+   m.material.uniforms.op.value=calm?.6:max(0,.88*cos(time*3+i*1.62),active?1.17-abs(st-2.12)*2:0)
+  })
+  if(inspect<.06){marks.hidden=false;signs()}else marks.hidden=true
+  renderer.render(scene,camera)
+ }
+ return {start,stop,reset,frameAt,canvas,get yaw(){return yaw},get active(){return active},
+  get stats(){return {calls:renderer.info.render.calls,triangles:renderer.info.render.triangles,frame,time:stageTime,width:canvas.width,height:canvas.height}},
+  destroy(){lost=true;marks.remove();release(scene);renderer.dispose();canvas.remove()}
+ }
+}
