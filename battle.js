@@ -16,12 +16,16 @@ const tactics={
   async comboCast(u){
     const b=B3,v=this.combo(b);
     if(!v)return;
-    b.gg=0;cutin(v[2]);flash(FC[v[3]]);await sleep(590);await say('連携！ '+v[2]);
+    b.gg=0;
+    const water=v[2]==='ウォーターバースト';
+    await say('連携！ '+v[2]);
+    const played=await window.arenaView?.play(water?'water':'charge',water?1940:857,{from:u,tag:v[3],label:'連携　'+v[2]});
+    if(!played){cutin(v[2]);flash(FC[v[3]]);await sleep(590)}
     if(v[2]==='結晶の守護'){
       for(const m of al(b.P)){m.df='iron';m.hp=Math.min(mx(m),m.hp+Math.ceil(mx(m)*.25));fx('water',EL(m))}upd();return;
     }
     if(v[2]==='黄金の共鳴')for(const m of al(b.P))b.mp[m.u]=Math.min(mpmax(m),(b.mp[m.u]??m.mp??mpmax(m))+8);
-    for(const x of al(b.Ep))await hitFx(u,x,v[3],2.45);
+    for(const x of al(b.Ep))await hitFx(u,x,v[3],2.45,!!played&&water);
   },
   predict(u,mv,t){
     if(mv.k!=='dmg')return skillMoveEffect(mv);
@@ -43,6 +47,7 @@ const tactics={
   render(){
     const b=B3;if(!b)return;
     window.trailView?.leave();
+    window.arenaView?.show(b);
     const bar=document.querySelector('.battle-controls');if(!bar)return;
     clearTimeout(this.timer);
     const danger=al(b.Ep).find(m=>m.boss);
@@ -61,7 +66,7 @@ const tactics={
       }
     });
     const speed=G.battleSpeed||1,combo=this.combo(b);
-    const toolbar=`<div class="combatBar">${btn('speed',speed+'倍速')}${btn('fx',G.fastFx?'演出 短':'演出 通常')}${btn('auto',b.autoMode?'自動停止':'自動戦闘',b.autoMode?'major':'',!b.autoMode&&b.ph!=='tac'?'disabled':'')}</div>`;
+    const toolbar=`<div class="combatBar">${btn('speed',speed+'倍速')}${btn('fx',G.fastFx?'演出 省略':'演出 通常')}${btn('auto',b.autoMode?'自動停止':'自動戦闘',b.autoMode?'major':'',!b.autoMode&&b.ph!=='tac'?'disabled':'')}</div>`;
     $('app').querySelector('.bf').insertAdjacentHTML('beforebegin',toolbar);
     if(b.ph==='run'||b.ph==='resume')return;
     if(b.ph==='tac'){
@@ -94,7 +99,7 @@ const tactics={
 };
 Object.assign(lab.buttons,{
   speed:()=>{G.battleSpeed=(G.battleSpeed||1)%3+1;if(!battleBusy)draw3();else document.querySelector('.combatBar button').textContent=G.battleSpeed+'倍速'},
-  fx:()=>{G.fastFx=!G.fastFx;if(!battleBusy)draw3();else document.querySelector('.combatBar button:nth-child(2)').textContent=G.fastFx?'演出 短':'演出 通常'},
+  fx:()=>{G.fastFx=!G.fastFx;if(G.fastFx)window.arenaView?.skip();if(!battleBusy)draw3();else document.querySelector('.combatBar button:nth-child(2)').textContent=G.fastFx?'演出 省略':'演出 通常'},
   tactic:k=>{if(B3?.ph==='tac')tac(k)},
   auto:()=>{
     if(!B3)return;

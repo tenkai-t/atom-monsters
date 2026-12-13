@@ -1,10 +1,10 @@
 // Rendering adapter. All gameplay, collisions, party and survey state remain in engine.js.
-import {T,V,PI,detail,tau,mix,sat,ease,smooth,abs,sin,cos,atan2,max,min,angle,seeded,plane,contact,Skin,joint,brushes,release,releaseInk} from './sculpt.js?v=410'
-import {world,X,Z,elevation,spot,path,unit} from './meadow.js?v=410'
-import {animal,scaleFor,flying} from './creatures.js?v=410'
-import {wildlife} from './wildlife.js?v=410'
-import {mio} from './mio.js?v=410'
-import {nemu} from './nemu.js?v=410'
+import {T,V,PI,detail,tau,mix,sat,ease,smooth,abs,sin,cos,atan2,max,min,angle,seeded,plane,contact,Skin,joint,brushes,release,releaseInk} from './sculpt.js?v=420'
+import {world,X,Z,elevation,spot,path,unit} from './meadow.js?v=420'
+import {animal,scaleFor,flying} from './creatures.js?v=420'
+import {wildlife} from './wildlife.js?v=420'
+import {mio} from './mio.js?v=420'
+import {nemu} from './nemu.js?v=420'
 
 export function sky(root,B,img){
  const tex=new T.Texture(img);tex.needsUpdate=true

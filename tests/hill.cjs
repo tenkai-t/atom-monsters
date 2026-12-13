@@ -1,4 +1,4 @@
-// Run against a temporary loopback origin. Pass an unpacked LAB 4.0.1 as
+// Run against a temporary loopback origin. Pass an unpacked earlier release as
 // the optional argument to include an update from the previous worker.
 const {chromium}=require('playwright')
 const assert=require('node:assert/strict')
@@ -46,7 +46,8 @@ const server=http.createServer((req,res)=>{
   if(root!==live){
    await click('begin');await click('skip');await on()
    await read(()=>{G.r[0].nick='わた雲';save()})
-   assert.ok((await read(()=>caches.keys())).includes('atom-monsters-shell-401'))
+   const oldCache=(await read(()=>caches.keys())).find(k=>k.startsWith('atom-monsters-shell-'))
+   assert.ok(oldCache&&oldCache!=='atom-monsters-shell-420')
    root=live
    await read(async()=>{
      const reg=await navigator.serviceWorker.ready
@@ -54,11 +55,11 @@ const server=http.createServer((req,res)=>{
      await reg.update()
      return activated
    })
-   await page.waitForFunction(async()=>!(await caches.keys()).includes('atom-monsters-shell-401'))
+   await page.waitForFunction(async key=>!(await caches.keys()).includes(key),oldCache)
    await page.reload()
-   assert.equal(await read(()=>document.querySelector('.app-version').textContent),'LAB 4.1.0')
+   assert.equal(await read(()=>document.querySelector('.app-version').textContent),'LAB 4.2.0')
    assert.equal(await read(()=>G.r[0].nick),'わた雲')
-   console.log('4.0.1 worker retired, save survived')
+   console.log(oldCache,'retired, save survived')
   }
   const old=await read(()=>localStorage.am1)
   await click('grove')
@@ -122,7 +123,7 @@ const server=http.createServer((req,res)=>{
   console.log('All 12 selectable and mobile on original coordinates')
   await read(()=>{installSave(initial);G.av=party()[2].u;G.inv=Date.now()+50000;save();draw();step()})
   await page.waitForFunction(async()=>{
-    const keys=await caches.keys(),a=await caches.open(keys.find(k=>k.includes('shell-410')))
+    const keys=await caches.keys(),a=await caches.open(keys.find(k=>k.includes('shell-420')))
     return (await a.keys()).some(k=>k.url.includes('/hill.js?'))&&(await a.keys()).some(k=>k.url.includes('/wildlife.js?'))
   })
   await page.context().setOffline(true);await page.reload()
@@ -130,10 +131,14 @@ const server=http.createServer((req,res)=>{
   assert.equal(await read(()=>trailView.stats.leader),'O')
   await read(()=>{
    G.inv=0;Object.assign(E[0],{id:'Li',x:G.px,y:G.py-20})
-   loop(lt0+40)
+   // Keep the offline fixture within the supported cast (no Ag/Cu guest).
+   const roll=Math.random
+   try{Math.random=()=>.57;loop(lt0+40)}finally{Math.random=roll}
   })
   assert.deepEqual(await read(()=>[S,B3?.Ep.some(m=>m.id==='Li'),trailView.on,document.body.classList.contains('onTrail')]),['b3',true,false,false])
-  console.log('Cached offline resume and wild encounter to battle')
+  await page.waitForFunction(()=>arenaView.on)
+  assert.equal(await read(()=>document.querySelectorAll('.clash canvas').length),1)
+  console.log('Cached offline resume and wild encounter to the 3D battle')
   assert.deepEqual(faults,[])
  }finally{await browser.close()}
 })().catch(err=>{console.error(err);process.exitCode=1})

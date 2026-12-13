@@ -1,8 +1,8 @@
 // The field owns encounters. The pool holds meshes only, indexed by each
 // live spawn's position in E, plus two guardian slots.
-import {T,V,angle,detail,sin,cos,abs,min,max,ease,smooth,release} from './sculpt.js?v=410'
-import {X,Z,elevation} from './meadow.js?v=410'
-import {animal,scaleFor} from './creatures.js?v=410'
+import {T,V,angle,detail,sin,cos,abs,min,max,ease,smooth,release} from './sculpt.js?v=420'
+import {X,Z,elevation} from './meadow.js?v=420'
+import {animal,scaleFor} from './creatures.js?v=420'
 
 export function wildlife(scene,B,low){
  const slots=[],vp=V(),v=V(),forward=V(0,1,0)

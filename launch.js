@@ -11,7 +11,7 @@ const launch={
       <div class="startMenu">
       ${saveQuarantined?btn('slots','記録を復元する　 ›','startPlay'):first?btn('begin','はじめから　 ›','startPlay'):btn('continue',`<span>つづきから　 ›</span><small>${B3?'バトル中 ・ ターン '+(B3.turn||1):REG[region()][0]+'　 Lv'+topLv()+'　 図鑑 '+Object.keys(G.got).length+'種'}</small>`,'startPlay')}
       <div class="labgrid">${first?'':btn('newAsk','はじめから')}${saveQuarantined?btn('help','あそびかた'):btn('slots','セーブを選ぶ',first?'span2':'')}${saveQuarantined?'':btn('help','あそびかた')}${btn('settings','設定',saveQuarantined?'span2':'')}</div>
-      <small>${saveQuarantined?'自動保存を読み込めません。スロットかコードで復元できます。':'進み具合は、このブラウザに自動保存します。'}</small>${btn('grove','結晶の草原を3Dで見る　›','link3d')}<a class="openGallery"  href="#sheet">仲間のアトリエ　›</a></div>
+      <small>${saveQuarantined?'自動保存を読み込めません。スロットかコードで復元できます。':'進み具合は、このブラウザに自動保存します。'}</small>${btn('grove','結晶の草原を3Dで見る　›','link3d')}${btn('water','ミナモの誕生を見る　›','link3d lakeLink')}<a class="openGallery"  href="#sheet">仲間のアトリエ　›</a></div>
     </section>`;
   },
   start(reset=false){

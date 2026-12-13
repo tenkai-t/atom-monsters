@@ -1,0 +1,116 @@
+/* The original unit boxes remain the authoritative labels and controls.
+   The two rows frame the view, with a second hit area on each eligible model. */
+body.inArena{padding-bottom:env(safe-area-inset-bottom)!important;background:#0b1c2c}
+.inArena .sidebar,.inArena .brandbar,.inArena .footer-note{display:none}
+.inArena .layout{display:block;max-width:1120px;margin:0 auto;padding:0}
+.inArena #app{max-width:670px;padding:0 0 20px;margin:0 auto;display:grid;grid-template-columns:max-content minmax(0,1fr);align-items:center;gap:0}
+.inArena #app>.sub{display:flex;align-items:center;justify-content:space-between;line-height:1.3;margin:0;gap:8px;font-size:12px;font-weight:700;color:#ffe5a6;padding:4px 0 4px 9px}
+.inArena .combatBar{margin:4px 8px 4px 6px;gap:5px}
+.inArena .combatBar button,.inArena .battle-sound{white-space:nowrap;border-radius:12px;padding:5px 6px;font-size:12px;min-height:40px;min-width:51px;letter-spacing:0;line-height:1.35;background:#173449}
+.inArena .battle-sound{min-width:42px}
+.inArena #app>.bf,.inArena #app>.battle-controls,.inArena #mw{grid-column:1/-1;min-width:0}
+.inArena #app .bf.ring{display:flex;flex-direction:column;clear:both;gap:0!important;padding:0!important;border-radius:0;border:0;background:#10293b;position:relative}
+.inArena .ring .row3{width:100%;display:flex;justify-content:center;align-items:stretch;gap:4px;padding:4px 6px;background:#102639;border:0}
+.inArena .ring .row3:first-child{background:#1a283d}
+.inArena .ring .row3 .u{display:grid;flex:0 1 calc(33.333% - 3px);grid-template-columns:minmax(0,1fr) auto;grid-template-rows:auto 5px auto;grid-auto-flow:row;align-content:center;column-gap:3px;row-gap:2px;background:#1c3c50;border:1px solid #466374;border-radius:10px!important;padding:5px 6px!important;min-width:0;min-height:55px;transition:none;margin:0!important;outline-offset:-1px;transform:none;filter:none;opacity:1}
+.inArena .ring .row3:first-child .u{background:#342f46;border-color:#6c5666}
+.inArena .ring .row3 .u:is(.tg,.choosing-unit,.acting-unit){outline:2px solid #80eace;background:#1b4951}
+.inArena .ring .row3 .u.tg,.inArena .ring .row3 .u.acting-unit{outline-color:#ffcf72;background:#504044;cursor:pointer}
+.inArena .ring .row3 .u.dead:not(.tg){opacity:.63}
+.inArena .ring .row3 .u .spr,.inArena .ring .u .nm,.inArena .ring .unit-identity,.inArena .ring .retreat-ghost,.inArena .ring .row3 .dmg,.inArena .ring .row3 .pt{display:none!important}
+.inArena #fl{display:none}
+.inArena .ring .shortName{grid-area:1/1/2/3;font-size:12px;text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.25;color:#fffaf2}
+.inArena .ring .rankOf{font-size:10px;line-height:1.12;color:#c2e4e8;text-align:left;white-space:nowrap;letter-spacing:0}
+.inArena .ring .hb{grid-area:2/1/3/3;border:none;height:5px;margin:0;min-height:0;width:100%;background:#071d2c}
+.inArena .ring .hb u{background:#6ee3c6;transition:width .15s}
+.inArena .ring .row3:first-child .hb u{background:#ffa67c}
+.inArena .ring .lab-values{grid-area:3/1/4/3;white-space:normal;line-height:1.27;font-weight:600;color:#e6f5f6;text-align:left;font-size:10.5px;letter-spacing:-.02em}
+.inArena .ring .lab-values br{display:none}
+.inArena .ring .stt,.inArena .ring .guard-status,.inArena .ring .gold{display:inline-block;line-height:1.2;background:transparent;min-height:0;white-space:nowrap;border:0;color:#d4f8f9;padding:0;font-size:10px}
+.inArena .ring .stt{grid-area:4/2/5/3;white-space:normal;overflow-wrap:anywhere}
+.inArena .ring .rankOf{grid-area:4/1/5/2}
+.inArena .ring .guard-status{grid-column:1/3;color:#9ff5c7;white-space:normal;overflow-wrap:anywhere}
+.inArena .ring .guard-status:empty{display:none}
+.inArena .ring .gold{grid-column:1/3;color:#ffce8c}
+.inArena .ring .retired-slot{grid-column:1/3;min-height:0;line-height:1.2;font-size:12px;display:block}
+.inArena .ring .retired-slot span{font-size:14px}
+.inArena .ring>small{font-size:12px;color:#9ce8dc;padding:3px 11px 4px;line-height:1.3}
+.inArena .ring>.gg{height:5px;margin:0;background:#21566b;border:0;border-radius:0}
+.inArena .ring>.gg u{background:linear-gradient(90deg,#5ee9ee,#efdb73)}
+.clash{width:100%;height:clamp(213px,min(83vw,39dvh),460px);position:relative;overflow:hidden;isolation:isolate;background:#244459;touch-action:pan-y}
+.clash canvas,.birthSky{display:block;width:100%;height:100%;position:absolute;inset:0}
+.clash .aimAt{position:absolute;transform:translate(-50%,-50%);border-radius:45%;width:29%;height:35%;border:none;background:transparent;min-height:44px;padding:0;box-shadow:none;touch-action:manipulation}
+.clash .aimAt:is(:focus-visible,:hover){outline:2px dashed #fff3ae;background:#ffeaaa10}
+.clash .aimAt:before{content:"";display:block;position:absolute;top:-8%;left:calc(50% - 7px);width:0;height:0;border:8px solid transparent;border-bottom:0;border-top:11px solid #ffe991;filter:drop-shadow(0 1px 3px #633821)}
+.clashTitle,.impactPoints{position:absolute;z-index:1;left:50%;pointer-events:none}
+.clashTitle{top:10px;transform:translateX(-50%);border-radius:22px;background:#09283cee;box-shadow:0 3px 9px #24334a47;padding:6px 18px;max-width:96%;width:max-content;font-size:15px;line-height:1.4;color:#fff1b7;border:1px solid #ffdf90}
+.impactPoints{font-size:28px;color:#fff9c2;line-height:1;font-weight:950;text-shadow:0 2px 0 #843818,0 0 7px #6a2904;white-space:nowrap;transform:translate(-50%,-64%);-webkit-text-stroke:3px #7a3729;paint-order:stroke fill}
+.inArena #app #mw{margin:0!important;border:none;box-shadow:none;background:#f0f5e8;color:#122c39;border-radius:0;font-size:14px;line-height:1.43;min-height:47px;padding:7px 13px;display:flex;align-items:center}
+.inArena #app .battle-controls{padding:0 10px 12px;gap:7px;margin-top:8px!important;align-items:stretch;grid-template-columns:repeat(2,minmax(0,1fr))}
+.inArena .battle-controls button{font-size:14px;padding:9px 6px;min-height:46px;line-height:1.44;letter-spacing:0}
+.inArena .battle-controls .command-owner{color:#a6efe1;margin:0;padding:0;font-size:13px}
+.inArena .battle-controls :is([data-a="tac:c"],[data-a="cm:atk"],[data-a="bstart:"]){background:#96f0d9;color:#0d3641;border-color:#96f0d9}
+.inArena .battle-controls [data-a="bond:"]{color:#ffebaf;border-color:#bca86a;background:#473d33}
+.inArena .battle-controls .boss-tip{font-size:12px;padding:6px 10px}
+.inArena .battle-controls .boss-tip.danger{background:#763f43;color:#fff2c4}
+.inArena .battle-controls .command-plan{grid-column:1/-1}
+.inArena .battle-controls [data-a="bstart:"]{font-weight:900}
+@media(max-width:369px){
+ .inArena #app>.sub{font-size:11px;gap:3px;padding-left:5px}
+ .inArena .combatBar{gap:3px;margin-inline:3px}
+ .inArena .combatBar button,.inArena .battle-sound{padding-inline:4px;font-size:11px}
+ .inArena .ring .row3{padding-inline:3px;gap:3px}
+ .inArena .ring .row3 .u{padding-inline:4px!important}
+ .inArena .ring .lab-values,.inArena .ring .rankOf,.inArena .ring .stt{font-size:10px}
+ .inArena .ring .shortName{font-size:11.5px}
+}
+@media(min-width:750px){
+ .inArena #app{max-width:1100px;grid-template-columns:minmax(0,1.62fr) minmax(286px,1fr);grid-template-rows:auto auto 1fr;gap:0 14px;padding:12px 10px;align-items:start}
+ .inArena #app .bf.ring{grid-area:2/1/4/2;border-radius:17px}
+ .inArena #app>.sub{grid-area:1/1;line-height:40px;font-size:15px}
+ .inArena #app>.combatBar{grid-area:1/2;margin:4px 0}
+ .inArena #app #mw{grid-area:2/2;border-radius:14px}
+ .inArena #app .battle-controls{grid-area:3/2;padding:0}
+ .clash{height:clamp(330px,48dvh,527px)}
+ .inArena .ring .row3 .u{min-height:65px;padding:6px 10px!important}
+ .inArena .ring .shortName{font-size:14px}
+ .inArena .ring .lab-values,.inArena .ring .stt,.inArena .ring .rankOf{font-size:12px}
+}
+.bf:not(.ring) :is(.shortName,.rankOf){display:none}
+.inArena .ring .reserveMp{display:inline-block;color:#aad9ff;margin-left:.5em}
+.inArena .ring .rankOf{overflow:hidden;text-overflow:ellipsis}
+.inArena #app>.sub{white-space:nowrap}
+.inArena #app>.combatBar{min-width:0}
+.inArena .clash .aimAt:before{filter:drop-shadow(0 1px 2px #412515) drop-shadow(0 -1px 0 #8d4b18)}
+@media(max-width:369px){.inArena .ring .reserveMp{margin-left:.32em}}
+
+#app .startMenu .lakeLink{background:#144651;color:#d1fff2;border-color:#45898e;margin-top:-5px}
+#labdlg:has(.birthRecord){width:min(96vw,628px);max-width:none;max-height:94dvh;background:#102b3c}
+#labdlg:has(.birthRecord) header{margin-bottom:0}
+#labdlg .formula{padding:7px 0;text-align:center;color:#f4fffc;font-size:20px;font-weight:800;line-height:1.45;letter-spacing:.04em}
+#labdlg :is(.formula,.countAtoms) em{color:#ffda87;font-style:normal}
+#labdlg :is(.formula,.countAtoms) strong{color:#6debd2}
+.fusionShow.born{display:none!important}
+.spring{position:relative;isolation:isolate;border-radius:17px;background:#216975;overflow:hidden;aspect-ratio:1.16;max-height:min(51dvh,435px);min-height:226px;margin:0 -5px}
+.spring .atomLights{position:absolute;inset:0;pointer-events:none}
+.atomLights b{width:clamp(23px,7vw,39px);aspect-ratio:1/1;border-radius:50%;display:grid;place-items:center;position:absolute;left:0;top:0;color:#125060;background:radial-gradient(circle at 35% 29%,#fcfffd 10%,#b4fff1 50%,#5deebe 82%);border:1.5px solid #fffdf4;font:900 clamp(15px,4.7vw,23px)/1 system-ui;box-shadow:0 0 13px #83fff6,0 2px 0 #227585}
+.atomLights b.oxygen{background:radial-gradient(circle at 35% 29%,#fffbe5,#ff9984 68%,#f96655);color:#7d2831;box-shadow:0 0 14px #ffdba4,0 2px 0 #e15d46}
+.atomLights b[hidden],#labdlg button.springSkip[hidden]{display:none}
+#labdlg p.springNote{position:absolute;bottom:0;left:0;right:0;padding:28px 3px 10px;text-align:center;color:#f4fffb;background:linear-gradient(transparent,#063248b8 49%,#062a3cdd);font-weight:bold;line-height:1.4;font-size:clamp(13px,3.6vw,17px);text-shadow:0 2px 4px #0d3550;margin:0;pointer-events:none}
+#labdlg button.springSkip{position:absolute;top:6px;right:6px;border:1px solid #d2f6f388;background:#072d42d9;padding:5px 12px;min-height:38px;border-radius:21px;font-size:13px}
+.birthRecord{padding:10px 0 6px;text-align:center}
+.birthRecord>b{font-size:17px;color:#fff0b4}
+.birthRecord>div{display:flex;gap:6px;margin:6px 0;flex-wrap:wrap}
+#labdlg .bornEntry{flex:1 1 126px;font-size:13px;padding:7px;color:#abffe6;border-color:#609b98}
+.birthRecord small{font-size:12px;line-height:1.5;margin:3px auto 0}
+.countAtoms{padding:10px 13px;background:#092233;border-radius:14px;font-size:14px;line-height:1.62}
+.countAtoms b{color:#9ef5e8}
+#labdlg .countAtoms p{margin:3px 0}
+@media(max-width:749px){
+ .inArena #app>.sub{padding-right:6px}
+ .inArena #app>.sub:has(.rareRule),.inArena #app>.sub:has(.rareRule)+.combatBar{grid-column:1/-1}
+ .inArena #app>.sub:has(.rareRule){white-space:normal;gap:4px;padding-bottom:0}
+ .inArena .rareRule{font-weight:500;margin-right:auto;overflow-wrap:anywhere}
+}
+
+.atomLights i{position:absolute;left:0;top:-2px;transform-origin:0 50%;height:4px;background:#fffddb;box-shadow:0 1px 4px #257665;border-radius:4px}

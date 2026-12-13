@@ -95,13 +95,33 @@ const forge={
     for(const m of kids){m.parents=p.ms.map(x=>[x.id,x.u]);m.method='配合'}
     save();lab.chime?.('fusion');
     if(G.quickFx)return;
-    lab.dialog(fresh?'初発見！':'配合成功',`<div class="fusionShow${p.r.i.H2===2&&p.r.o.H2O===2?' waterBirth':''}"><div>${p.ms.map(m=>`<span>${chr(m.id)}</span>`).join('')}</div><div class="births">${kids.map(m=>`<span>${chr(m.id,'j')}</span>`).join('')}</div></div><center>${p.r.i.H2===2&&p.r.o.H2O===2?'<b>ミナモが2体、誕生！</b><p>白い耳がふたつ、赤い冠羽がひとつ。ハクモとオキュの面影があるね。</p>':'<p>'+Object.entries(p.r.o).map(([id,n])=>BESTIARY[id].name+' × '+n).join(' ・ ')+'</p>'}<b>${fstr(p.r.o)}　Lv${p.level}</b><p class="gold">${kids[0].evo?'スキル進化！ ':''}${kids[0].gl?'希少な輝きを継承！':''}</p>図鑑に記録しました</center>${p.r.model?'<p class="modelHint">組成模型は、元素の数の比を合わせるパズルです。</p>':''}${btn('close','配合所に戻る','major labwide')}${btn('quickFx','次回から演出を省略','labwide')}`);
+    this.reveal(p.ms,kids,fresh,p.r);
+  },
+  reveal(parents,kids,fresh,r,sample=false){
+    const water=r.i.H2===2&&r.o.H2O===2;
+    const birth=water?'ミナモが2体、誕生！':Object.entries(r.o).map(([id,n])=>BESTIARY[id].name+' × '+n).join(' ・ ');
+    const rows=kids.map(m=>btn('entry.'+m.id,unitName(m)+'　Lv'+m.lv+'　›','bornEntry')).join('');
+    const note=water?`<section class="countAtoms"><b>式の読み方</b><p>先頭の <em>2</em> は分子が2個という意味。<br>H₂O の小さな <strong>₂</strong> は、水分子1個に水素原子が2個あるという意味だよ。</p><p>式の左も右も、水素原子4個と酸素原子2個だね。</p></section>`:'';
+    const formula=water?'<em>2</em>H<strong>₂</strong> ＋ O<strong>₂</strong> → <em>2</em>H<strong>₂</strong>O':eq(r);
+    lab.dialog(sample?'ミナモの誕生　見本':fresh?'初発見！':'配合成功',`
+      <div class="formula">${formula}</div>
+      <div class="fusionShow${water?' waterBirth':''}"><div>${parents.map(m=>`<span>${chr(m.id)}</span>`).join('')}</div><div class="births">${kids.map(m=>`<span>${chr(m.id,'j')}</span>`).join('')}</div></div>
+      <section class="birthRecord"><b>${birth}</b>${sample?'<small>見本のため、仲間やセーブデータは変わりません。</small>':`<div>${rows}</div><small>${kids[0].evo?'スキル進化！ ':''}${kids[0].gl?'希少な輝きを継承！ ':''}図鑑に記録しました</small>`}
+      ${water?'<small>ゲームでは、耳先と冠羽に親の面影が残るよ。</small>':''}</section>
+      ${note}${r.model?'<p class="modelHint">組成模型は、元素の数の比を合わせるパズルです。</p>':''}
+      ${btn('close',sample?'閉じる':'配合所に戻る','major labwide')}${sample?'':btn('quickFx','次回から演出を省略','labwide')}`);
+    window.arenaView?.birth(parents,kids,sample)
+  },
+  sample(){
+    const r=RR.find(x=>x.i.H2===2&&x.o.H2O===2);
+    const show=map=>Object.entries(map).flatMap(([id,n])=>Array.from({length:n},()=>({id})));
+    this.reveal(show(r.i),show(r.o),false,r,true)
   },
   commit:fuse
 };
 fuse=()=>forge.review();
 Object.assign(lab.buttons,{
- recipes:()=>forge.list(),tree:i=>forge.tree(i),reveal:i=>forge.tree(i,true),fill:i=>forge.fill(i),confirmFuse:()=>forge.complete(),
+ water:()=>forge.sample(),recipes:()=>forge.list(),tree:i=>forge.tree(i),reveal:i=>forge.tree(i,true),fill:i=>forge.fill(i),confirmFuse:()=>forge.complete(),
  quickFx:()=>{G.quickFx=!G.quickFx;save();lab.close();draw()},
  lock:u=>{const m=byUID(u);if(m){m.lock=!m.lock;save();draw()}}
 });

@@ -1,6 +1,6 @@
 // Ink and iris layers are painted directly in a curved face's parameter space.
 // The three eyelid states share the same skin and markings.
-import {T,PI,tau,sin,cos,abs,max,min,sat,cloth,Skin} from './sculpt.js?v=410'
+import {T,PI,tau,sin,cos,abs,max,min,sat,cloth,Skin} from './sculpt.js?v=420'
 function irisArt(style,closed,mouth,size=768){
  const bun=style!=='mio',cat=style==='Na'||style==='NaCl'||style==='lion',fierce=style==='lion'||style==='Au'||style==='Fe',bird=style==='O'||style==='Au'
  const palettes={

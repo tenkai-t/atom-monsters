@@ -9,7 +9,7 @@ window.trailView=(()=>{
  try{mode=localStorage.getItem('atom.field.v1')||mode}catch{}
  if(!Object.hasOwn(choices,mode))mode='high'
  const label=()=>Object.entries(choices).map(([id,name])=>btn('view.'+id,name,id===mode?'major':'','aria-pressed="'+(id===mode)+'"')).join('')
- const status=()=>(fail?'この端末では今、2Dで表示しています。':'')+'第1章ではハクモ、オキュ、リチルなど12種で草原を歩けます。ほかの仲間や地域は従来の地図で遊べます。'
+ const status=()=>(fail?'この端末では今、2Dで表示しています。':'')+'第1章ではハクモ、オキュ、リチルなど12種で草原を歩けます。12種どうしの戦闘と配合も3Dに対応。ほかの仲間や地域では従来のイラストで遊べます。'
  function stopShot(){
    stage?.stop()
    const dialog=$('researchDialog')
@@ -85,7 +85,7 @@ window.trailView=(()=>{
    if(!initial){
     const picture=new Image()
     picture.src='./assets/dawn.webp'
-    initial=Promise.all([import('./clearing.js?v=410'),picture.decode().then(()=>picture)])
+    initial=Promise.all([import('./clearing.js?v=420'),picture.decode().then(()=>picture)])
    }
    initial.then(([mod,picture])=>{
     if(!valid())return
@@ -163,11 +163,11 @@ window.trailView=(()=>{
  launch.settings=function(){
    settings.call(this)
    const el=$('labdlg')
-   el.querySelector('header')?.insertAdjacentHTML('afterend','<section class="fieldPrefs"><b>探索の表示</b><div>'+label()+'</div><small>'+status()+'</small></section>')
+   el.querySelector('header')?.insertAdjacentHTML('afterend','<section class="fieldPrefs"><b>探索・戦闘・配合の表示</b><div>'+label()+'</div><small>'+status()+'</small></section>')
  }
  lab.after.push(mount)
  window.addEventListener('hashchange',()=>{if(location.hash==='#sheet'){++gen;off();drop()}})
  // Encounters call draw3 directly and skip the normal lab.after hook.
  function leave(){if(view||ready)mount('b3')}
- return {tick,rotate,leave,get on(){return ready},get stats(){return ready?stage.stats:null}}
+ return {tick,rotate,leave,get mode(){return mode},get on(){return ready},get stats(){return ready?stage.stats:null}}
 })()

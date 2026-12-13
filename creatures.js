@@ -1,8 +1,8 @@
-import {joint,Skin,PI,tau,sin,cos,min,max} from './sculpt.js?v=410'
-import {hakumo} from './hakumo.js?v=410'
-import {upright} from './glider.js?v=410'
-import {walker} from './pride.js?v=410'
-import {bird} from './wings.js?v=410'
+import {joint,Skin,PI,tau,sin,cos,min,max} from './sculpt.js?v=420'
+import {hakumo} from './hakumo.js?v=420'
+import {upright} from './glider.js?v=420'
+import {walker} from './pride.js?v=420'
+import {bird} from './wings.js?v=420'
 
 function pair(B,rabbits){
  const root=joint(),a=rabbits?hakumo(B):bird(B,'O'),b=rabbits?hakumo(B):bird(B,'O')

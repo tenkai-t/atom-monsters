@@ -30,8 +30,11 @@ const catalog={
     const recipes=RR.map((r,i)=>r.o[id]||r.i[id]||r.c===id?btn('tree.'+i,eq(r),'labwide'):'').join('');
     const title=el?el.name:short(id),note=el?.note||meta[9];
     const detail=el?`<b>原子番号 ${el.z}　${el.id} ／ ${el.en}</b><p>${el.read}</p><p>${note}</p>${advanced?`<p>第${el.period}周期　${el.group?el.group+'族':el.series}　${el.series?'':el.kind}<br>常温付近の単体　${el.state}</p><small>原子核に陽子が${el.z}個あります。${el.rx?'放射性元素。ゲームでは観測記録を読みます。':''}</small>`:''}`:`<b>${meta[1]}</b><p>${note}</p>${advanced?block('式の中の原子',Object.entries(atoms(id)).map(([a,n])=>btn('entry.'+a,short(a)+' '+n+'個')).join('')+'<small>結晶などでは、原子の数の比を表します。</small>'):''}`;
-    if(location.hash==='#sheet')return lab.dialog(title,studio.card(id)+block('科学メモ',detail)+(BESTIARY[id].entry?btn('guard.'+id,'守り手の姿も見る','labwide'):''));
-    lab.dialog(title,`${studio.card(id)}<h3 class="science">科学メモ</h3><div class="guide"><div>${detail}</div></div>${btn('level.'+id,advanced?'やさしく見る':'もっとくわしく','labwide')}${meta?block(this.status(id).join(' ・ '),`<p>入手　${sourceOf(id)}</p><small>ゲームの特性　${TN[TR[id]]}<br>固有技　${lab.moveName?.(id)||SK[meta[8]][0]}</small>${lab.observeButton?.(id)||''}`):''}${recipes?`<details class="labbox"><summary>関連する配合と組成模型</summary>${recipes}</details>`:''}`)
+    const family=G.r.filter(m=>m.id===id&&m.parents?.length);
+    const record=family.length?block('配合で生まれた仲間',family.map(m=>`<p><b>${unitName(m)}</b>　Lv${m.lv}<small>親　${m.parents.map(([k,u])=>htmlText(BESTIARY[k]?.name||k)+' #'+String(u).padStart(3,'0')).join(' ・ ')}</small></p>`).join('')):'';
+    const sample=id==='H2O'?btn('water','ミナモの誕生を見る　›','labwide'):'';
+    if(location.hash==='#sheet')return lab.dialog(title,studio.card(id)+sample+block('科学メモ',detail)+(BESTIARY[id].entry?btn('guard.'+id,'守り手の姿も見る','labwide'):''));
+    lab.dialog(title,`${studio.card(id)}${sample}${record}<h3 class="science">科学メモ</h3><div class="guide"><div>${detail}</div></div>${btn('level.'+id,advanced?'やさしく見る':'もっとくわしく','labwide')}${meta?block(this.status(id).join(' ・ '),`<p>入手　${sourceOf(id)}</p><small>ゲームの特性　${TN[TR[id]]}<br>固有技　${lab.moveName?.(id)||SK[meta[8]][0]}</small>${lab.observeButton?.(id)||''}`):''}${recipes?`<details class="labbox"><summary>関連する配合と組成模型</summary>${recipes}</details>`:''}`)
   }
 };
 lab.pages.zukan=()=>catalog.render();

@@ -1,6 +1,6 @@
-import {T,V,PI,tau,joint,contact,Skin,sin,cos,abs,max,min,sqrt,tint,mix,sat,smooth} from './sculpt.js?v=410'
-import {face} from './portraits.js?v=410'
-import {lids} from './hakumo.js?v=410'
+import {T,V,PI,tau,joint,contact,Skin,sin,cos,abs,max,min,sqrt,tint,mix,sat,smooth} from './sculpt.js?v=420'
+import {face} from './portraits.js?v=420'
+import {lids} from './hakumo.js?v=420'
 const skin=0xffd5b3,ear=0xe09a7a,hair=0x64352c,deep=0x3e2130,rust=0x834130,gold=0xedaf51,brass=0xae692b
 const wine=0x822838,red=0xd13e3e,boots=0x603331,leather=0x72362b,welt=0x381f28,linen=0xffebbc,coat=0xe8c194
 const teal=0x0a797a,pond=0x155565,night=0x273249,pants=0x454050

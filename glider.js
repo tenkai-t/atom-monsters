@@ -1,9 +1,9 @@
 // A flying squirrel, a kangaroo and an otter. The forearms and the object
 // they carry are on the same shoulder axis so palms stay against the cube.
-import {Skin,joint,tau,PI,sat,smooth,mix,tint,sin,cos,abs,max} from './sculpt.js?v=410'
-import {gem} from './meadow.js?v=410'
-import {longEar} from './hakumo.js?v=410'
-import {two,cream,white,steel,amber,red,mask,pinna,plume,jewel,toes,footShadow,fade} from './plumage.js?v=410'
+import {Skin,joint,tau,PI,sat,smooth,mix,tint,sin,cos,abs,max} from './sculpt.js?v=420'
+import {gem} from './meadow.js?v=420'
+import {longEar} from './hakumo.js?v=420'
+import {two,cream,white,steel,amber,red,mask,pinna,plume,jewel,toes,footShadow,fade} from './plumage.js?v=420'
 function flameTail(parent,B){
  const tail=joint(parent,0,-.175,-.328),tufts=[]
  const stem=new Skin()
@@ -51,8 +51,20 @@ function grainTail(parent,B,guard){
  }
  R.put(rice,B.paint,B.fine)
  return (t,p,v,turn,joy,wind)=>{
-  tail.rotation.x=-.193-.077*v*cos(tau*p)-.155*joy
-  tail.rotation.y=-.258+turn*.4+.1*sin(t*2)
+  // Balance the body on the padded bend of the tail. Solve the height of
+  // that point after the spine tilts. The golden grains stay off the ground.
+  const balance=smooth(.02,.68,joy)*(1-v)
+  const yaw=-.38+turn*.4+.087*sin(t*2)-.253*balance
+  const bend=parent.rotation.x
+  let angle=-.193-.077*v*cos(tau*p)
+  const rest=angle
+  for(let i=0;i<3;i++){
+   const y=-.189*cos(angle)+.989*sin(angle)
+   const z=-.189*sin(angle)-.989*cos(angle)
+   const base=parent.position.y+(y-.083)*cos(bend)-sin(bend)*(z*cos(yaw)-.303)
+   angle+=.105-base
+  }
+  tail.rotation.set(mix(rest,angle,balance),yaw,0,'YXZ')
   rice.rotation.x=.37+.086*sin(2*t);rice.rotation.z=.19*wind*sin(t*3.13-.42)
  }
 }
@@ -138,8 +150,8 @@ export function upright(B,id,guardian=false){
  if(stone){stone.position.set(0,.141,.522);stone.rotation.set(.136,.568,-.097)}
  function animate({time:t,phase:p=0,run:v=0,joy:j=0,notice:n=0,turn=0,look=0,wind=1,calm=false,offer=0,rest=0,back=0}){
    const jump=sin(PI*sat((p-.127)/.658))*v,rate=calm?.23:1,hop=(k?.432:otter?.184:.246)*jump*rate
-   const up=k?j*(.15+.08*rate*cos(t*4)):0
-   const lift=hop+.014*sin(t*4.7)+.048*j-.038*v*cos(tau*p)-rest*.126
+   const up=k?j*(.267+.045*rate*cos(t*4)):0
+   const lift=hop+up*.35+.014*sin(t*4.7)+.048*j-.038*v*cos(tau*p)-rest*.126
    spine.position.y=y+lift;spine.rotation.set(.052+v*(k?.31:.174)-jump*.224+.062*n-.104*j+rest*.27,turn*.085,-.076*turn)
    neck.rotation.set(.083+n*.226-.236*j-.187*v+.047*sin(t*2.71)-.085*offer+rest*.35,.56*look+.037*sin(t*2.13),.046*sin(2.02*t)+.067*j+rest*.227)
    hands.rotation.x=(li?.581-.24*offer-.116*j:k?1.07-.8*j:1.221-1.15*j)+.118*v*sin(tau*p)+.037*sin(3*t)
