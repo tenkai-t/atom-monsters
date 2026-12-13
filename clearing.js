@@ -1,11 +1,12 @@
 // Rendering adapter. All gameplay, collisions, party and survey state remain in engine.js.
-import {T,V,PI,detail,tau,mix,sat,ease,smooth,abs,sin,cos,atan2,max,min,angle,seeded,plane,contact,Skin,joint,brushes,release} from './sculpt.js?v=401'
-import {world,X,Z,elevation,spot,path,unit} from './meadow.js?v=401'
-import {hakumo} from './hakumo.js?v=401'
-import {mio} from './mio.js?v=401'
-import {nemu} from './nemu.js?v=401'
+import {T,V,PI,detail,tau,mix,sat,ease,smooth,abs,sin,cos,atan2,max,min,angle,seeded,plane,contact,Skin,joint,brushes,release,releaseInk} from './sculpt.js?v=410'
+import {world,X,Z,elevation,spot,path,unit} from './meadow.js?v=410'
+import {animal,scaleFor,flying} from './creatures.js?v=410'
+import {wildlife} from './wildlife.js?v=410'
+import {mio} from './mio.js?v=410'
+import {nemu} from './nemu.js?v=410'
 
-function sky(root,B,img){
+export function sky(root,B,img){
  const tex=new T.Texture(img);tex.needsUpdate=true
  const u={...B.u,sky:{value:tex},horizon:{value:.7},aspect:{value:1},yaw:{value:0}}
  const m=plane(root,2,2,u,`varying vec2 st;
@@ -18,7 +19,7 @@ function sky(root,B,img){
  m.frustumCulled=false;m.renderOrder=-99;m.material.depthWrite=false
  return u
 }
-function fireflies(root,B,light){
+export function fireflies(root,B,light){
  const s=new Skin(),rand=seeded(291)
  for(let i=0;i<(light?135:435);i++){
   const x=rand()*32-7,z=rand()*38-27,y=elevation(x,z)+rand()*2.67+.19,h=.012+rand()*.023
@@ -35,7 +36,7 @@ function fireflies(root,B,light){
  float f=length(st-.5);gl_FragColor=vec4(1.,.964,.646,amount*(1.-smoothstep(.0,.46,f)));}`}))
  m.frustumCulled=false
 }
-function glint(parent,x,y,z,width){
+export function glint(parent,x,y,z,width){
  const dot=plane(parent,width,width,{op:{value:1}},`varying vec2 st;uniform float op;void main(){
   vec2 p=abs(st*2.-1.);float a=length(p);
   float b=1.-smoothstep(.04,.18,sqrt(p.x*p.y)+.12*a);
@@ -62,8 +63,10 @@ export function create(canvas,gl,img,light){
  detail(light?.521:.752)
  const scene=new T.Scene(),camera=new T.PerspectiveCamera(51,1,.043,105)
  const B=brushes(),u=B.u,atmos=sky(scene,B,img)
- const hero=hakumo(B),guide=mio(B),bot=nemu(B)
- scene.add(hero.root,guide.root,bot.root)
+ B.faceSize=light?384:640
+ let hero,leader
+ const guide=mio(B),bot=nemu(B),wild=wildlife(scene,B,light)
+ scene.add(guide.root,bot.root)
  detail(light?.51:.67)
  const land=world(scene,B,CT,light)
  fireflies(scene,B,light)
@@ -72,15 +75,30 @@ export function create(canvas,gl,img,light){
  beam.hoop(0,0,0,.563,.563,.012,0x6bffec,2,56,5)
  const halo=beam.put(scene,B.paint);halo.rotation.x=1.39
  const list=[]
+ const gateAction=document.createElement('button')
+ gateAction.className='gateAction'
+ gateAction.dataset.a='lab:gate'
+ gateAction.hidden=true
+ function gateDisplay(){
+   const needed=REGG[0].v,open=gateOpen(),team=party()
+   const chips=team.map(m=>'<span><small>'+M[m.id][1]+'</small>'+zof(m.id)+'</span>').join('<i>＋</i>')
+   gateAction.innerHTML='<span class="gateEquation">'+chips+'<i>＝</i><strong>'+zsum()+'</strong></span><b>'+(open?'開通！':'あと '+(needed-zsum()))+'<small>編成を確認　›</small></b>'
+ }
  const marks=document.createElement('div');marks.className='trailMarkers'
  const vec=V(),pt=V(),look=V(),facing=V(),dest=V(),aim=V(),last=V(),tip=V(),turnTo=V()
  let lensX=0,lensZ=0,run=0,phase=0,idle=0,heading=0,passed=false
  let frame=0,stageTime=0,prev=0,width=0,height=0,inspect=0,kneel=0,surveyTime=0,smile=0,active=false
  let yaw=0,baseYaw=.96,host=null,stamps=[],lost=false
  const orient=(x,z,found)=>found?0:baseYaw*smooth(-6.,2.,z)*smooth(13.9,8.93,x)
- function reset(fv){
+ function reset(fv,id){
+   if(id!==leader){
+     if(hero){scene.remove(hero.root);release(hero.root,B)}
+     detail(light?.516:.755)
+     leader=id;hero=animal(B,id);scene.add(hero.root)
+   }
+   wild.reset()
    const exact=host&&Math.hypot(last.x-X(G.px),last.z-Z(G.py))<.12
-   prev=0;host=fv;fv.prepend(canvas);fv.append(marks)
+   prev=0;host=fv;fv.prepend(canvas);fv.append(marks,gateAction);gateDisplay()
    last.set(X(G.px),0,Z(G.py));lensX=last.x;lensZ=last.z
    if(!exact)yaw=orient(last.x,last.z,researchState().found.mineral)
    if(!exact){heading=atan2(-lensX,-lensZ);inspect=kneel=smile=0}
@@ -90,11 +108,11 @@ export function create(canvas,gl,img,light){
    for(let i=0;i<G.chs.length;i++)if(!list[i])list[i]=boxes(B,scene)
    for(let i=0;i<list.length;i++)list[i].box.visible=i<G.chs.length
    const make=(k,content)=>{
-    const node=document.createElement('div');node.className='trailMark '+k
+    const node=document.createElement('div');node.className='trailPin '+k
     node.innerHTML=content;marks.append(node);stamps.push(node)
    }
-   for(let e of E)make('wild',chr(e.id)+'<b>'+M[e.id][1]+'</b>')
-   for(let n of ['m','b'])make('guard',chr(BOSS[0][n==='m'?0:1])+'<b>'+(n==='m'?'カリノ':'ナトレオ')+'</b>')
+   for(let e of E)make('wild','<b>'+BESTIARY[e.id].name+'</b>')
+   for(let n of ['m','b'])make('guard','<b>★ '+(n==='m'?'カリノ':'ナトレオ')+'</b>')
    for(let n of ['白い結晶','観測装置','資料庫'])make('landmark','<b>◇ '+n+'</b>')
    make('landmark','<b>研究所</b>')
    make('landmark','<b></b>')
@@ -118,13 +136,14 @@ export function create(canvas,gl,img,light){
  function floorD(x){return Math.floor(x)}
  function signs(){
   if(E.length+7!==stamps.length)return
-  let i=0
-  for(const e of E)label(i++,X(e.x),Z(e.y),.075,true,15.5)
-  for(const k of ['m','b'])label(i++,X(BOSSP[k][0]),Z(BOSSP[k][1]),.08,!G.bk?.['0:'+k],17.3)
-  for(let p of regionResearch().points)label(i++,X(p.x),Z(p.y),p.id==='mineral'?1.452:p.id==='archive'?3.56:2.098,Math.hypot(G.px-p.x,G.py-p.y)>76,16.6)
-  label(i++,X(360),Z(890),3.876,true,17)
-  label(i,X(360),Z(430),2.89,true,11.8)
-  const text=gateOpen()?'門が開いた':'ゲート　'+zsum()+' / 12'
+  let i=E.length+2
+  for(const p of regionResearch().points){
+   const marker=p.id==='mineral'?land.mine:p.id==='archive'?land.archive:land.objects[1].g
+   label(i++,X(p.x),Z(p.y),p.id==='mineral'?1.452:p.id==='archive'?3.56:2.248,marker.visible&&Math.hypot(G.px-p.x,G.py-p.y)>76,16.6)
+  }
+  label(i++,X(360),Z(890),3.876,land.lab.visible&&G.py>847,17)
+  label(i,X(360),Z(430),3.13,land.gate.visible&&gateAction.hidden,15.9)
+  const text=gateOpen()?'開通　'+zsum()+' / 12':'ゲート　'+zsum()+' / 12'
   if(stamps[i].firstChild.textContent!==text)stamps[i].firstChild.textContent=text
  }
  function frameAt(t,audio){
@@ -149,12 +168,16 @@ export function create(canvas,gl,img,light){
   kneel=active?(calm?1:smooth(.231,1.47,st)):ease(kneel,0,4.63,dt)
   smile=active?(calm?1:smooth(1.54,2.21,st)):ease(smile,0,4.6,dt)
   if(active&&st-dt<1.84&&st>=1.84)audio('bell')
+  gateAction.hidden=!!active||G.py<409||Math.hypot(G.px-360,G.py-430)>143
   const x=X(G.px),z=Z(G.py),d=Math.hypot(x,z),dx=x-last.x,dz=z-last.z,travel=Math.hypot(dx,dz)
   last.set(x,0,z)
   if(travel>.00005&&travel<1.48&&!active){
    idle=0;const before=phase
-   phase=(phase+travel/(G.fast?2.93:2.06))%1
-   if(before<.748&&phase>=.748||phase<before&&before<.748)audio(path(x,z)>.62?'grass':'step')
+   phase=(phase+travel/((G.fast?2.93:2.06)*(leader==='K'?1.18:leader==='Fe'?1.21:1)))%1
+   if(!flying(leader)&&(before<.748&&phase>=.748||phase<before&&before<.748)){
+    const wet=CT.pd.some(p=>((G.px-p.x)/p.rx)**2+((G.py-p.y)/p.ry)**2<1)
+    audio(wet?'water':path(x,z)>.62?'grass':'step')
+   }
    turnTo.set(dx,0,dz).normalize()
   }else idle+=dt
   run=ease(run,idle<.04?1:0,20,dt)
@@ -162,7 +185,7 @@ export function create(canvas,gl,img,light){
   let desired=idle<.22?atan2(turnTo.x,turnTo.z):d<3.36?atan2(-x,-z):idle>1.53?yaw-.42:heading
   if(active)desired=atan2(-1,.79)
   const delta=angle(heading,desired)
-  heading+=delta*(1-Math.exp(-dt*(idle<.22?11.8:5.8)))
+  heading+=delta*(1-Math.exp(-dt*(idle<.22?13.6:5.8)))
   const faceTime=active||inspect>.07
   if(!faceTime&&idle>.12&&!calm){
     // Keep the specimen beside the ears while the party stops to inspect it.
@@ -179,16 +202,20 @@ export function create(canvas,gl,img,light){
   const safe=active?smooth(.01,.77,st):inspect
   const blend=calm?inspect:safe
   if(d<1.226)pt.addScaledVector(V(x||.001,0,z).normalize(),1.226-d)
-  pt.lerp(dest.set(1.116,0,.033),blend)
+  pt.lerp(dest.set(leader==='H'?1.116:1.297,0,.033),blend)
   if(active&&!calm&&blend<1)pt.y+=.135*sin(blend*PI)
   hero.root.position.copy(pt);hero.root.rotation.y=heading
   const lean=smooth(4.25,1.5,d)
-  hero.animate({time,phase,run,wind,calm,turn:max(-1,min(1,delta))*.36,notice:lean*(1-smile*.7),look:active?-.16:min(.47,max(-.47,delta)),joy:max(smile,idle>1.68&&d>4?.69:0)})
+  hero.animate({time,phase,run,wind,calm,back:smooth(.04,-.92,cos(heading-yaw)),offer:smile,turn:max(-1,min(1,delta))*.36,notice:lean*(1-smile*.7),look:active?-.16:min(.47,max(-.47,delta)),joy:max(smile,idle>1.68&&d>4?.69:0)})
   // Personal shadows are oriented along the grade at the point of contact.
-  const shadow=hero.root.children.find(v=>v.isMesh)
-  if(shadow){
-    let n=V(elevation(x-.15,z)-elevation(x+.15,z),.3,elevation(x,z-.15)-elevation(x,z+.15)).normalize()
-    shadow.quaternion.setFromUnitVectors(V(0,0,1),n.applyAxisAngle(V(0,1,0),-heading))
+  const normal=V(elevation(pt.x-.21,pt.z)-elevation(pt.x+.21,pt.z),.42,elevation(pt.x,pt.z-.21)-elevation(pt.x,pt.z+.21)).normalize()
+  const up=V(0,1,0)
+  if(!flying(leader)){
+   hero.root.rotation.set(0,heading,0)
+   hero.root.quaternion.premultiply(new T.Quaternion().setFromUnitVectors(up,normal))
+  }else{
+   const shadow=hero.root.children.find(v=>v.isMesh)
+   if(shadow)shadow.quaternion.setFromUnitVectors(V(0,0,1),normal.applyAxisAngle(up,-heading))
   }
   u.foot.value.copy(pt);u.trail.value.lerp(pt,1-Math.exp(-dt*7))
   guide.root.position.set(-1.24,0,-.317)
@@ -201,8 +228,8 @@ export function create(canvas,gl,img,light){
   bot.root.rotation.y=.751-.091*smile
   bot.animate({time,notice:lean,calm,joy:smile})
   const hscale=.826+.102*inspect
-  hero.root.scale.setScalar(hscale*.967)
-  land.door.visible=!gateOpen()
+  hero.root.scale.setScalar(hscale*.967*scaleFor(leader)*(1-(leader==='H'?0:leader==='Au'||leader==='O2'||leader==='H2'?.238:.083)*inspect))
+  land.update({time,dt,calm,found})
   land.lab.visible=Math.hypot(x-X(360),z-Z(910))>3.6&&!(z<Z(910)&&Math.hypot(x-X(360),z-Z(910))<10.6)
   list.forEach(({box,lid},j)=>{
     const c=G.chs[j];if(!c)return
@@ -231,11 +258,27 @@ export function create(canvas,gl,img,light){
    m.quaternion.copy(camera.quaternion)
    m.material.uniforms.op.value=calm?.6:max(0,.88*cos(time*3+i*1.62),active?1.17-abs(st-2.12)*2:0)
   })
+  // Only hide scenery between the camera and the actual player. The
+  // original terrain and collision checks are unchanged.
+  const behind=(fx,fz,r)=>{
+    const qx=fx-x,qz=fz-z,reach=qx*a+qz*b
+    return reach>-.07&&reach<arm+1.61&&abs(qx*b-qz*a)<r
+  }
+  land.archive.visible=!behind(X(155),Z(265),1.39)
+  if(!faceTime){
+    if(behind(-1.24,-.317,.86))guide.root.visible=false
+    if(behind(-1.914,.201,.54))bot.root.visible=false
+    land.gate.visible=!(z<Z(430)&&Z(430)-z<arm+.554)
+    land.mine.visible=!behind(0,0,.694)||d>4.28
+  }else{land.mine.visible=true;land.gate.visible=true}
+  land.objects[1].g.visible=!behind(X(575),Z(590),1.17)
+  for(const {mesh,x:tx,z:tz,r} of land.occluders)mesh.visible=!behind(tx,tz,r)
+  wild.update(camera,x,z,time,dt,wind,calm,inspect>.05,label)
   if(inspect<.06){marks.hidden=false;signs()}else marks.hidden=true
   renderer.render(scene,camera)
  }
  return {start,stop,reset,frameAt,canvas,get yaw(){return yaw},get active(){return active},
-  get stats(){return {calls:renderer.info.render.calls,triangles:renderer.info.render.triangles,frame,time:stageTime,width:canvas.width,height:canvas.height}},
-  destroy(){lost=true;marks.remove();release(scene);renderer.dispose();canvas.remove()}
+  get stats(){return {leader,wild:wild.count,calls:renderer.info.render.calls,triangles:renderer.info.render.triangles,frame,time:stageTime,width:canvas.width,height:canvas.height}},
+  destroy(){lost=true;marks.remove();gateAction.remove();release(scene);releaseInk(B);renderer.dispose();canvas.remove()}
  }
 }

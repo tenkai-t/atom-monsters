@@ -1,6 +1,6 @@
 // Geometry for the clearing. Y is up, local +Z looks towards the viewer.
 // Static surfaces sharing a joint are welded into one indexed draw batch.
-import * as T from './lens.js?v=401'
+import * as T from './lens.js?v=410'
 export {T}
 export const {sin,cos,PI,abs,max,min,sqrt,pow,floor,atan2}=Math, tau=2*PI
 export const V=(...v)=>new T.Vector3(...v),sat=x=>min(1,max(0,x)),mix=(a,b,t)=>a+(b-a)*t
@@ -181,7 +181,7 @@ void main(){
    float shine=step(.88,fleck)*(1.-st.y)*.23;
    col=mix(vec3(.38,.50,.91),vec3(.97,.67,.72),a);
    col=mix(col,vec3(.57,.92,.93),.34*d*(1.-a));
-   col=mix(col,s,.24)+.125*d+.22*st.y*st.y+.17*max(.0,n.y)+shine;
+   col=mix(col,s,.219)+.091*d+.165*st.y*st.y+.107*max(.0,n.y)+shine;
    col+=(1.-smoothstep(.0,.032,min(b.x,b.y)))*.66+smoothstep(.85,.88,a)*vec3(.17,.075,.026);
  }else if(kind>5.5&&kind<6.5){
    col=s*(.84+.16*f)+.06*rim;
@@ -191,6 +191,11 @@ void main(){
    float stripe=abs(n.y-.47+.09*sin(n.x*7.));
    col+=vec3(.22,.125,.084)*(1.-smoothstep(.02,.09,stripe))*(.4+.6*max(0.,n.z));
  }
+ if(kind>9.5&&kind<10.5){
+   float gl=smoothstep(.88,.94,sin(world.y*13.+world.z*3.+n.y*2.-clock*1.88));
+   col=mix(col,vec3(.42,.96,1.),.17+.54*rim)+vec3(.18,.33,.42)*(gl*.67+smoothstep(.75,.9,edge));
+ }
+ if(kind>10.5&&kind<11.5)col=mix(col,vec3(.63,1.,.796),edge*.286);
  if(outline>.0)col=tint*vec3(.39,.26,.32)+vec3(.073,.037,.051);
  if(kind>8.5&&kind<9.5){
    float curves=sin(world.y*7.+world.z*6.)+sin(world.x*6.+world.z*4.)+sin(world.x*4.+world.y*9.);
@@ -222,7 +227,7 @@ export function contact(parent,x,y,z,rx,rz,a=.5){
  void main(){float d=length(st*2.-1.);gl_FragColor=vec4(.13,.105,.24,alpha*(1.-smoothstep(.18,1.,d)));}`)
  mesh.position.set(x,y,z);mesh.rotation.x=-PI/2;return mesh
 }
-export function release(root){
+export function release(root,shared){
  const bag=new Set()
  root.traverse(x=>{
   if(x.material){
@@ -230,5 +235,12 @@ export function release(root){
    for(const u of Object.values(x.material.uniforms||{}))if(u.value?.isTexture)bag.add(u.value)
   }
  })
+ if(shared){bag.delete(shared.paint);bag.delete(shared.pen);bag.delete(shared.fine);shared.ink?.forEach(stack=>stack.forEach(tex=>bag.delete(tex)))}
  bag.forEach(x=>x.dispose())
+}
+// Expression frames may be shared by several individuals. They live as long as
+// their scene, including the frames that are not currently bound to a face.
+export function releaseInk(B){
+ B.ink?.forEach(stack=>stack.forEach(tex=>tex.dispose()))
+ B.ink?.clear()
 }

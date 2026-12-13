@@ -4,11 +4,12 @@
 window.trailView=(()=>{
  let air=null,volume=-1
  let stage=null,view=null,ready=false,gen=0,retire=0,fail=false,mode='high',initial=null,lastTone=0
+ const models=new Set(['H','O','H2O','Li','K','Na','Cl','H2','O2','Fe','Au','NaCl'])
  const choices={high:'標準3D',low:'軽量3D',flat:'2D'}
  try{mode=localStorage.getItem('atom.field.v1')||mode}catch{}
  if(!Object.hasOwn(choices,mode))mode='high'
  const label=()=>Object.entries(choices).map(([id,name])=>btn('view.'+id,name,id===mode?'major':'','aria-pressed="'+(id===mode)+'"')).join('')
- const status=()=>(fail?'この端末では今、2Dで表示しています。':'')+'第1章のハクモで草原を歩けます。ほかの仲間や地域は従来の地図で遊べます。'
+ const status=()=>(fail?'この端末では今、2Dで表示しています。':'')+'第1章ではハクモ、オキュ、リチルなど12種で草原を歩けます。ほかの仲間や地域は従来の地図で遊べます。'
  function stopShot(){
    stage?.stop()
    const dialog=$('researchDialog')
@@ -46,7 +47,7 @@ window.trailView=(()=>{
    ready=false;stopShot()
    view?.classList.remove('inGrass','observing')
    document.body.classList.remove('onTrail');stage?.canvas.remove()
-   document.querySelectorAll('.trailMarkers,.trailBadge').forEach(x=>x.remove())
+   document.querySelectorAll('.trailMarkers,.trailBadge,.gateAction').forEach(x=>x.remove())
    view=null
  }
  function drop(){
@@ -66,14 +67,15 @@ window.trailView=(()=>{
    if(stage)retire=setTimeout(()=>{if(!ready)drop()},30000)
    if(s!=='field'||region()!==0||mode==='flat'||fail||!$('fv'))return
    const lead=party().find(m=>m.u==G.av)||party()[0]
-   if(lead?.id!=='H')return
+   if(!models.has(lead?.id))return
    const v=view=$('fv')
    const target=mode
    const valid=()=>ticket===gen&&v.isConnected&&S==='field'&&mode===target&&!fail
    function connect(){
     if(!valid())return
     clearTimeout(retire)
-    stage.reset(v)
+    stage.reset(v,lead.id)
+    stage.canvas.setAttribute('aria-label','結晶の草原を進む'+BESTIARY[lead.id].name)
     v.classList.add('inGrass');document.body.classList.add('onTrail')
     v.insertAdjacentHTML('beforeend','<div class="trailBadge"><span>01</span>アルカリ平原</div>')
     ready=true
@@ -83,7 +85,7 @@ window.trailView=(()=>{
    if(!initial){
     const picture=new Image()
     picture.src='./assets/dawn.webp'
-    initial=Promise.all([import('./clearing.js?v=401'),picture.decode().then(()=>picture)])
+    initial=Promise.all([import('./clearing.js?v=410'),picture.decode().then(()=>picture)])
    }
    initial.then(([mod,picture])=>{
     if(!valid())return
@@ -103,6 +105,7 @@ window.trailView=(()=>{
    if(now-lastTone<133)return
    lastTone=now
    if(!ac||ac.state!=='running')return
+   if(event==='water'){sfx(558,.076,'sine',.036);sfx(834,.119,'sine',.024);return}
    const ctx=ac,leaf=event==='grass',n=ctx.createBuffer(1,Math.ceil(ctx.sampleRate*(leaf?.11:.067)),ctx.sampleRate)
    const f=n.getChannelData(0)
    let seed=Math.round(now)%321456
@@ -164,5 +167,7 @@ window.trailView=(()=>{
  }
  lab.after.push(mount)
  window.addEventListener('hashchange',()=>{if(location.hash==='#sheet'){++gen;off();drop()}})
- return {tick,rotate,get on(){return ready},get stats(){return ready?stage.stats:null}}
+ // Encounters call draw3 directly and skip the normal lab.after hook.
+ function leave(){if(view||ready)mount('b3')}
+ return {tick,rotate,leave,get on(){return ready},get stats(){return ready?stage.stats:null}}
 })()

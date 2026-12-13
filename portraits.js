@@ -1,10 +1,18 @@
 // Ink and iris layers are painted directly in a curved face's parameter space.
 // The three eyelid states share the same skin and markings.
-import {T,PI,tau,sin,cos,abs,max,min,sat,cloth,Skin} from './sculpt.js?v=401'
-function irisArt(style,closed,mouth){
- const bun=style==='H',c=document.createElement('canvas')
- c.width=c.height=768
- const g=c.getContext('2d');g.scale(.75,.75);g.lineJoin='round';g.lineCap='round'
+import {T,PI,tau,sin,cos,abs,max,min,sat,cloth,Skin} from './sculpt.js?v=410'
+function irisArt(style,closed,mouth,size=768){
+ const bun=style!=='mio',cat=style==='Na'||style==='NaCl'||style==='lion',fierce=style==='lion'||style==='Au'||style==='Fe',bird=style==='O'||style==='Au'
+ const palettes={
+  Li:['#260e20','#822738','#e84549','#ffbb6d'],O:['#291125','#701a2b','#ce3a39','#ffe19d'],
+  K:['#201435','#57247a','#bb63ed','#ffe4ff'],H2O:['#0a183a','#125489','#21c5cc','#b9fff7'],
+  Na:['#281432','#864220','#ffa428','#fff59b'],Cl:['#183227','#2c682e','#89be3a','#f7ff9f'],
+  Fe:['#0d1b38','#1a5674','#0ca8f2','#d1fbff'],Au:['#2a1325','#924025','#ff9814','#ffff98'],
+  lion:['#693116','#d96010','#ffd226','#ffffc8']
+ }
+ const c=document.createElement('canvas')
+ c.width=c.height=size
+ const g=c.getContext('2d');g.scale(size/1024,size/1024);g.lineJoin='round';g.lineCap='round'
  const fill=(p,c)=>{g.fillStyle=c;g.fill(new Path2D(p))}
  const pen=(p,c,w)=>{g.strokeStyle=c;g.lineWidth=w;g.stroke(new Path2D(p))}
  function oval(x,y,w,h,c,t=0){g.fillStyle=c;g.beginPath();g.ellipse(x,y,w,h,t,0,tau);g.fill()}
@@ -15,11 +23,15 @@ function irisArt(style,closed,mouth){
  const line=bun?'#291c28':'#48212a'
  for(let side of [-1,1]){
   g.save();g.translate(512,0);g.scale(side,1)
-  bloom(bun?257:255,bun?651:639,121,52,bun?'#ff757ca6':'#f4807282')
+  if(style==='Na'||style==='lion'){
+   for(let j=0;j<2;j++){g.save();g.translate(0,j*48);fill('M210 649 L455 559 L404 614 L213 678Z','#ffbe24');pen('M232 656 L420 589','#fff788',9);g.restore()}
+  }
+  if(!fierce&&!cat)bloom(bun?257:255,bun?651:639,121,52,bun?'#ff757ca6':'#f4807282')
   for(let j=0;j<4;j++)pen('M'+(227+j*16)+' '+(bun?644:627)+'l-9 16','#eb806888',4)
-  if(bun)pen('M130 310 Q177 253 215 286','#563541',8)
+  if(fierce)fill('M73 434 Q197 304 335 324 L225 369 L180 365 L72 466Z','#321d2a')
+  else if(bun)pen('M130 310 Q177 253 215 286','#563541',8)
   else fill('M67 355 Q161 257 305 302 Q174 294 81 369Z','#653126')
-  g.translate(bun?177:183,bun?497:486);g.scale(bun?.78:1.03,bun?1:.92);g.rotate(bun?.055:-.052)
+  g.translate(bun?177:183,bun?497:486);g.scale(bun?.78:1.03,bun?1:.92);g.rotate(fierce?-.42:bun?.055:-.052);if(fierce)g.scale(1.17,.6)
   if(closed===2){
    pen('M-91 34 Q-7 -37 107 20 L123 10',line,16)
    g.restore();continue
@@ -31,15 +43,15 @@ function irisArt(style,closed,mouth){
   fill(shape,white)
   g.save();g.clip(new Path2D(shape))
   const cv=g.createLinearGradient(0,-98,0,117)
-  for(let [t,col] of (bun?[[0,'#162437'],[.38,'#145461'],[.72,'#4cc5a0'],[1,'#e5ff96']]:[[0,'#290f20'],[.37,'#6c2b26'],[.78,'#d67a25'],[1,'#ffe480']]))cv.addColorStop(t,col)
+  for(let [t,col] of (palettes[style]?.map((x,i)=>[[0,.35,.75,1][i],x])|| (bun?[[0,'#162437'],[.38,'#145461'],[.72,'#4cc5a0'],[1,'#e5ff96']]:[[0,'#290f20'],[.37,'#6c2b26'],[.78,'#d67a25'],[1,'#ffe480']])))cv.addColorStop(t,col)
   let cx=bun?-11:-12,cy=bun?-2:-6
   oval(cx,cy,bun?88:76,bun?144:125,'#261729')
   oval(cx,cy+3,bun?80:70,bun?139:118,cv)
-  oval(cx,cy+5,38,bun?79:75,bun?'#052539':'#361626')
+  oval(cx,cy+5,38,bun?79:75,palettes[style]?'#221527':bun?'#052539':'#361626')
   for(let i=0;i<=10;i++){
-   let a=i*.25+.35;oval(cx+cos(a)*58,cy+sin(a)*94,3,12,bun?'#b8ffdc6b':'#ffdc766c',PI/2-a)
+   let a=i*.25+.35;oval(cx+cos(a)*58,cy+sin(a)*94,3,12,palettes[style]?'#fff1ba70':bun?'#b8ffdc6b':'#ffdc766c',PI/2-a)
   }
-  oval(cx,cy+82,30,22,bun?'#aeffd09f':'#ffed9b99')
+  oval(cx,cy+82,30,22,palettes[style]?'#ffecc775':bun?'#aeffd09f':'#ffed9b99')
   oval(cx-side*33,-62,24,26,'#fffefb');oval(cx+side*39,26,8,9,'white')
   oval(cx+46,-43,11,16,'#fff5df8a');oval(cx+17,89,11,7,'#fffdea')
   g.restore()
@@ -49,9 +61,10 @@ function irisArt(style,closed,mouth){
   pen(bun?'M64 105 Q98 83 108 49':'M44 97 Q76 92 91 69',line,5)
   g.restore()
  }
+ if(bird||style==='Fe')return c
  if(bun){
   fill('M488 604 Q512 593 536 604 Q518 642 507 629 Z','#683337');oval(508,606,12,4,'#ffb1a2')
-  if(mouth){
+  if(mouth&&!fierce){
    fill('M451 658 Q490 645 511 644 Q545 659 573 656 Q565 805 512 803 Q458 796 451 658','#63303a')
    fill('M467 739 Q504 691 557 739 Q512 838 467 739','#ff958b')
   }
@@ -67,23 +80,25 @@ function irisArt(style,closed,mouth){
  return c
 }
 export function face(parent,B,shape,id,top,bottom,col,n=56){
- const S=new Skin(),stack=[],wrap=id==='H'?1.59:1.68
+ const S=new Skin(),wrap=id==='mio'?1.68:1.59
+ const bank=B.ink||(B.ink=new Map())
+ if(!bank.has(id))bank.set(id,[])
+ const stack=bank.get(id)
  S.profile(shape,col,3,n,4,(s,x,y,z,a,v)=>{
    const theta=a>PI?a-tau:a
    // Leave the seam at the back unpainted.
    const front=abs(theta)<2.73
-   s.point(x,y,z,col,3,.5+theta/(wrap*2),front?(y-bottom)/(top-bottom):2)
+   s.point(x,y,z,typeof col==='function'?col(theta,y,v):col,3,.5+theta/(wrap*2),front?(y-bottom)/(top-bottom):2)
  })
- const c=document.createElement('canvas');c.width=c.height=768
- const ctx=c.getContext('2d'),tex=new T.CanvasTexture(c),mat=cloth(B.u,tex)
+ const mat=cloth(B.u)
  S.put(parent,mat,B.fine)
  let prev=-1
  function set(blink,smile){
    const key=(blink>0.75?2:blink>.16?1:0)+(smile?3:0)
    if(key===prev)return
    prev=key
-   if(!stack[key])stack[key]=irisArt(id,key%3,smile)
-   ctx.clearRect(0,0,768,768);ctx.drawImage(stack[key],0,0);tex.needsUpdate=true
+   if(!stack[key])stack[key]=new T.CanvasTexture(irisArt(id,key%3,smile,B.faceSize))
+   mat.uniforms.decal.value=stack[key]
  }
  set(0,false);return set
 }

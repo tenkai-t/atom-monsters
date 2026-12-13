@@ -1,6 +1,6 @@
-import {T,V,PI,tau,joint,contact,Skin,sin,cos,abs,max,min,sqrt,tint,mix,sat,smooth} from './sculpt.js?v=401'
-import {face} from './portraits.js?v=401'
-import {lids} from './hakumo.js?v=401'
+import {T,V,PI,tau,joint,contact,Skin,sin,cos,abs,max,min,sqrt,tint,mix,sat,smooth} from './sculpt.js?v=410'
+import {face} from './portraits.js?v=410'
+import {lids} from './hakumo.js?v=410'
 const skin=0xffd5b3,ear=0xe09a7a,hair=0x64352c,deep=0x3e2130,rust=0x834130,gold=0xedaf51,brass=0xae692b
 const wine=0x822838,red=0xd13e3e,boots=0x603331,leather=0x72362b,welt=0x381f28,linen=0xffebbc,coat=0xe8c194
 const teal=0x0a797a,pond=0x155565,night=0x273249,pants=0x454050
@@ -57,7 +57,27 @@ function hairstyle(B,head){
   h.cube(x,y,z,.046,.046,.046,0x4c77d7,5,-.76,.47,.13+i*.6)
  }
  h.put(head,B.paint,B.fine)
- return eyes
+ // The short outer layers follow the wind a little later than the cape.
+ const layers=[]
+ for(const d of [-1,1]){
+   const hinge=joint(head,.344*d,.16,-.156),locks=new Skin()
+   for(let i=0;i<5;i++){
+     const a=i/4,k=sin(i*3.93),w=.026+.018*(i%2)
+     const y=.121-a*.52,z=-.445-.139*sin(a*PI)-.055*k
+     const lock=[[.014*d,y*.39,.145,w*.34,w*.21],[.118*d,y*.59,.035,w,w*.51],
+       [(.161+.021*k)*d,y*.79-.052,z*.32,w*1.31,w*.56],[(.107+.041*k)*d,y-.009,z*.74,w*.66,w*.32],
+       [(.052+.072*k)*d,y+.089+.046*k,z,.001,.001]]
+     locks.stroke(lock,i%2?rust:hair,8,[0,1,0],9,4)
+   }
+   locks.put(hinge,B.paint,B.fine);layers.push(hinge)
+ }
+ return (t,wind,joy)=>{
+   eyes(lids(t,1.26),joy>.23)
+   layers.forEach((r,i)=>{
+     r.rotation.x=-.056+.12*wind*sin(t*2.936-.91-i*.53)
+     r.rotation.y=(i?1:-1)*(.086+.128*wind*cos(t*2.766-i*.48))
+   })
+ }
 }
 function clothes(B,body){
  const tunic=new Skin(),cape=joint(body,0,1.077,-.11),C=new Skin()
@@ -182,15 +202,16 @@ export function mio(B){
  const legs=[leg(B,root,-1),leg(B,root,1)],arms=[arm(B,root,-1),arm(B,root,1)]
  contact(root,0,.018,.025,1.16,.961,.46)
  const armTarget=V(),footTarget=V()
- function animate({time:t,notice:n=0,joy=0,lean=n,wind=1,calm=false}){
+ function animate({time:t,notice:n=0,joy=0,lean=n,wind=1,calm=false,study=0}){
    const breath=.016*sin(3.21*t),fall=smooth(0,1,lean)
    body.position.set(-.082*fall,1.971-1.074*fall+breath,-.15*fall)
-   body.rotation.set(.038+.429*fall+.012*sin(2*t),-.029+.147*fall,-.067*fall)
+   body.rotation.set(.038+.429*fall+.012*sin(2*t)+.136*study,-.029+.147*fall,-.067*fall)
    cape.rotation.x=-.092-.22*fall+wind*.073*sin(t*2.936)
    cape.rotation.z=wind*.086*sin(t*2.936-.93)
    bag.rotation.x=-fall*.432+.032*sin(t*2.6);bag.rotation.z=.18*fall
    neck.rotation.set(.037-.227*fall+.093*n-.129*joy+.035*sin(t*2.8),.054+.13*joy-.183*n+.026*sin(1.87*t),.063+.082*joy-.116*n)
-   eyes(lids(t,1.26),joy>.23)
+   neck.rotation.z-=.125*study
+   eyes(t,wind,joy)
    for(const q of legs){
      let d=q.d
      footTarget.set(d*(.247+.124*fall),.209+(d<0?.177*fall:0),(d>0?.021:-.096)+(d>0?.85:-.664)*fall)
@@ -201,8 +222,10 @@ export function mio(B){
    for(const q of arms){
     const d=q.d,shoulder=V(d*.391,.949,0).applyQuaternion(body.quaternion).add(body.position)
     if(d<0){
-     armTarget.set(-.385+.105*fall+.087*n,2.222-.907*fall+breath+.065*n,.664+.63*fall)
+     armTarget.set(-.385+.105*fall+.087*n,2.222-.907*fall+breath+.065*n-.158*study,.664+.63*fall)
      q.end.rotation.set(.054-.174*fall+.138*sin(t*3)*n,-.371-.17*fall,-.568-.316*fall+.035*joy)
+     q.end.rotation.y+=.832*study
+     q.end.rotation.x+=.298*study
     }else{
      armTarget.set(.572+.222*fall,1.738-1.576*fall,.105+.519*fall)
      q.end.rotation.set(-.25-.876*fall,.533,.072)

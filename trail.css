@@ -11,7 +11,7 @@ body.onTrail{background:#0c202e}
 .onTrail #app{margin:0 auto;width:100%;display:flex;flex-direction:column;align-items:stretch;max-width:none;position:relative;padding:0 0 90px}
 .onTrail #app>:is(.labtools,.exp-summary,.chapterBtn,.msg,.party-mini,#researchNear,#reactionFacilityNear){margin:7px 14px;width:auto}
 .onTrail #app .party-mini{order:0}
-#fv.inGrass .trailMarkers{overflow:hidden} #fv.inGrass .trailMark.wild{max-height:73px}
+#fv.inGrass .trailMarkers{overflow:hidden} #fv.inGrass .trailPin.wild{max-height:73px}
 .onTrail #app .fieldbar{order:-2;padding:calc(6px + env(safe-area-inset-top)) 10px 6px;gap:6px;height:calc(58px + env(safe-area-inset-top));margin:0;background:#0d2131}
 .onTrail #app .fieldbar button{border-radius:15px;font-size:13px;background:#162f40;border-color:#305361}
 .onTrail #app .fieldbar button:first-child{min-width:0;border-color:transparent;background:transparent}
@@ -27,11 +27,11 @@ body.onTrail{background:#0c202e}
 #fv.inGrass .trailBadge{position:absolute;top:13px;left:12px;pointer-events:none;display:flex;align-items:center;gap:6px;background:#132b3eca;box-shadow:0 3px 9px #1a39443b;color:#fff8db;border:1px solid #ffe4a78a;border-radius:20px;padding:4px 10px 4px 5px;font-size:12px;line-height:1;font-weight:700;backdrop-filter:blur(7px)}
 .trailBadge span{border:1px solid #edcf94aa;color:#ffdaa1;border-radius:50%;font:700 11px/20px system-ui;text-align:center;width:22px}
 #fv.inGrass #needle{left:50%;top:16px;transform-origin:left center;border:1px solid #f6e6bd;border-radius:50%;color:#ffeda7;line-height:34px;width:36px;height:36px}
-.trailMarkers[hidden],.trailMark[hidden]{display:none}
-.trailMark{position:absolute;top:0;left:0;pointer-events:none;display:grid;place-items:center;width:max-content;transform-origin:center bottom}
-.trailMark .ch,.trailMark .companion{filter:drop-shadow(0 4px 2px #1d203d77)}
-.trailMark b{border-radius:15px;background:#152238ba;color:#fff7bf;font-weight:700;font-size:12px;line-height:1.42;padding:1px 8px;border:1px solid #fffddd91}
-.trailMark.landmark b{padding:4px 10px;color:#fff6cb;box-shadow:0 3px 12px #1a201655;background:#433432d9;font-size:14px}
+.trailMarkers[hidden],.trailPin[hidden]{display:none}
+.trailPin{position:absolute;top:0;left:0;pointer-events:none;display:grid;place-items:center;width:max-content;transform-origin:center bottom}
+.trailPin .ch,.trailPin .companion{filter:drop-shadow(0 4px 2px #1d203d77)}
+.trailPin b{border-radius:15px;background:#152238ba;color:#fff7bf;font-weight:700;font-size:12px;line-height:1.42;padding:1px 8px;border:1px solid #fffddd91}
+.trailPin.landmark b{padding:4px 10px;color:#fff6cb;box-shadow:0 3px 12px #1a201655;background:#433432d9;font-size:14px}
 #fv.inGrass #fabDock10{bottom:15px;left:50%;right:auto;max-height:43%;width:min(88%,390px);transform:translateX(-50%);overflow:visible}
 #fv.inGrass .fab-dock button.research-interact{font-size:15px;color:#143342;background:linear-gradient(#e1fff1,#99f4db);border:1px solid #fffff0;border-radius:22px;box-shadow:0 5px 14px #0f242b56;padding:7px 15px}
 #fv.inGrass .fab-dock button.research-interact small{font-size:11px;display:block;color:#256063}
@@ -47,3 +47,67 @@ body.onTrail{background:#0c202e}
 @media(max-height:580px){.fieldTalk{padding:9px 14px;display:flex;gap:15px;align-items:center}.fieldTalk p{font-size:13px}.fieldTalk button{white-space:nowrap}.onTrail #app #fv.inGrass{min-height:212px}}
 @media(max-width:370px){#fv.inGrass .trailBadge{left:7px;font-size:11px}#fv.inGrass #needle{left:53%}.onTrail #app .fieldbar button{font-size:12px}.onTrail #app .fieldbar{padding-left:4px;padding-right:4px}}
 @media(min-width:850px){#app #fv.inGrass{height:calc(100dvh - 142px);max-height:850px;border-radius:19px}.onTrail #app .main-nav{border-radius:16px 16px 0 0}}
+
+/* The full-cast scene and the revolving specimen stand. */
+body:has(.hillDialog[open]){overflow:hidden}
+.hillDialog{padding:0 0 max(env(safe-area-inset-bottom),12px);margin:auto;width:min(100%,max(710px,107dvh));max-width:1120px;max-height:100dvh;background:linear-gradient(135deg,#102c40,#0a1c2e);color:#fff5d7;border:1px solid #58838b;border-radius:22px;overscroll-behavior:contain;scrollbar-width:thin;box-sizing:border-box}
+.hillDialog::backdrop{background:#030b18de;backdrop-filter:blur(8px)}
+.hillDialog [hidden]{display:none!important}
+.hillDialog header,.hillModes,.hillActions,.hillRail,.hillArrows{display:flex;align-items:center;justify-content:center;gap:6px}
+.hillDialog header{justify-content:space-between;padding:10px 16px 5px}
+.hillNumber{font-size:11px;color:#9de4d6;letter-spacing:.07em}
+.hillDialog h2{margin:1px 0;font:700 20px/1.32 system-ui;letter-spacing:.055em}
+.hillDialog button{margin:0;padding:5px 13px;min-height:40px;background:#193c51;color:#c1e0e8;border:1px solid #36596d;border-radius:12px;font-size:14px;cursor:pointer}
+.hillDialog button[aria-pressed=true]{background:#a0f0d9;color:#0e3042;border-color:#dbffee}
+.hillDialog header button,.hillArrows button{width:42px;font:22px/1 system-ui;border-radius:50%}
+.hillModes{margin:5px 12px 10px}
+.hillModes button{flex:1;max-width:170px}
+.hillStage{position:relative;aspect-ratio:1.5;max-height:calc(100dvh - 202px);margin:auto;background:#0b1e2b;overflow:hidden}
+.hillStage.solo{max-height:calc(100dvh - 302px)}
+.hillStage canvas,.hillImage{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;display:block}
+.hillStage canvas{touch-action:none;cursor:grab}
+.hillStage canvas:active{cursor:grabbing}
+.hillArrows{position:absolute;inset:0 9px;justify-content:space-between;pointer-events:none}
+.hillArrows button{pointer-events:auto;font-size:29px;background:#0a1f34b5;color:#fff;border:1px solid #ffe8b5a8;backdrop-filter:blur(4px)}
+.hillStage p{position:absolute;left:50%;bottom:15%;transform:translateX(-50%);padding:10px 16px;background:#0e3549d9;border-radius:26px;width:max-content;font-size:14px;pointer-events:none}
+.hillActions{flex-wrap:wrap;gap:4px;margin:10px 6px}
+.hillActions button{font-size:13px;padding:5px 9px;min-height:39px}
+.hillTip{margin:8px 18px 0;color:#cce2e7;font-size:13px;text-align:center;line-height:1.58}
+.hillRail{justify-content:flex-start;overflow-x:auto;overscroll-behavior-inline:contain;scrollbar-width:thin;margin:0 auto;padding:4px 8px;width:max-content;max-width:100%;box-sizing:border-box}
+.hillRail button{display:grid;place-items:center;gap:4px;font-size:11px;min-width:75px;white-space:nowrap;padding:4px 3px}
+.hillRail .ch{height:42px;width:42px}
+#app .startMenu .link3d,#app .proof .link3d,.link3d{display:block;width:100%;background:#18394b;color:#ffe4aa;border:1px solid #9b8958;margin:8px 0 12px;border-radius:15px;font-size:15px;min-height:44px;letter-spacing:.045em}
+@media(max-width:680px){
+ .hillDialog{border-radius:15px}
+ .hillStage{aspect-ratio:.77;max-height:calc(100dvh - 232px);min-height:232px}
+ .hillStage.solo{max-height:calc(100dvh - 331px);min-height:233px;aspect-ratio:.878}
+ .hillActions button{font-size:12px;padding:5px 7px}
+ .hillDialog header{padding:6px 12px 4px}
+ .hillDialog h2{font-size:18px}
+ .hillArrows button{width:36px;height:38px;padding:2px}
+}
+@media(max-height:560px){
+ .hillDialog{width:100%;max-width:100%}
+ .hillDialog header{position:sticky;top:0;z-index:3;padding:4px 12px;background:#10293c}
+ .hillStage,.hillStage.solo{max-height:74dvh;aspect-ratio:1.5;min-height:195px}
+}
+.gateAction[hidden]{display:none}
+#fv .gateAction{position:absolute;bottom:16px;left:50%;transform:translateX(-50%);display:flex;align-items:center;justify-content:space-evenly;gap:11px;border-radius:18px;width:max-content;max-width:96%;border:1px solid #fdde94;color:#fff4cf;background:#0a2335eb;backdrop-filter:blur(6px);padding:8px 14px;z-index:6;box-shadow:0 5px 16px #11252655}
+#fv .gateAction[hidden]{display:none}
+.gateAction small{display:block;color:#bdece3;font-size:11px;font-weight:600}
+.gateAction .gateEquation{display:flex;align-items:center;gap:6px;font-size:16px;white-space:nowrap}
+.gateEquation span{min-width:26px}
+.gateEquation i{font-size:12px;font-style:normal;color:#9ff4d4}
+.gateEquation strong{font-size:21px}
+.gateAction b{padding-left:11px;border-left:1px solid #618e8d;font-size:14px;color:#ffda75}
+.trailPin.guard b{background:#612f23cb;border:1px solid #ffcb73;color:#fff2b8}
+@media(max-width:370px){#fv .gateAction{padding:7px 9px;gap:5px}.gateAction .gateEquation{gap:3px;font-size:14px}.gateAction b{padding-left:6px}}
+.hillRail button{transition:none}
+.hillDialog .hillRail button[aria-pressed=false]{background:#193c51;color:#c1e0e8}
+.hillDialog .hillRail button[aria-pressed=true]{color:#0e3042}
+.hillDialog .hillRail button .ch{pointer-events:none}
+@media(max-width:425px){
+ .hillActions{margin:6px 5px}
+ .hillActions button{min-height:40px;padding-inline:6px}
+ .hillDialog:has([data-hill=guard]) .hillStage.solo{max-height:calc(100dvh - 378px);min-height:215px}
+}

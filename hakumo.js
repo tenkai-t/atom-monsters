@@ -1,5 +1,5 @@
-import {Skin,T,PI,tau,V,joint,spline,mix,tint,sat,smooth,abs,sin,cos,min,max,contact} from './sculpt.js?v=401'
-import {face} from './portraits.js?v=401'
+import {Skin,T,PI,tau,V,joint,spline,mix,tint,sat,smooth,abs,sin,cos,min,max,contact} from './sculpt.js?v=410'
+import {face} from './portraits.js?v=410'
 const pearl=0xfff4e5,ivory=0xfff8ed,shade=0xe7cabe,tuft=0xfffaf0
 export function lids(t,shift=0){
  const p=(t+shift)%4.9
@@ -7,7 +7,7 @@ export function lids(t,shift=0){
 }
 // One continuous ear surface. The pinna turns outwards at the top,
 // pink cartilage folds back under a downy patch with a mint tip.
-function longEar(root,side,B){
+export function longEar(root,side,B){
  const s=joint(root,.225*side,.275,-.012),e=new Skin()
  const spine=[[0,0,0,.079,.065],[.068,.19,-.023,.112,.085],[.222,.341,-.048,.146,.089],[.424,.407,-.04,.172,.109],[.602,.337,.004,.185,.132],[.693,.166,.05,.196,.145],[.676,-.014,.076,.177,.13],[.605,-.136,.096,.117,.079],[.55,-.25,.114,.001,.001]]
  let r,tx,ty
@@ -93,23 +93,23 @@ export function hakumo(B){
  }
  fur.put(neck,B.paint,B.fine)
  // All travel comes from the game. The gait runs on actual travel distance.
- function animate({time:t,phase:p=0,run=0,turn=0,look=0,notice=0,joy=0,calm=false,tilt=0,wind=1}){
+ function animate({time:t,phase:p=0,run=0,turn=0,look=0,notice=0,joy=0,calm=false,tilt=0,rest=0,wind=1}){
    const bounce=calm?.28:1,air=sin(PI*sat((p-.14)/.62)),lift=.315*air*run*bounce
    const breath=.012*sin(t*3.9)
    const crouch=smooth(.03,.1,p)*(1-smooth(.105,.28,p))+.72*smooth(.685,.81,p)*(1-smooth(.81,1,p))
    const y=lift+breath-.068*crouch*run
-   spine.position.y=.485+y
+   spine.position.y=.485+y-.136*rest
    spine.rotation.set(-.11*run*sin(tau*p)-.086*air*run+.016*sin(3.9*t)+tilt,0,-turn*.1)
-   neck.position.y=.439+breath*.65-.061*notice+.036*joy
+   neck.position.y=.439+breath*.65-.061*notice+.036*joy-.128*rest
    neck.rotation.set(.075+notice*.255-joy*.22-.135*run*sin(tau*(p-.09))+.018*sin(t*2.8),look*.64+turn*.16,.035*sin(t*1.6)+.125*joy)
    tail.rotation.x=-.12+.124*sin(t*3.6)+run*.38*sin(tau*(p-.12))
    tail.rotation.z=.18*sin(t*2.3)-turn*.24
-   eyes(lids(t),joy>.46)
+   eyes(max(rest,lids(t)),joy>.46)
    for(let i=0;i<2;i++){
     const d=i*2-1,{s,bend}=ears[i]
     const perk=(i===0?.54:.14)*max(notice,.87*smooth(.64,.97,cos(1.44*t)))
     const lag=sin(tau*(p-.21-i*.016))*run*bounce
-    s.rotation.z=d*(.026*wind*sin(t*3+i)-.076+perk+.309*lag-.14*run)
+    s.rotation.z=d*(.026*wind*sin(t*3+i)-.076+perk+.309*lag-.14*run-.565*rest)
     s.rotation.y=d*(.1+.24*run+.062*sin(t*2.2+i))
     s.rotation.x=-.12-.29*run+.15*lag
     bend(-.34*run+.43*lag+.096*wind*sin(t*3.2+i))
@@ -121,7 +121,7 @@ export function hakumo(B){
     const rise=run*sin(PI*sweep)
     paw.position.set((rear?.274:.18)*d,.109+.14*rise+lift*.84,(rear?-.23:.335)+z)
     paw.rotation.x=rise*(rear?.67:.28)-z*.85*rise
-    leg.position.y=.361+y
+    leg.position.y=.361+y-.109*rest
     const dz=paw.position.z-leg.position.z-(rear?.026:.066),dy=leg.position.y-paw.position.y
     leg.rotation.x=-atan(dz,dy)
     leg.scale.y=max(.67,Math.hypot(dy,dz)/.26)

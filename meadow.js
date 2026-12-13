@@ -1,4 +1,4 @@
-import {T,V,PI,tau,sin,cos,mix,max,min,floor,sat,abs,smooth,tint,seeded,plane,contact,Skin,joint} from './sculpt.js?v=401'
+import {T,V,PI,tau,sin,cos,mix,max,min,floor,sat,abs,smooth,tint,seeded,plane,contact,Skin,joint} from './sculpt.js?v=410'
 export const unit=24
 const R=seeded(42246),gold=0xffc856,navy=0x294060
 export const X=x=>(x-145)/unit,Z=y=>(y-710)/unit
@@ -18,7 +18,7 @@ export function path(x,z){
  }
  return Math.sqrt(m)+.061*sin(x*4+z*3)+.083*sin(x*3-z*2)
 }
-const groundFS=`varying vec3 tint,world,ray;
+export const groundFS=`varying vec3 tint,world,ray;
  uniform float haze,mood;
  float hash(vec2 p){
  vec3 p3=fract(vec3(p.xyx)*.1031);
@@ -48,7 +48,7 @@ function floorPaint(root,B,light){
  const mat=B.paint.clone();mat.uniforms=B.paint.uniforms;mat.fragmentShader=groundFS
  s.put(root,mat)
 }
-function flower(s,x,y,z,h,shade,w=1){
+export function flower(s,x,y,z,h,shade,w=1){
  const r=.071*w,X=x+R()*.136-.068,Z=z+.088*R(),Y=y+h
  let a=R()*tau
  let j=s.count
@@ -107,7 +107,7 @@ function plots(root,B,light){
  }
  s.put(root,B.paint)
 }
-function stones(s,x,y,z,r,h,mode=0){
+export function stones(s,x,y,z,r,h,mode=0){
  const c=mode===2?0xebd1a0:mode===1?0x878796:0x868389
  const sides=6
  let rings=Array.from({length:sides},()=>.83+R()*.33)
@@ -117,7 +117,7 @@ function stones(s,x,y,z,r,h,mode=0){
  },true)
 }
 function trees(root,B,data){
- const bushes=new Skin(),rocks=new Skin(),R=seeded(9725)
+ const bushes=new Skin(),rocks=new Skin(),R=seeded(9725),occluders=[]
  for(let i=0;i<710;i++){
    const x=R()*31-7,z=R()*41-30,d=path(x,z)
    if(d<.82)stones(rocks,x,elevation(x,z)-.008,z,R()*.079+.026,.014+R()*.027,2)
@@ -135,14 +135,15 @@ function trees(root,B,data){
      stones(rocks,x+sin(u)*.79*r,y,z+cos(u)*.8*r,r*(.22+.17*R()),r*(.27+.42*R()),i%2)
     }
     if(item.x===235||item.y===810||item.x===450||item.y===565||item.x===75)continue
-    trunk(bushes,x,y,z,r)
+    const canopy=new Skin();trunk(canopy,x,y,z,r)
+    occluders.push({mesh:canopy.put(root,B.paint),x,z,r:1.96*r})
  }
  for(let j=0;j<26;j++){
    const a=R()*tau,r=18.8+R()*5.9,x=9+sin(a)*r,z=-9+cos(a)*r
    if((x>-6&&x<12&&z<-17)||(x>-7&&x<24&&z>-30&&z<12)||x<-.92&&z<3.53&&z>-22)continue
    trunk(bushes,x,elevation(x,z),z,.52+.96*R())
  }
- rocks.put(root,B.paint);bushes.put(root,B.paint)
+ rocks.put(root,B.paint);bushes.put(root,B.paint);return occluders
 }
 function trunk(s,x,y,z,r){
  s.stroke([[x,y-.3,z,.363*r],[x+.09*r,y+1.2*r,z,.19*r],[x-.18*r,y+2.54*r,z,.146*r],[x-.24*r,y+3.3*r,z,.015]],0x5a4346,0,[0,0,1],7,2)
@@ -160,7 +161,7 @@ export function gem(parent,B,r=1){
  }
  return a.put(parent,B.paint)
 }
-function tower(parent,B,x,z,scale=1){
+export function tower(parent,B,x,z,scale=1){
  const S=new Skin(),g=joint(parent,x,elevation(x,z),z)
  g.scale.setScalar(scale)
  S.profile([[-.56,1.3,1.3,0],[.218,1.32,1.32,0],[.361,1.173,1.173,0],[1.967,1.14,1.14,0],[2.06,1.247,1.247,0],[2.171,1.255,1.255,0]],(v)=>v>.63?navy:0xffe0b0,0,26,1)
@@ -182,7 +183,7 @@ function tower(parent,B,x,z,scale=1){
 const brass=0xd7943a
 export function world(root,B,data,light){
  floorPaint(root,B,light)
- plots(root,B,light);trees(root,B,data)
+ plots(root,B,light);const occluders=trees(root,B,data)
  const peak=tower(root,B,-20.6,-10.6,1.046)
  peak.position.y=2.06
  const ridge=new Skin()
@@ -192,7 +193,7 @@ export function world(root,B,data,light){
    ridge.oval(-20.6+cos(a)*6,-.39+b*.16,-10.6+sin(a)*4,b*1.46,b*.59,b*1.75,0x719749,9,10,7)
  }
  ridge.put(root,B.paint)
- tower(root,B,X(155),Z(265),.71)
+ const archive=tower(root,B,X(155),Z(265),.71)
  const lab=tower(root,B,X(360),Z(910),1.04)
  const objects=[]
  function feature(x,z,r,h,slot){
@@ -219,7 +220,21 @@ export function world(root,B,data,light){
    A.stroke([[d*.48,.946,0,.112],[d*.48,1.638,0,.112]],gold,1)
    A.oval(d*.48,1.638,0,.162,.162,.162,0xb3fffa,2)
  }
+ for(let i=0;i<3;i++){
+  const tx=(i-1)*.38
+  A.hoop(tx,.716,.49,.141,.141,.021,gold,1,21,7)
+  A.oval(tx,.716,.482,.126,.126,.022,0x13344e,4,14,9)
+  A.line([[tx,.673,.509],[tx+(i-1)*.061,.801,.51]],.011,0x9afffc,2)
+  A.cube(tx,.296,.448,.093,.046,.024,0x5ddcc9,2)
+ }
+ for(const d of [-1,1]){
+  A.stroke([[d*.478,1.649,0,.018],[d*.339,1.929,0,.022],[d*.178,1.979,0,.018],[0,1.988,0,.016]],gold,1)
+  for(let i=0;i<3;i++)A.oval(d*.48,1.2+i*.11,0,.156,.034,.156,0x4a647b,1)
+ }
  A.put(g,B.paint)
+ const flash=joint(g),pulse=new Skin()
+ pulse.stroke([[-.48,1.634,0,.017],[-.217,1.554,0,.032],[.029,1.762,0,.017],[.28,1.546,0,.029],[.48,1.626,0,.017]],0x8bfff7,2)
+ pulse.put(flash,B.paint)
  const gate=joint(root,X(360),0,Z(430)),post=new Skin()
  for(let d of [-1,1]){
   const y=elevation(X(360)+2.12*d,Z(430))
@@ -234,12 +249,48 @@ export function world(root,B,data,light){
  }
  post.put(gate,B.paint)
  let door=joint(gate,0,elevation(X(360),Z(430)),0),bars=new Skin()
- for(let i=0;i<12;i++)bars.cube((i-5.5)*.302,.881,0,.091,1.023,.068,0x70e6d9,2)
- bars.put(door,B.paint)
- for(let item of data.pd){
-   let p=joint(root,X(item.x),.03,Z(item.y)),pond=new Skin()
-   pond.oval(0,0,0,item.rx/unit,.064,item.ry/unit,0x65cdd3,4,32,12)
-   pond.put(p,B.paint)
+ const lamps=[]
+ for(let i=0;i<12;i++){
+   const u=(i-5.5)*.302
+   bars.cube(u,.881,0,.054,1.023,.068,0x70e6d9,2)
+   const lamp=joint(gate,u,door.position.y+2.388,0),f=new Skin()
+   f.cube(0,0,0,.094,.094,.094,0xffe288,2,.35,.071,.781)
+   f.put(lamp,B.paint);lamps.push(lamp)
  }
- return {door,mine,crystal,lab,objects}
+ bars.put(door,B.paint)
+ const beam=new Skin()
+ beam.stroke([[-2.1,2.416,0,.038],[0,2.39,0,.027],[2.1,2.416,0,.038]],0x83ffee,2)
+ const link=beam.put(gate,B.paint);link.position.y=door.position.y
+ const waymarks=[]
+ for(const [px,py] of [[186,668],[236,633],[284,616],[338,568],[372,506],[375,464]]){
+  const x=X(px),z=Z(py),a=new Skin(),mark=joint(root,x,elevation(x,z),z)
+  a.cube(0,.189,0,.093,.113,.093,0xbaffe2,5,.46,.45,.782)
+  a.cube(.134,.076,0,.048,.077,.05,0xc7edff,5,.16,.14,.29)
+  a.put(mark,B.paint);waymarks.push(mark)
+ }
+ // Follow the terrain mesh so the water is visible at both shallow edges.
+ for(const item of data.pd){
+   const x=X(item.x),z=Z(item.y),pond=new Skin()
+   pond.grid(38,11,(u,v)=>{
+     const px=x+sin(u*tau)*item.rx*v/unit,pz=z+cos(u*tau)*item.ry*v/unit
+     pond.point(px,elevation(px,pz)+.037,pz,tint(0x1e92ae,0x8bf1df,v),10,u,v)
+   },true)
+   pond.put(root,B.paint)
+ }
+ let opened=null,progress=0
+ function update({time,dt,calm,found}){
+   const open=gateOpen(),sum=zsum()
+   flash.visible=!!researchState().found.circuit;flash.rotation.x=calm?0:.029*sin(5*time)
+   if(opened===null)progress=open?1:0
+   opened=open
+   progress=calm?+open:Math.min(1,Math.max(0,progress+(open?1:-1)*dt*1.78))
+   door.visible=progress<.999
+   door.scale.y=1-.996*progress
+   link.visible=open
+   for(let i=0;i<lamps.length;i++){
+     const n=lamps[i];n.visible=i<sum;n.rotation.y=calm?.39:time*.759+i*.18
+   }
+   waymarks.forEach((node,i)=>{node.visible=!!found;node.rotation.y=calm?0:time*.735+i})
+ }
+ return {gate,door,mine,crystal,lab,archive,objects,occluders,update}
 }

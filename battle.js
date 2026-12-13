@@ -42,6 +42,7 @@ const tactics={
   stop(b){b.autoMode='';clearTimeout(this.timer)},
   render(){
     const b=B3;if(!b)return;
+    window.trailView?.leave();
     const bar=document.querySelector('.battle-controls');if(!bar)return;
     clearTimeout(this.timer);
     const danger=al(b.Ep).find(m=>m.boss);
