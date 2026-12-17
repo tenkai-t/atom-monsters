@@ -1,11 +1,11 @@
 // The overlook is staged independently from the playable map. No discovery,
 // encounter or party state is touched when opening the illustrated cover.
-import {T,V,PI,tau,joint,Skin,seeded,contact,plane,detail,brushes,sat,smooth,tint,sin,cos,abs,max,min,mix,ease,release,releaseInk} from './sculpt.js?v=430'
-import {sky,glint} from './clearing.js?v=430'
-import {mio} from './mio.js?v=430'
-import {nemu} from './nemu.js?v=430'
-import {animal,scaleFor} from './creatures.js?v=430'
-import {stones,tower,flower,groundFS} from './meadow.js?v=430'
+import {T,V,PI,tau,joint,Skin,seeded,contact,plane,detail,brushes,sat,smooth,tint,sin,cos,abs,max,min,mix,ease,release,releaseInk} from './sculpt.js?v=431'
+import {sky,glint} from './clearing.js?v=431'
+import {mio} from './mio.js?v=431'
+import {nemu} from './nemu.js?v=431'
+import {animal,scaleFor} from './creatures.js?v=431'
+import {stones,tower,flower,groundFS} from './meadow.js?v=431'
 const rise=(x,z)=>Math.exp(-x*x-z*z)
 function summit(x,z){
  const height=2.47*rise((x-3.95)/3.91,(z+7.42)/3.73)+2.64*rise((x+5.47)/3.53,(z+8.42)/4.51)

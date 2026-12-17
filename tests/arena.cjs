@@ -132,6 +132,27 @@ const server=http.createServer((req,res)=>{
     const fits=bar.length===3&&bar.every(b=>b.getBoundingClientRect().right<=innerWidth)
     return [!!document.querySelector('.rareRule')&&fits&&document.documentElement.scrollWidth<=innerWidth,...hit,document.querySelectorAll('.ring .lab-values').length]
    }),[true,true,true,true,6])
+   // Exercise the widest monster names and chemical formulae in a live enemy
+   // slot. Swap text only and restore it before the battle proceeds.
+   assert.deepEqual(await read(()=>{
+    const row=document.querySelector('.ring .row3 .u')
+    const label=row.querySelector('.shortName'),text=label.firstElementChild
+    const formula=label.querySelector('.unitFormula'),hp=row.querySelector('.hb'),values=row.querySelector('.lab-values')
+    const old=[text.textContent,formula.textContent],errors=[]
+    for(const id of fieldCast){
+     text.textContent=(guardians.has(id)?'★ ':'')+BESTIARY[id].name
+     formula.textContent=M[id][1]
+     const r=row.getBoundingClientRect(),z=hp.getBoundingClientRect()
+     const ok=[text,formula].every(el=>{
+      const b=el.getBoundingClientRect()
+      return el.scrollWidth<=el.clientWidth+1&&b.left>=r.left&&b.right<=r.right&&b.bottom<=z.top+.1
+     })
+     const aligned=!CSS.supports('grid-template-rows:subgrid')||[...row.parentNode.querySelectorAll('.hb')].every(bar=>Math.abs(bar.getBoundingClientRect().top-z.top)<1)
+     if(!ok||!aligned||z.bottom>values.getBoundingClientRect().top||label.scrollHeight>label.clientHeight+1)errors.push(id)
+    }
+    text.textContent=old[0];formula.textContent=old[1]
+    return errors
+   }),[],'names, formulae and HP at '+width)
   }
   await read(()=>document.querySelector('.aimAt[data-a="tgt:1"]').click())
   assert.equal(await read(()=>B3.cmds[0].t.id),'Na')
@@ -140,7 +161,7 @@ const server=http.createServer((req,res)=>{
   await page.waitForFunction(()=>!arenaView.on)
   assert.equal(await read(()=>JSON.stringify(packBattle(B3))),before)
   assert.equal(await read(()=>document.querySelectorAll('.bf:not(.ring) .u').length),6)
-  console.log('5 viewports, all HP labels, 3D taps, context loss and unchanged state OK')
+  console.log('5 viewports, all 62 names, formulae and HP labels, 3D taps, context loss and unchanged state OK')
   await read(()=>{startCase('na',1,true);B3.Ep[0].id='Be';draw3()})
   assert.equal(await read(()=>arenaView.on),false)
   await read(()=>{B3=null;newG();nv('fuse');F.s=['O2','H2','H2'].map(id=>add(id,3,0).u);forge.review();lab.buttons.confirmFuse();lab.buttons.confirmFuse()})

@@ -56,7 +56,10 @@ body:has(.hillDialog[open]){overflow:hidden}
 .hillDialog header,.hillModes,.hillActions,.hillRail,.hillArrows{display:flex;align-items:center;justify-content:center;gap:6px}
 .hillDialog header{justify-content:space-between;padding:10px 16px 5px}
 .hillNumber{font-size:11px;color:#9de4d6;letter-spacing:.07em}
-.hillDialog h2{margin:1px 0;font:700 20px/1.32 system-ui;letter-spacing:.055em}
+.hillDialog h2{margin:1px 0;font:700 20px/1.32 system-ui;letter-spacing:.055em;display:flex;align-items:baseline;flex-wrap:wrap;column-gap:.6em}
+.hillDialog h2 span{display:inline-block;max-width:100%;font-size:14px;font-weight:500;letter-spacing:0;color:#b4ddd9;line-height:1.5;text-wrap:balance}
+.hillDialog header>div{min-width:0}
+.hillDialog header button{flex-shrink:0}
 .hillDialog button{margin:0;padding:5px 13px;min-height:40px;background:#193c51;color:#c1e0e8;border:1px solid #36596d;border-radius:12px;font-size:14px;cursor:pointer}
 .hillDialog button[aria-pressed=true]{background:#a0f0d9;color:#0e3042;border-color:#dbffee}
 .hillDialog header button,.hillArrows button{width:42px;font:22px/1 system-ui;border-radius:50%}

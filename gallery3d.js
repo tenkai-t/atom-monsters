@@ -16,7 +16,13 @@
  function renderControls(){
   const {id,guard,action,spin,pause,art}=state
   const q=x=>root.querySelector(x),i=list.indexOf(id)
-  q('#hillTitle').textContent=id?BESTIARY[id].name+'　'+M[id][0]:'結晶の草原'
+  const title=q('#hillTitle')
+  title.textContent=id?BESTIARY[id].name:'結晶の草原'
+  if(id){
+    const substance=document.createElement('span')
+    substance.textContent=M[id][0]
+    title.append('　',substance)
+  }
   q('.hillNumber').textContent=i<0?'第1章　アルカリ平原':(i+1)+' / '+list.length+'　'+(guard?'守り手':M[id][1])
   q('.hillModes').innerHTML=choice('group','みんな','aria-pressed="'+(!art&&!id)+'"')+choice('solo','1体ずつ','aria-pressed="'+!!id+'"')+choice('art','原画','aria-pressed="'+!!art+'"')
   const rail=q('.hillRail')
@@ -81,7 +87,7 @@
   try{
     const low=localStorage.getItem('atom.field.v1')==='low'
     const image=new Image();image.src='./assets/dawn.webp'
-    const [mod]=await Promise.all([import('./hill.js?v=430'),image.decode()])
+    const [mod]=await Promise.all([import('./hill.js?v=431'),image.decode()])
     if(!valid())return
     const gl=canvas.getContext('webgl2',{alpha:false,antialias:!low})
     if(!gl)return fail()

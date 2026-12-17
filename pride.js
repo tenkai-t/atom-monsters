@@ -1,9 +1,9 @@
 // Felines, the leaf weasel and the iron rhino have four separately planted
 // feet. Front and rear anchors and the stride follow the different builds.
-import {Skin,joint,tau,PI,sat,smooth,tint,sin,cos,abs,max,min,atan2} from './sculpt.js?v=430'
-import {face} from './portraits.js?v=430'
-import {lids} from './hakumo.js?v=430'
-import {two,cream,white,steel,amber,mask,pinna,plume,jewel,toes,footShadow,fade,bib} from './plumage.js?v=430'
+import {Skin,joint,tau,PI,sat,smooth,tint,sin,cos,abs,max,min,atan2} from './sculpt.js?v=431'
+import {face} from './portraits.js?v=431'
+import {lids} from './hakumo.js?v=431'
+import {two,cream,white,steel,amber,mask,pinna,plume,jewel,toes,footShadow,fade,bib} from './plumage.js?v=431'
 const honey=0xffbf37,tip=0xffeda3,copper=0xad5620,silver=0xc4bac8,night=0x4a4559
 function mane(parent,B,guardian){
  const layers=[]

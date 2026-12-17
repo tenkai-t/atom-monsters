@@ -62,7 +62,11 @@ window.arenaView=(()=>{
     if(!slot.querySelector('.shortName')){
      const name=document.createElement('b')
      name.className='shortName'
-     name.textContent=(m.boss?'★ ':m.shiny?'✦ ':'')+(m.nick||BESTIARY[m.id].name)+' '+M[m.id][1]
+     const who=document.createElement('span'),formula=document.createElement('span')
+     who.textContent=(m.boss?'★ ':m.shiny?'✦ ':'')+(m.nick||BESTIARY[m.id].name)
+     formula.className='unitFormula'
+     formula.textContent=M[m.id][1]
+     name.append(who,' ',formula)
      const level=document.createElement('span')
      level.className='rankOf'
      level.textContent='Lv'+m.lv+(m.e?'':'　#'+String(m.u).padStart(3,'0'))
@@ -131,7 +135,7 @@ window.arenaView=(()=>{
  async function open(s){
   try{
    const rg=s.b.ref?.origin??region()
-   const [mod,img,zone]=await Promise.all([import('./arena.js?v=430'),picture(),rg?import('./zones.js?v=430'):null])
+   const [mod,img,zone]=await Promise.all([import('./arena.js?v=431'),picture(),rg?import('./zones.js?v=431'):null])
    if(current!==s||B3!==s.b||S!=='b3')return exit(s)
    const low=mode()==='low'
    const gl=context(s.canvas,low)
@@ -197,7 +201,7 @@ window.arenaView=(()=>{
   const s=delivery={container,host}
   const valid=()=>delivery===s&&d.open&&container.isConnected
   try{
-   const [mod,img]=await Promise.all([import('./birth.js?v=430'),picture()])
+   const [mod,img]=await Promise.all([import('./birth.js?v=431'),picture()])
    if(!valid())return clearBirth(s)
    const low=mode()==='low',gl=context(canvas,low)
    canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();clearBirth(s)})

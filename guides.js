@@ -1,6 +1,6 @@
-import {mio} from './mio.js?v=430'
-import {Skin,joint,sin,cos,PI,tau,tint,abs,smooth} from './sculpt.js?v=430'
-import {plume,fade,white,cream,amber,red,two} from './plumage.js?v=430'
+import {mio} from './mio.js?v=431'
+import {Skin,joint,sin,cos,PI,tau,tint,abs,smooth} from './sculpt.js?v=431'
+import {plume,fade,white,cream,amber,red,two} from './plumage.js?v=431'
 // Hair, highlights, lining, jacket, shirt, neckwear and depth of crouch.
 const costumes=[null,
  [0xc6b6a8,0xf3ead9,0x36402d,0x6a8240,0xc1a26e,0xa34c34,.213],

@@ -1,6 +1,6 @@
-import {V,Skin,joint,tau,PI,sat,smooth,mix,sin,cos,abs,min,max,ease,release} from './sculpt.js?v=430'
-import {frame,meadow,spray,ripple,surge,bank} from './river.js?v=430'
-import {scaleFor,flying} from './creatures.js?v=430'
+import {V,Skin,joint,tau,PI,sat,smooth,mix,sin,cos,abs,min,max,ease,release} from './sculpt.js?v=431'
+import {frame,meadow,spray,ripple,surge,bank} from './river.js?v=431'
+import {scaleFor,flying} from './creatures.js?v=431'
 
 const colors={none:0xffdc6c,water:0x50eaff,fire:0xff782e,oxid:0xff648b,acid:0xb4ec44,base:0xee90ff}
 const pulse=(t,a,b)=>sin(PI*sat((t-a)/(b-a)))
