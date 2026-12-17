@@ -77,7 +77,7 @@ const server=http.createServer((req,res)=>{
   await run(()=>{G.av=party()[2].u;draw()});await on()
   assert.equal(await run(()=>trailView.stats.leader),'O')
   assert.deepEqual(await pos(),at)
-  await run(()=>{const m=party()[2];m.id='He';draw()})
+  await run(()=>{const m=party()[2];m.id='Be';draw()})
   assert.equal(await run(()=>trailView.on),false)
   assert.deepEqual(await pos(),at)
   await run(()=>{party()[2].id='O';G.av=party()[0].u;draw()});await on()

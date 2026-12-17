@@ -4,12 +4,12 @@
 window.trailView=(()=>{
  let air=null,volume=-1
  let stage=null,view=null,ready=false,gen=0,retire=0,fail=false,mode='high',initial=null,lastTone=0
- const models=new Set(['H','O','H2O','Li','K','Na','Cl','H2','O2','Fe','Au','NaCl'])
+ const models=fieldIds
  const choices={high:'標準3D',low:'軽量3D',flat:'2D'}
  try{mode=localStorage.getItem('atom.field.v1')||mode}catch{}
  if(!Object.hasOwn(choices,mode))mode='high'
  const label=()=>Object.entries(choices).map(([id,name])=>btn('view.'+id,name,id===mode?'major':'','aria-pressed="'+(id===mode)+'"')).join('')
- const status=()=>(fail?'この端末では今、2Dで表示しています。':'')+'第1章ではハクモ、オキュ、リチルなど12種で草原を歩けます。12種どうしの戦闘と配合も3Dに対応。ほかの仲間や地域では従来のイラストで遊べます。'
+ const status=()=>(fail?'この端末では今、2Dで表示しています。':'')+'全8章で基本62種を操作できます。戦闘と配合は、登場する全員が対応しているときに3Dで表示します。'
  function stopShot(){
    stage?.stop()
    const dialog=$('researchDialog')
@@ -65,19 +65,20 @@ window.trailView=(()=>{
    const ticket=++gen
    clearTimeout(retire);off()
    if(stage)retire=setTimeout(()=>{if(!ready)drop()},30000)
-   if(s!=='field'||region()!==0||mode==='flat'||fail||!$('fv'))return
+   if(s!=='field'||mode==='flat'||fail||!$('fv'))return
    const lead=party().find(m=>m.u==G.av)||party()[0]
    if(!models.has(lead?.id))return
    const v=view=$('fv')
-   const target=mode
-   const valid=()=>ticket===gen&&v.isConnected&&S==='field'&&mode===target&&!fail
+   const target=mode,rg=region()
+   if(stage&&stage.stats.area!==rg)drop()
+   const valid=()=>ticket===gen&&v.isConnected&&S==='field'&&rg===region()&&mode===target&&!fail
    function connect(){
     if(!valid())return
     clearTimeout(retire)
     stage.reset(v,lead.id)
-    stage.canvas.setAttribute('aria-label','結晶の草原を進む'+BESTIARY[lead.id].name)
+    stage.canvas.setAttribute('aria-label',REG[rg][0]+'を進む'+BESTIARY[lead.id].name)
     v.classList.add('inGrass');document.body.classList.add('onTrail')
-    v.insertAdjacentHTML('beforeend','<div class="trailBadge"><span>01</span>アルカリ平原</div>')
+    v.insertAdjacentHTML('beforeend','<div class="trailBadge"><span>0'+(rg+1)+'</span>'+REG[rg][0]+'</div>')
     ready=true
     stage.frameAt(performance.now(),audio)
    }
@@ -85,9 +86,9 @@ window.trailView=(()=>{
    if(!initial){
     const picture=new Image()
     picture.src='./assets/dawn.webp'
-    initial=Promise.all([import('./clearing.js?v=420'),picture.decode().then(()=>picture)])
+    initial=Promise.all([import('./clearing.js?v=430'),picture.decode().then(()=>picture)])
    }
-   initial.then(([mod,picture])=>{
+   Promise.all([initial,rg?import('./zones.js?v=430'):null]).then(([[mod,picture],zone])=>{
     if(!valid())return
     const canvas=document.createElement('canvas')
     canvas.className='grassWindow';canvas.setAttribute('aria-label','結晶の草原を歩くハクモ')
@@ -95,7 +96,7 @@ window.trailView=(()=>{
     const gl=canvas.getContext('webgl2',{antialias:!light,alpha:false,powerPreference:light?'low-power':'high-performance'})
     if(!gl)throw Error('WebGL 2 unavailable')
     canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();if(stage?.canvas===canvas)fallback(new Error('context lost'))})
-    stage=mod.create(canvas,gl,picture,light);connect()
+    stage=mod.create(canvas,gl,picture,light,zone,rg);connect()
    }).catch(e=>{if(valid()){initial=null;fallback(e)}})
  }
  function audio(event){
@@ -133,13 +134,14 @@ window.trailView=(()=>{
  }
  const inspect=inspectResearch
  inspectResearch=function(){
-   const yes=ready&&S==='field'&&nearPoint()?.id==='mineral'&&!region()&&!document.querySelector('dialog[open]')
-   const seen=yes&&researchState().found.mineral
+   const key=regionResearch().points[0].id
+   const yes=ready&&S==='field'&&nearPoint()?.id===key&&!document.querySelector('dialog[open]')
+   const seen=yes&&researchState().found[key]
    const out=inspect()
-   if(yes&&$('researchDialog')?.open&&researchState().found.mineral){
+   if(yes&&$('researchDialog')?.open&&researchState().found[key]){
     const d=$('researchDialog')
     if(!seen)present(d)
-    else d.querySelector('.dialog-close')?.insertAdjacentHTML('beforebegin',btn('look','もう一度ミオと調べる','labwide'))
+    else d.querySelector('.dialog-close')?.insertAdjacentHTML('beforebegin',btn('look','もう一度'+CAST[region()].name+'と調べる','labwide'))
    }
    return out
  }
@@ -147,7 +149,7 @@ window.trailView=(()=>{
    if(!ready||!d.open||stage.active)return
    view.classList.add('observing')
    d.classList.add('sampleScene')
-   d.insertAdjacentHTML('beforeend','<section class="fieldTalk"><div><b>結晶の鑑定士　ミオ</b><p>ほら、ここの角。どの粒も、同じ形をしているね。</p></div>'+btn('result','調査記録へ　›')+'</section>')
+   d.insertAdjacentHTML('beforeend','<section class="fieldTalk"><div><b>'+CAST[region()].role+'　'+CAST[region()].name+'</b><p>'+(region()?CAST[region()].line:'ほら、ここの角。どの粒も、同じ形をしているね。')+'</p></div>'+btn('result','調査記録へ　›')+'</section>')
    d.addEventListener('close',stopShot,{once:true})
    stage.start();d.querySelector('.fieldTalk button').focus({preventScroll:true})
  }

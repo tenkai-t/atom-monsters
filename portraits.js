@@ -1,9 +1,13 @@
 // Ink and iris layers are painted directly in a curved face's parameter space.
 // The three eyelid states share the same skin and markings.
-import {T,PI,tau,sin,cos,abs,max,min,sat,cloth,Skin} from './sculpt.js?v=420'
+import {T,PI,tau,sin,cos,abs,max,min,sat,cloth,Skin} from './sculpt.js?v=430'
 function irisArt(style,closed,mouth,size=768){
- const bun=style!=='mio',cat=style==='Na'||style==='NaCl'||style==='lion',fierce=style==='lion'||style==='Au'||style==='Fe',bird=style==='O'||style==='Au'
+ const bun=!style.startsWith('mio'),cat=style==='Na'||style==='NaCl'||style==='lion',fierce=style==='lion'||style==='Au'||['Fe','Fe2O3','ZnCl2','Ag','Pt','NO2'].includes(style),bird=['O','Au','N','O3','NO','NO2','DME','NH3'].includes(style)
  const palettes={
+  mio1:['#251525','#6c4136','#be8b45','#ffe0a0'],mio2:['#181535','#344982','#549ddb','#c1f6ff'],
+  mio3:['#221420','#602320','#c25b24','#ffc461'],mio4:['#36231b','#64402b','#c47931','#fff0b5'],
+  mio5:['#1f1736','#4c4f92','#7388e3','#c5fdff'],mio6:['#221734','#473d5a','#9e7cc5','#d2beea'],mio7:['#281433','#653779','#a667f5','#ffe0ff'],
+  C:['#221527','#614332','#bf823f','#ffed99'],Ag:['#0e2446','#205694','#59c8fb','#ddffff'],F:['#203121','#427044','#96e44e','#fff7a6'],F2:['#203121','#427044','#96e44e','#fff7a6'],He:['#461b19','#ab4531','#fc8e35','#fffda2'],Ne:['#381523','#af1929','#ff6336','#ffef51'],N:['#311526','#b66d27','#ffba21','#ffffae'],Pt:['#411b3f','#9749ba','#d59bff','#fcf7ff'],
   Li:['#260e20','#822738','#e84549','#ffbb6d'],O:['#291125','#701a2b','#ce3a39','#ffe19d'],
   K:['#201435','#57247a','#bb63ed','#ffe4ff'],H2O:['#0a183a','#125489','#21c5cc','#b9fff7'],
   Na:['#281432','#864220','#ffa428','#fff59b'],Cl:['#183227','#2c682e','#89be3a','#f7ff9f'],
@@ -30,8 +34,10 @@ function irisArt(style,closed,mouth,size=768){
   for(let j=0;j<4;j++)pen('M'+(227+j*16)+' '+(bun?644:627)+'l-9 16','#eb806888',4)
   if(fierce)fill('M73 434 Q197 304 335 324 L225 369 L180 365 L72 466Z','#321d2a')
   else if(bun)pen('M130 310 Q177 253 215 286','#563541',8)
+  else if(style==='mio3')fill('M47 366 Q202 295 300 252 L268 304 Q186 321 47 366','#45292b')
+  else if(style==='mio1')pen('M77 343 Q175 274 262 295','#ad9589',24)
   else fill('M67 355 Q161 257 305 302 Q174 294 81 369Z','#653126')
-  g.translate(bun?177:183,bun?497:486);g.scale(bun?.78:1.03,bun?1:.92);g.rotate(fierce?-.42:bun?.055:-.052);if(fierce)g.scale(1.17,.6)
+  g.translate(bun?177:183,bun?497:486);g.scale(bun?.78:style==='mio3'?.951:1.03,bun?1:style==='mio3'?.675:style==='mio6'?.76:.92);g.rotate(fierce?-.42:bun?.055:-.052);if(fierce)g.scale(1.17,.6)
   if(closed===2){
    pen('M-91 34 Q-7 -37 107 20 L123 10',line,16)
    g.restore();continue
@@ -71,7 +77,9 @@ function irisArt(style,closed,mouth,size=768){
   pen('M432 646 Q470 680 512 638 Q557 681 589 646','#533035',8)
  }else{
   pen('M510 620 l-8 24 13 6','#be6c57',5);oval(514,620,7,6,'#ffe0ab')
-  if(mouth){
+  if(mouth===2){oval(512,756,35,46,'#842e35');oval(511,777,22,11,'#fa8385')}
+  else if(mouth===3)pen('M468 740 Q512 727 557 739','#8b3c3c',8)
+  else if(mouth){
    fill('M435 728 Q497 741 589 720 Q558 811 510 807 Q463 810 435 728','#782d37')
    fill('M450 731 Q512 740 575 726 L559 744 Q509 754 455 744','#fff8eb')
    fill('M471 784 Q507 751 551 782 Q510 830 471 784','#ff9792')
@@ -80,7 +88,7 @@ function irisArt(style,closed,mouth,size=768){
  return c
 }
 export function face(parent,B,shape,id,top,bottom,col,n=56){
- const S=new Skin(),wrap=id==='mio'?1.68:1.59
+ const S=new Skin(),wrap=id.startsWith('mio')?1.68:1.59
  const bank=B.ink||(B.ink=new Map())
  if(!bank.has(id))bank.set(id,[])
  const stack=bank.get(id)
@@ -94,7 +102,7 @@ export function face(parent,B,shape,id,top,bottom,col,n=56){
  S.put(parent,mat,B.fine)
  let prev=-1
  function set(blink,smile){
-   const key=(blink>0.75?2:blink>.16?1:0)+(smile?3:0)
+   const key=(blink>0.75?2:blink>.16?1:0)+(Number(smile)||0)*3
    if(key===prev)return
    prev=key
    if(!stack[key])stack[key]=new T.CanvasTexture(irisArt(id,key%3,smile,B.faceSize))

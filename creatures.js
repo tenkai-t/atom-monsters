@@ -1,8 +1,9 @@
-import {joint,Skin,PI,tau,sin,cos,min,max} from './sculpt.js?v=420'
-import {hakumo} from './hakumo.js?v=420'
-import {upright} from './glider.js?v=420'
-import {walker} from './pride.js?v=420'
-import {bird} from './wings.js?v=420'
+import {companion} from './bestiary.js?v=430'
+import {joint,Skin,PI,tau,sin,cos,min,max} from './sculpt.js?v=430'
+import {hakumo} from './hakumo.js?v=430'
+import {upright} from './glider.js?v=430'
+import {walker} from './pride.js?v=430'
+import {bird} from './wings.js?v=430'
 
 function pair(B,rabbits){
  const root=joint(),a=rabbits?hakumo(B):bird(B,'O'),b=rabbits?hakumo(B):bird(B,'O')
@@ -34,8 +35,8 @@ export function animal(B,id,guardian=false){
  case 'O':case 'Au':return bird(B,id)
  case 'Li':case 'H2O':case 'K':return upright(B,id,guardian)
  case 'Na':case 'NaCl':case 'Fe':case 'Cl':return walker(B,id,guardian)
- default:throw Error('Missing field character '+id)
+ default:return companion(B,id,guardian)
  }
 }
-export const scaleFor=(id,guard=false)=>guard?(id==='K'?1.183:1.441):({H:1,O:.949,Li:.96,Na:1.03,Cl:.949,K:.96,H2:.985,O2:1,Fe:1.062,Au:.934,H2O:.944,NaCl:1.012})[id]
-export const flying=id=>['O','O2','Au'].includes(id)
+export const scaleFor=(id,guard=false)=>guard?(id==='K'?1.183:id==='Na'?1.441:['H2SO4','Al2O3','O3','C2H5OH','F2','Cl2'].includes(id)?1.068:1.263):({H:1,O:.949,Li:.96,Na:1.03,Cl:.949,K:.96,H2:.985,O2:1,Fe:1.062,Au:.934,H2O:.944,NaCl:1.012 ,Pt:.878,Ag:.921,Al2O3:.875,Fe2O3:.929,F2:.925,Ca:.876,H2SO4:.906,C2H5OH:.888,O3:.856})[id]||.963
+export const flying=id=>['O','O2','Au','N','N2','P','PH3','O3','NH3','NO','NO2','DME','H2SO4','C2H5OH','H2CO3','SO3','He','Al','LiF','SO2','CO2','Pt','Al2O3'].includes(id)

@@ -47,7 +47,7 @@ const server=http.createServer((req,res)=>{
    await click('begin');await click('skip');await on()
    await read(()=>{G.r[0].nick='わた雲';save()})
    const oldCache=(await read(()=>caches.keys())).find(k=>k.startsWith('atom-monsters-shell-'))
-   assert.ok(oldCache&&oldCache!=='atom-monsters-shell-420')
+   assert.ok(oldCache&&oldCache!=='atom-monsters-shell-430')
    root=live
    await read(async()=>{
      const reg=await navigator.serviceWorker.ready
@@ -57,7 +57,7 @@ const server=http.createServer((req,res)=>{
    })
    await page.waitForFunction(async key=>!(await caches.keys()).includes(key),oldCache)
    await page.reload()
-   assert.equal(await read(()=>document.querySelector('.app-version').textContent),'LAB 4.2.0')
+   assert.equal(await read(()=>document.querySelector('.app-version').textContent),'LAB 4.3.0')
    assert.equal(await read(()=>G.r[0].nick),'わた雲')
    console.log(oldCache,'retired, save survived')
   }
@@ -68,10 +68,11 @@ const server=http.createServer((req,res)=>{
   assert.equal(await read(()=>document.querySelector('.hillImage').hidden),false)
   await hill('solo')
   const ids=await read(()=>[...document.querySelectorAll('.hillRail button')].map(b=>b.dataset.hill.slice(4)))
-  assert.deepEqual(ids,['H','O','Li','K','Na','Cl','H2','O2','H2O','NaCl','Fe','Au'])
+  assert.equal(new Set(ids).size,62)
+  assert.deepEqual(ids,await read(()=>fieldCast))
   for(const id of ids){
     await hill('see-'+id)
-    if(['K','Na'].includes(id))await hill('guard')
+    if(await read(()=>guardians.has(document.querySelector('.hillRail [aria-pressed=true]').dataset.hill.slice(4))))await hill('guard')
     assert.ok(await read(()=>document.querySelector('.hillDialog canvas')?.width>265&&!document.querySelector('.hillModes').hidden))
   }
   await hill('walk');await hill('pause');await hill('rest');await hill('spin')
@@ -81,7 +82,7 @@ const server=http.createServer((req,res)=>{
   }
   await hill('exit')
   assert.equal(await read(()=>localStorage.am1),old)
-  console.log('12 models, guardian forms, original, pause, turn, mobile layout and no unlocks')
+  console.log('62 models, guardian forms, original, pause, turn, mobile layout and no unlocks')
   if(old)await click('continue')
   else {await click('begin');await click('skip')}
   await on()
@@ -120,10 +121,10 @@ const server=http.createServer((req,res)=>{
    },id)
    assert.deepEqual(state,[id,true,'field'])
   }
-  console.log('All 12 selectable and mobile on original coordinates')
+  console.log('All 62 selectable and mobile on original coordinates')
   await read(()=>{installSave(initial);G.av=party()[2].u;G.inv=Date.now()+50000;save();draw();step()})
   await page.waitForFunction(async()=>{
-    const keys=await caches.keys(),a=await caches.open(keys.find(k=>k.includes('shell-420')))
+    const keys=await caches.keys(),a=await caches.open(keys.find(k=>k.includes('shell-430')))
     return (await a.keys()).some(k=>k.url.includes('/hill.js?'))&&(await a.keys()).some(k=>k.url.includes('/wildlife.js?'))
   })
   await page.context().setOffline(true);await page.reload()

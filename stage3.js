@@ -2,7 +2,7 @@
 // The state of a shot never enters a save. The engine supplies every actor,
 // target, outcome and registered child. It also owns the only action queue.
 window.arenaView=(()=>{
- const supported=new Set(['H','O','H2','O2','Li','Na','Cl','K','Fe','Au','NaCl','H2O'])
+ const supported=fieldIds
  let panorama=null,current=null,delivery=null
  const mode=()=>window.trailView?.mode||'high'
  function picture(){
@@ -130,12 +130,13 @@ window.arenaView=(()=>{
  }
  async function open(s){
   try{
-   const [mod,img]=await Promise.all([import('./arena.js?v=420'),picture()])
+   const rg=s.b.ref?.origin??region()
+   const [mod,img,zone]=await Promise.all([import('./arena.js?v=430'),picture(),rg?import('./zones.js?v=430'):null])
    if(current!==s||B3!==s.b||S!=='b3')return exit(s)
    const low=mode()==='low'
    const gl=context(s.canvas,low)
    s.canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();fail(s,new Error('context lost'))})
-   s.view=mod.arena(s.canvas,gl,img,low)
+   s.view=mod.arena(s.canvas,gl,img,low,zone,rg)
    decorate(s);s.last=performance.now()
    loop(s,s.last)
   }catch(err){fail(s,err)}
@@ -143,7 +144,7 @@ window.arenaView=(()=>{
  function show(b){
   if(current?.b!==b)exit()
   if(mode()==='flat'||disabled.has(b)||b.Ep.length>3||b.P.length>3||
-    [...b.Ep,...b.P].some(m=>!supported.has(m.id)||m.boss&&!['K','Na'].includes(m.id)))return exit()
+    [...b.Ep,...b.P].some(m=>!supported.has(m.id)||m.boss&&!guardians.has(m.id)))return exit()
   if(current){
     if(current.view)try{decorate(current)}catch(e){fail(current,e)}
     return
@@ -196,7 +197,7 @@ window.arenaView=(()=>{
   const s=delivery={container,host}
   const valid=()=>delivery===s&&d.open&&container.isConnected
   try{
-   const [mod,img]=await Promise.all([import('./birth.js?v=420'),picture()])
+   const [mod,img]=await Promise.all([import('./birth.js?v=430'),picture()])
    if(!valid())return clearBirth(s)
    const low=mode()==='low',gl=context(canvas,low)
    canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();clearBirth(s)})

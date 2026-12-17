@@ -81,7 +81,7 @@ const studio={
   },
   card(id){
     const d=BESTIARY[id];if(!d)return '';
-    return `<div class="artWindow" data-portrait="${id}" data-gesture="${this.gesture(id)}"><button type="button" class="pet" data-a="lab:pet.${id}" aria-label="${d.name}に声をかける">${chr(id)}</button><span>${d.name}　<small>${M[id][1]}</small></span></div><div class="petStates">${['いつも','喜び','しぐさ','休息'].map((t,i)=>btn('petPose.'+id+'.'+'njak'[i],t,i?'':'major','aria-pressed="'+(i===0)+'"')).join('')}</div>${d.sheet==='a1'?btn('grove.'+id,'3Dでしぐさを見る　›','link3d'):''}<div class="lookNote"><b>姿のひみつ</b><p>${d.look}。</p><small id="moveNote">${d.move}。絵をタップしてみよう。</small></div>`
+    return `<div class="artWindow" data-portrait="${id}" data-gesture="${this.gesture(id)}"><button type="button" class="pet" data-a="lab:pet.${id}" aria-label="${d.name}に声をかける">${chr(id)}</button><span>${d.name}　<small>${M[id][1]}</small></span></div><div class="petStates">${['いつも','喜び','しぐさ','休息'].map((t,i)=>btn('petPose.'+id+'.'+'njak'[i],t,i?'':'major','aria-pressed="'+(i===0)+'"')).join('')}</div>${fieldIds.has(id)?btn('grove.'+id,'3Dでしぐさを見る　›','link3d'):''}<div class="lookNote"><b>姿のひみつ</b><p>${d.look}。</p><small id="moveNote">${d.move}。絵をタップしてみよう。</small></div>`
   },
   greet(id){
     const p=document.querySelector('.pet');if(!p||p.closest('.artWindow')?.dataset.portrait!==id)return;

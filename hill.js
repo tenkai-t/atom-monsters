@@ -1,11 +1,11 @@
 // The overlook is staged independently from the playable map. No discovery,
 // encounter or party state is touched when opening the illustrated cover.
-import {T,V,PI,tau,joint,Skin,seeded,contact,plane,detail,brushes,sat,smooth,tint,sin,cos,abs,max,min,mix,ease,release,releaseInk} from './sculpt.js?v=420'
-import {sky,glint} from './clearing.js?v=420'
-import {mio} from './mio.js?v=420'
-import {nemu} from './nemu.js?v=420'
-import {animal,scaleFor} from './creatures.js?v=420'
-import {stones,tower,flower,groundFS} from './meadow.js?v=420'
+import {T,V,PI,tau,joint,Skin,seeded,contact,plane,detail,brushes,sat,smooth,tint,sin,cos,abs,max,min,mix,ease,release,releaseInk} from './sculpt.js?v=430'
+import {sky,glint} from './clearing.js?v=430'
+import {mio} from './mio.js?v=430'
+import {nemu} from './nemu.js?v=430'
+import {animal,scaleFor} from './creatures.js?v=430'
+import {stones,tower,flower,groundFS} from './meadow.js?v=430'
 const rise=(x,z)=>Math.exp(-x*x-z*z)
 function summit(x,z){
  const height=2.47*rise((x-3.95)/3.91,(z+7.42)/3.73)+2.64*rise((x+5.47)/3.53,(z+8.42)/4.51)
@@ -160,13 +160,13 @@ export function portrait(canvas,gl,img,low){
     const phase=(time*({Na:1.64,Fe:1.36,Cl:2.451,Li:2.27,K:1.53}[id]||1.992))%1
     model.animate({...o,phase:jump||phase,run:jump>0&&jump<1?smooth(0,.12,jump)*smooth(1,.86,jump):run,joy,rest,gesture,offer:joy,notice:joy*.32})
     cam.fov=32
-    const broad=['O','Au','O2'].includes(id)
+    const broad=['O','Au','O2','Al','Pt','O3','H2SO4','Al2O3','CO2','LiF','C2H5OH','N2','Cl2','F2'].includes(id)
     const cat=id==='Na'||id==='NaCl'
     const span=broad?3.918:id==='H2'?2.857:state.guard?3.917:cat?3.595:id==='Li'||id==='K'||id==='Cl'||id==='H2O'?3.342:2.921
     distance=max(state.guard?6.66:5.356,span*1.984/W)
-    targetY=(id==='K'?1.207:id==='Fe'?.679:id==='O2'||id==='H2'?.786:.968)+.141*run
+    targetY=(['He','Pt','Ca','KCl','C2H5OH','H2SO4','Al2O3'].includes(id)?1.136:['Ne','S','Cu','Si','CuO','CuCl2','Zn','H2S','Cl2','N2'].includes(id)?.691:id==='K'?1.207:id==='Fe'?.679:id==='O2'||id==='H2'?.786:.968)+.141*run
     eyeY=targetY+distance*.212
-    model.root.position.x=sin(angle)*(state.guard?.499:cat?.47:id==='Cl'?.282:id==='Li'||id==='K'||id==='H2O'?.365:0)
+    model.root.position.x=sin(angle)*(!['H','O','Li','K','Na','NaCl','H2O','Cl','H2','O2','Fe','Au'].includes(id)?.149:state.guard&&id==="Na"?.499:cat?.47:id==='Cl'?.282:id==='Li'||id==='K'||id==='H2O'?.365:0)
    }
    cam.position.set(slide,eyeY,distance);cam.lookAt(0,targetY,0);cam.updateProjectionMatrix();cam.updateMatrixWorld()
    atmos.horizon.value=.5+(eyeY-targetY)/(distance*2*Math.tan(cam.fov*PI/360))

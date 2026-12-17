@@ -1,8 +1,8 @@
 // The field owns encounters. The pool holds meshes only, indexed by each
 // live spawn's position in E, plus two guardian slots.
-import {T,V,angle,detail,sin,cos,abs,min,max,ease,smooth,release} from './sculpt.js?v=420'
-import {X,Z,elevation} from './meadow.js?v=420'
-import {animal,scaleFor} from './creatures.js?v=420'
+import {T,V,angle,detail,sin,cos,abs,min,max,ease,smooth,release} from './sculpt.js?v=430'
+import {X,Z,elevation} from './meadow.js?v=430'
+import {animal,scaleFor} from './creatures.js?v=430'
 
 export function wildlife(scene,B,low){
  const slots=[],vp=V(),v=V(),forward=V(0,1,0)
@@ -17,7 +17,7 @@ export function wildlife(scene,B,low){
   let budget=1
   for(let i=0;i<N+2;i++){
    const guard=i>=N,k=i===N?'m':'b',e=E[i]
-   const id=guard?BOSS[0][i-N]:e.id
+   const id=guard?BOSS[region()][i-N]:e.id
    const px=X(guard?BOSSP[k][0]:e.x),pz=Z(guard?BOSSP[k][1]:e.y),py=elevation(px,pz)
    const d=Math.hypot(x-px,z-pz),dist=guard?28.5:showRadius
    v.set(px,py+.78,pz);vp.copy(v).project(camera)
@@ -28,7 +28,7 @@ export function wildlife(scene,B,low){
    const front=((px-x)*ax+(pz-z)*az)/len
    const across=abs((px-x)*az-(pz-z)*ax)/len
    const blocks=front>.31&&across<(guard?1.61:.784)&&front<len
-   const visible=!blocks&&!cut&&d<dist&&(!guard||!G.bk?.['0:'+k])&&abs(vp.z)<1&&abs(vp.x)<1.32&&abs(vp.y)<1.4
+   const visible=fieldIds.has(id)&&!blocks&&!cut&&d<dist&&(!guard||!G.bk?.[region()+':'+k])&&abs(vp.z)<1&&abs(vp.x)<1.32&&abs(vp.y)<1.4
    const h=guard?(k==='m'?2.916:3.245):id==='K'?1.87:id==='Na'?1.674:1.516
    label(i,px,pz,h,visible&&d<(guard?10.38:7.68)&&d>1.56,dist+7)
    if(!visible){

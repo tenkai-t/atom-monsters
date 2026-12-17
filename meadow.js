@@ -1,4 +1,4 @@
-import {T,V,PI,tau,sin,cos,mix,max,min,floor,sat,abs,smooth,tint,seeded,plane,contact,Skin,joint} from './sculpt.js?v=420'
+import {T,V,PI,tau,sin,cos,mix,max,min,floor,sat,abs,smooth,tint,seeded,plane,contact,Skin,joint} from './sculpt.js?v=430'
 export const unit=24
 const R=seeded(42246),gold=0xffc856,navy=0x294060
 export const X=x=>(x-145)/unit,Z=y=>(y-710)/unit
@@ -35,14 +35,14 @@ export const groundFS=`varying vec3 tint,world,ray;
  col=mix(col,col*vec3(.77,.88,.94),mood);
  gl_FragColor=vec4(mix(col,vec3(.71,.8,.88),haze*smoothstep(8.,41.,length(ray))),1.);
  }`
-function floorPaint(root,B,light){
+function floorPaint(root,B,light,path,pal){
  let s=new Skin()
  s.grid(light?69:109,light?89:139,(u,v)=>{
    const x=-12+40*u,z=16-49*v,d=path(x,z),y=elevation(x,z)
    const sun=.53+.19*cos(1.64*x-.8*z)+.21*sin(1.1*z+.21*x)+.12*sin(2*x+3*z)
-   let grass=tint(0x24625b,0x91b442,sat(sun))
+   let grass=tint(pal?.[0]??0x24625b,pal?.[1]??0x91b442,sat(sun))
    grass=tint(grass,0x284c47,smooth(.9,.0,d-.49)*.31)
-   let sand=tint(0xae8057,0xffdf9a,.29+.56*R())
+   let sand=tint(pal?.[2]??0xae8057,pal?0xffefbb:0xffdf9a,.29+.56*R())
    s.point(x,y-.009,z,tint(sand,grass,smooth(.535,.85,d+.15*R())))
  })
  const mat=B.paint.clone();mat.uniforms=B.paint.uniforms;mat.fragmentShader=groundFS
@@ -73,7 +73,7 @@ export function flower(s,x,y,z,h,shade,w=1){
  s.ind.push(j,j+1,j+2,j,j+2,j+3,j,j+3,j+4,j,j+4,j+5)
 }
 // Grass is batched by plot, so only plots around the frustum are submitted.
-function plots(root,B,light){
+function plots(root,B,light,path,pal){
  const rnd=seeded(3279)
  for(let cx=-2;cx<=3;cx++)for(let cz=-5;cz<=1;cz++){
    let s=new Skin()
@@ -84,7 +84,7 @@ function plots(root,B,light){
     const y=elevation(x,z)
     const h=(.1+rnd()*.271)*p*(.92+.31*sin(x*2.1+z*1.3))
     const a=rnd()*tau
-    const col=tint(0x3e9480,0xd4de40,sat(.43+.22*sin(x*1.6-z)+.15*sin(z*4)+rnd()*.34))
+    const col=tint(pal?.[0]??0x3e9480,pal?.[1]??0xd4de40,sat(.43+.22*sin(x*1.6-z)+.15*sin(z*4)+rnd()*.34))
     for(let k=0;k<(light?2:3);k++){
       const n=a+k*2.87,w=.019+rnd()*.035,m=cos(n),q=sin(n),i=s.count
       const b=tint(0x164741,col,rnd()*.48)
@@ -94,7 +94,7 @@ function plots(root,B,light){
       s.ind.push(i,i+1,i+2)
     }
     const c=sin(x*2+z)*cos(z*4.45-x*.76)
-    if(c>.18&&rnd()<(light?.09:.172))flower(s,x,y,z,h+.123,c>.72?0xffe748:c>.44?0xfff8fd:0xc3a3ff,.7+rnd()*.63)
+    if(c>.18&&rnd()<(light?.09:.172))flower(s,x,y,z,h+.123,pal?.[3]??(c>.72?0xffe748:c>.44?0xfff8fd:0xc3a3ff),.7+rnd()*.63)
    }
    if(s.count)s.put(root,B.paint)
  }
@@ -181,9 +181,12 @@ export function tower(parent,B,x,z,scale=1){
  return g
 }
 const brass=0xd7943a
-export function world(root,B,data,light){
- floorPaint(root,B,light)
- plots(root,B,light);const occluders=trees(root,B,data)
+export function world(root,B,data,light,zone,rg=0){
+ const road=zone?zone.route(rg):path,pal=zone?.palette[rg],points=RESEARCH_REGIONS[rg].points
+ const px=i=>X(points[i].x),pz=i=>Z(points[i].y)
+ floorPaint(root,B,light,road,pal)
+ plots(root,B,light,road,pal)
+ if(!rg){
  const peak=tower(root,B,-20.6,-10.6,1.046)
  peak.position.y=2.06
  const ridge=new Skin()
@@ -193,16 +196,21 @@ export function world(root,B,data,light){
    ridge.oval(-20.6+cos(a)*6,-.39+b*.16,-10.6+sin(a)*4,b*1.46,b*.59,b*1.75,0x719749,9,10,7)
  }
  ridge.put(root,B.paint)
- const archive=tower(root,B,X(155),Z(265),.71)
+ }
+ const archive=zone?zone.spire(B,joint(root,px(2),elevation(px(2),pz(2))+(rg===4?1.62:0),pz(2)),rg):tower(root,B,X(155),Z(265),.71)
  const lab=tower(root,B,X(360),Z(910),1.04)
  const objects=[]
  function feature(x,z,r,h,slot){
   const g=joint(root,x,elevation(x,z),z);objects.push({g,r,h,slot});return g
  }
- const mine=feature(0,0,1.28,1.31,'mineral'),S=new Skin()
+ const mine=feature(px(0),pz(0),1.28,1.31,points[0].id),S=new Skin()
+ const area=zone?.district(root,B,data,light,rg,mine,archive)
+ const occluders=area?.occluders||trees(root,B,data)
+ let crystal
+ if(!rg){
  contact(mine,0,.025,0,1.371,1.257,.5)
  stones(S,0,0,0,.82,.38)
- const crystal=gem(mine,B,.339)
+ crystal=gem(mine,B,.339)
  crystal.position.set(0,.756,0);crystal.rotation.set(.186,.641,-.157)
  for(let i=0;i<14;i++){
    const a=i*2.4,r=.48+.6*R(),x=sin(a)*r,z=cos(a)*r
@@ -213,7 +221,8 @@ export function world(root,B,data,light){
    }
  }
  S.put(mine,B.paint)
- const g=feature(X(575),Z(590),.89,1.98,'circuit'),A=new Skin()
+ }
+ const g=feature(px(1),pz(1),.89,1.98,points[1].id),A=new Skin()
  A.cube(0,.51,0,.744,.513,.443,navy)
  A.cube(0,.68,0,.664,.276,.466,gold,1)
  for(let d of [-1,1]){
@@ -262,7 +271,7 @@ export function world(root,B,data,light){
  beam.stroke([[-2.1,2.416,0,.038],[0,2.39,0,.027],[2.1,2.416,0,.038]],0x83ffee,2)
  const link=beam.put(gate,B.paint);link.position.y=door.position.y
  const waymarks=[]
- for(const [px,py] of [[186,668],[236,633],[284,616],[338,568],[372,506],[375,464]]){
+ if(!rg)for(const [px,py] of [[186,668],[236,633],[284,616],[338,568],[372,506],[375,464]]){
   const x=X(px),z=Z(py),a=new Skin(),mark=joint(root,x,elevation(x,z),z)
   a.cube(0,.189,0,.093,.113,.093,0xbaffe2,5,.46,.45,.782)
   a.cube(.134,.076,0,.048,.077,.05,0xc7edff,5,.16,.14,.29)
@@ -278,9 +287,10 @@ export function world(root,B,data,light){
    pond.put(root,B.paint)
  }
  let opened=null,progress=0
- function update({time,dt,calm,found}){
-   const open=gateOpen(),sum=zsum()
-   flash.visible=!!researchState().found.circuit;flash.rotation.x=calm?0:.029*sin(5*time)
+ function update({time,dt,calm,found,stage}){
+   const open=gateOpen(),rule=REGG[rg],sum=rule.t==='z'?zsum()*12/rule.v:open?12:0
+   area?.advance(time,stage,found,calm)
+   flash.visible=!!researchState().found[points[1].id];flash.rotation.x=calm?0:.029*sin(5*time)
    if(opened===null)progress=open?1:0
    opened=open
    progress=calm?+open:Math.min(1,Math.max(0,progress+(open?1:-1)*dt*1.78))
@@ -292,5 +302,5 @@ export function world(root,B,data,light){
    }
    waymarks.forEach((node,i)=>{node.visible=!!found;node.rotation.y=calm?0:time*.735+i})
  }
- return {gate,door,mine,crystal,lab,archive,objects,occluders,update}
+ return {area,road,gate,door,mine,crystal,lab,archive,objects,occluders,update}
 }

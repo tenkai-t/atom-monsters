@@ -1,14 +1,14 @@
-import {V,Skin,joint,tau,PI,sat,smooth,mix,sin,cos,abs,min,max,ease,release} from './sculpt.js?v=420'
-import {frame,meadow,spray,ripple,surge,bank} from './river.js?v=420'
-import {scaleFor,flying} from './creatures.js?v=420'
+import {V,Skin,joint,tau,PI,sat,smooth,mix,sin,cos,abs,min,max,ease,release} from './sculpt.js?v=430'
+import {frame,meadow,spray,ripple,surge,bank} from './river.js?v=430'
+import {scaleFor,flying} from './creatures.js?v=430'
 
 const colors={none:0xffdc6c,water:0x50eaff,fire:0xff782e,oxid:0xff648b,acid:0xb4ec44,base:0xee90ff}
 const pulse=(t,a,b)=>sin(PI*sat((t-a)/(b-a)))
-const scale=id=>({K:.91,H2:1.02,O2:1.05,Au:.87,Fe:1.06,H2O:.96}[id]||1)*scaleFor(id)
-export function arena(canvas,gl,img,low){
+const scale=id=>({Al2O3:.898,O3:.876,Pt:.827,N2:.977,Cl2:.923,H2SO4:.794,K:.91,H2:1.02,O2:1.05,Au:.87,Fe:1.06,H2O:.96}[id]||1)*scaleFor(id)
+export function arena(canvas,gl,img,low,zone=null,rg=0){
  const view=frame(canvas,gl,img,low)
  const {scene,B,u,project}=view
- meadow(view)
+ meadow(view,false,zone,rg)
  const mist=spray(view,low?82:169),wave=surge(view),wake=[ripple(view),ripple(view),ripple(view)]
  const company=[],slots=[]
  let stamp='',first=true
@@ -153,7 +153,7 @@ export function arena(canvas,gl,img,low){
    root.rotation.set(lean*hush,a.dir,roll)
    root.scale.setScalar(factor)
    const localTime=t+.174*a.i+(enemy?.67:0)
-   model.animate({time:localTime,phase,run,joy:min(1,joy),wind:calm?.22:.67+gust*1.97+flap,rest,look:a.look,notice,calm,offer:0,gesture})
+   model.animate({time:localTime,phase,run,joy:min(1,joy),wind:calm?.22:.67+gust*1.97+flap,rest,look:a.look,notice,calm,offer:0,gesture,entry:m.boss&&!calm?opening:0})
    if(stagger&&model.neck)model.neck.rotation.x-=.21*stagger
    const target=targets.has(m),active=b.acting===m||!enemy&&b.ph==='cmd'&&a.i===b.ci
    const locked=b.cmds?.some(c=>c.t===m)&&b.ph==='review'
@@ -164,6 +164,7 @@ export function arena(canvas,gl,img,low){
     mist.put(home.x+.58*cos(k*4.86),home.y+s*1.6,home.z+.47*sin(k*3),.098*sin(PI*s),0xffef8c)
    }
   }
+  if(guardian&&!calm&&opening<1)reveal(mist,guardian,opening)
   first=false
   wave(surgeAt,max(3.37,W*3.04),t,ocean&&!calm?smooth(.02,.24,surgeAt)*smooth(1,.884,surgeAt):0)
   for(let i=0;i<3;i++){
@@ -215,4 +216,32 @@ export function arena(canvas,gl,img,low){
  }
  function pressure(m,b){return m.boss&&b.turn%((m.boss==='b')?3:4)===0}
  return {render,project:m=>company.find(a=>a.m===m)?.point,stats:view.stats,destroy:view.destroy}
+}
+// Each sign lives at the guardian's world position. It cannot update the
+// battle clock, advance its RNG or affect a target.
+function reveal(mist,who,p){
+ const {x,y,z}=who.home,id=who.m.id
+ const a=sin(PI*p),light=0x96fffc,gold=0xffbd57,flame=0xff6236
+ function put(dx,dy,dz,r,c){mist.put(x+dx,y+dy,z+dz,r*a,c)}
+ for(let i=0;i<36;i++){
+  const f=i/36,d=i%2?1:-1,t=tau*f,k=i%3,u=(f+p)%1,s=.103+.048*sin(i*2.63),r=.552+a*.69
+  switch(id){
+   case 'K':put(1.47*sin(t),.083+.389*sin(PI*u),.873*cos(t),s,0xe7a6ff);break
+   case 'Na':put(r*cos(t),1.251+r*sin(t),-.654+f*.28,s*1.36,gold);break
+   case 'CH4':put((i%4>=2?-1:1)*.76+.294*sin(t),.139+.27*u,d*.61+.197*cos(t),.173,0xfff8e5);break
+   case 'C2H5OH':put(.926+.175*sin(t)*u,2.285*(1-p*p)+.176*sin(t),.41+.1*cos(t),.118,light);break
+   case 'Cl2':put(d*1.236*(1-abs(2*f-1)),.097+2.323*f,-.41,s,0xccff68);break
+   case 'F2':put(d*(.432+u*.987),1.328+u*sin(f*PI)+.193*cos(t*2),-.393,s,gold);break
+   case 'Al':put(d*u*1.837,.267+1.316*u*a,-.378+.146*cos(t),s,0xe3efff);break
+   case 'Fe2O3':put((k-1)*.812+.073*cos(t),.28+u*1.862,-.471,.168*max(0,sin((p-.136*k)*PI*1.644)),flame);break
+   case 'NO2':put(d*(.172+r*f),.513+f*.993+.454*sin(2*t),.14*cos(t),s*1.73,0xe88852);break
+   case 'O3':put((k-1)*.763+.28*sin(t),2.141+.334*cos(t)-.198*abs(k-1),-.152,.164*max(0,cos(7*p-k*1.5-1.552)),0xc6afff);break
+   case 'H2O2':put(d*(1.868*u-.927),.312+1.917*u,.238*sin(t),s,light);break
+   case 'H2CO3':put(r*sin(t),1.084+r*cos(t),.19*cos(3*t),s,light);break
+   case 'ZnCl2':put(d*.709,.056,3*u-1.43,s,0x8af077);break
+   case 'H2SO4':put(1.658*sin(t),2.029+.383*cos(t*4)+.194*a,cos(t)*.711,s,flame);break
+   case 'PH3':put((k-1)*.891+.239*cos(t),1.846+.316*sin(t),-.478,.175*(.542+.403*sin(12*p-k*2.05)),gold);break
+   case 'Al2O3':put(d*1.632*cos(f*PI*.5),.059+2.541*sin(f*PI*.5),-.68,.138,d<0?0xff7684:0x71d6ff);break
+  }
+ }
 }

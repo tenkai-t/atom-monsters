@@ -1,20 +1,20 @@
 // Rendering adapter. All gameplay, collisions, party and survey state remain in engine.js.
-import {T,V,PI,detail,tau,mix,sat,ease,smooth,abs,sin,cos,atan2,max,min,angle,seeded,plane,contact,Skin,joint,brushes,release,releaseInk} from './sculpt.js?v=420'
-import {world,X,Z,elevation,spot,path,unit} from './meadow.js?v=420'
-import {animal,scaleFor,flying} from './creatures.js?v=420'
-import {wildlife} from './wildlife.js?v=420'
-import {mio} from './mio.js?v=420'
-import {nemu} from './nemu.js?v=420'
+import {T,V,PI,detail,tau,mix,sat,ease,smooth,abs,sin,cos,atan2,max,min,angle,seeded,plane,contact,Skin,joint,brushes,release,releaseInk} from './sculpt.js?v=430'
+import {world,X,Z,elevation,spot,path,unit} from './meadow.js?v=430'
+import {animal,scaleFor,flying} from './creatures.js?v=430'
+import {wildlife} from './wildlife.js?v=430'
+import {mio} from './mio.js?v=430'
+import {nemu} from './nemu.js?v=430'
 
 export function sky(root,B,img){
  const tex=new T.Texture(img);tex.needsUpdate=true
- const u={...B.u,sky:{value:tex},horizon:{value:.7},aspect:{value:1},yaw:{value:0}}
+ const u={...B.u,sky:{value:tex},skyWash:{value:V(1,1,1)},horizon:{value:.7},aspect:{value:1},yaw:{value:0}}
  const m=plane(root,2,2,u,`varying vec2 st;
- uniform sampler2D sky;uniform float horizon,aspect,yaw,mood;
+ uniform vec3 skyWash;uniform sampler2D sky;uniform float horizon,aspect,yaw,mood;
  void main(){
   vec2 p=vec2(.496+(st.x-.5)*aspect*.574-yaw*.092,.26+1.27*(st.y-horizon));
   vec3 c=texture2D(sky,clamp(p,.001,.999)).rgb;
-  gl_FragColor=vec4(mix(c,vec3(.38,.49,.63),mood*.36),1.);
+  gl_FragColor=vec4(mix(c*skyWash,vec3(.38,.49,.63),mood*.36),1.);
  }`,'varying vec2 st;void main(){st=uv;gl_Position=vec4(position.xy,.99999,1.);}',false)
  m.frustumCulled=false;m.renderOrder=-99;m.material.depthWrite=false
  return u
@@ -57,7 +57,9 @@ function boxes(B,root){
  S.put(box,B.paint);C.put(lid,B.paint);return {box,lid}
 }
 const gold=0xffbc5e
-export function create(canvas,gl,img,light){
+export function create(canvas,gl,img,light,zone=null,rg=0){
+ const points=RESEARCH_REGIONS[rg].points,first=points[0],rule=REGG[rg]
+ const sx=X(first.x),sz=Z(first.y),sy=elevation(sx,sz)
  const renderer=new T.WebGLRenderer({canvas,context:gl,antialias:!light,alpha:false,powerPreference:'high-performance'})
  renderer.setClearColor(0x98c3f9)
  detail(light?.521:.752)
@@ -65,12 +67,13 @@ export function create(canvas,gl,img,light){
  const B=brushes(),u=B.u,atmos=sky(scene,B,img)
  B.faceSize=light?384:640
  let hero,leader
- const guide=mio(B),bot=nemu(B),wild=wildlife(scene,B,light)
+ zone?.atmosphere(atmos,rg)
+ const guide=zone?zone.guide(B,rg):mio(B),bot=nemu(B),wild=wildlife(scene,B,light)
  scene.add(guide.root,bot.root)
  detail(light?.51:.67)
- const land=world(scene,B,CT,light)
+ const land=world(scene,B,CT,light,zone,rg)
  fireflies(scene,B,light)
- const sparks=[[.187,1.128,.104,.893],[-.452,.771,.146,.592],[.651,.586,.281,.456],[-.42,.357,.446,.361]].map(p=>glint(scene,...p))
+ const sparks=rg?[]:[[.187,1.128,.104,.893],[-.452,.771,.146,.592],[.651,.586,.281,.456],[-.42,.357,.446,.361]].map(p=>glint(scene,...p))
  const beam=new Skin()
  beam.hoop(0,0,0,.563,.563,.012,0x6bffec,2,56,5)
  const halo=beam.put(scene,B.paint);halo.rotation.x=1.39
@@ -80,7 +83,11 @@ export function create(canvas,gl,img,light){
  gateAction.dataset.a='lab:gate'
  gateAction.hidden=true
  function gateDisplay(){
-   const needed=REGG[0].v,open=gateOpen(),team=party()
+   const needed=rule.v,open=gateOpen(),team=party()
+   if(rule.t==='has'){
+    gateAction.innerHTML='<span class="gateEquation">'+M[rule.id][1]+'　'+BESTIARY[rule.id].name+'</span><b>'+(open?'開通！':'編成する　›')+'</b>'
+    return
+   }
    const chips=team.map(m=>'<span><small>'+M[m.id][1]+'</small>'+zof(m.id)+'</span>').join('<i>＋</i>')
    gateAction.innerHTML='<span class="gateEquation">'+chips+'<i>＝</i><strong>'+zsum()+'</strong></span><b>'+(open?'開通！':'あと '+(needed-zsum()))+'<small>編成を確認　›</small></b>'
  }
@@ -89,7 +96,7 @@ export function create(canvas,gl,img,light){
  let lensX=0,lensZ=0,run=0,phase=0,idle=0,heading=0,passed=false
  let frame=0,stageTime=0,prev=0,width=0,height=0,inspect=0,kneel=0,surveyTime=0,smile=0,active=false
  let yaw=0,baseYaw=.96,host=null,stamps=[],lost=false
- const orient=(x,z,found)=>found?0:baseYaw*smooth(-6.,2.,z)*smooth(13.9,8.93,x)
+ const orient=(x,z,found)=>found?0:rg?atan2(x-sx,z-sz)*.938:baseYaw*smooth(-6.,2.,z)*smooth(13.9,8.93,x)
  function reset(fv,id){
    if(id!==leader){
      if(hero){scene.remove(hero.root);release(hero.root,B)}
@@ -100,8 +107,8 @@ export function create(canvas,gl,img,light){
    const exact=host&&Math.hypot(last.x-X(G.px),last.z-Z(G.py))<.12
    prev=0;host=fv;fv.prepend(canvas);fv.append(marks,gateAction);gateDisplay()
    last.set(X(G.px),0,Z(G.py));lensX=last.x;lensZ=last.z
-   if(!exact)yaw=orient(last.x,last.z,researchState().found.mineral)
-   if(!exact){heading=atan2(-lensX,-lensZ);inspect=kneel=smile=0}
+   if(!exact)yaw=orient(last.x,last.z,researchState().found[first.id])
+   if(!exact){facing.set(0,0,0);turnTo.set(0,0,0);heading=atan2(sx-lensX,sz-lensZ);inspect=kneel=smile=0}
    idle=.51;u.trail.value.copy(last);phase=run=0
    active=false;canvas.style.filter=''
    marks.replaceChildren();stamps=[]
@@ -112,8 +119,8 @@ export function create(canvas,gl,img,light){
     node.innerHTML=content;marks.append(node);stamps.push(node)
    }
    for(let e of E)make('wild','<b>'+BESTIARY[e.id].name+'</b>')
-   for(let n of ['m','b'])make('guard','<b>★ '+(n==='m'?'カリノ':'ナトレオ')+'</b>')
-   for(let n of ['白い結晶','観測装置','資料庫'])make('landmark','<b>◇ '+n+'</b>')
+   for(let n of ['m','b'])make('guard','<b>★ '+BESTIARY[BOSS[rg][n==='m'?0:1]].name+'</b>')
+   for(let n of rg?points.map(p=>p.n):['白い結晶','観測装置','資料庫'])make('landmark','<b>◇ '+n+'</b>')
    make('landmark','<b>研究所</b>')
    make('landmark','<b></b>')
  }
@@ -138,18 +145,18 @@ export function create(canvas,gl,img,light){
   if(E.length+7!==stamps.length)return
   let i=E.length+2
   for(const p of regionResearch().points){
-   const marker=p.id==='mineral'?land.mine:p.id==='archive'?land.archive:land.objects[1].g
-   label(i++,X(p.x),Z(p.y),p.id==='mineral'?1.452:p.id==='archive'?3.56:2.248,marker.visible&&Math.hypot(G.px-p.x,G.py-p.y)>76,16.6)
+   const marker=p===first?land.mine:p===points[2]?land.archive:land.objects[1].g
+   label(i++,X(p.x),Z(p.y),p===first?1.452:p===points[2]?3.56:2.248,marker.visible&&Math.hypot(G.px-p.x,G.py-p.y)>76,16.6)
   }
   label(i++,X(360),Z(890),3.876,land.lab.visible&&G.py>847,17)
   label(i,X(360),Z(430),3.13,land.gate.visible&&gateAction.hidden,15.9)
-  const text=gateOpen()?'開通　'+zsum()+' / 12':'ゲート　'+zsum()+' / 12'
+  const text=(gateOpen()?'開通　':'ゲート　')+(rule.t==='has'?M[rule.id][1]:zsum()+' / '+rule.v)
   if(stamps[i].firstChild.textContent!==text)stamps[i].firstChild.textContent=text
  }
  function frameAt(t,audio){
   if(lost||!canvas.isConnected||!host)return
   const w=host.clientWidth,h=host.clientHeight;if(w<2||h<2)return
-  const calm=music.reduce,found=!!researchState().found.mineral
+  const calm=music.reduce,found=!!researchState().found[first.id]
   if(w!==width||h!==height){
     width=w;height=h;camera.aspect=w/h
     renderer.setPixelRatio(min(window.devicePixelRatio||1,light?1.16:2,Math.sqrt((light?382000:1160000)/(w*h))))
@@ -169,20 +176,21 @@ export function create(canvas,gl,img,light){
   smile=active?(calm?1:smooth(1.54,2.21,st)):ease(smile,0,4.6,dt)
   if(active&&st-dt<1.84&&st>=1.84)audio('bell')
   gateAction.hidden=!!active||G.py<409||Math.hypot(G.px-360,G.py-430)>143
-  const x=X(G.px),z=Z(G.py),d=Math.hypot(x,z),dx=x-last.x,dz=z-last.z,travel=Math.hypot(dx,dz)
+  if(!gateAction.hidden)gateAction.style.bottom=(22+($('fabDock10')?.offsetHeight||0))+'px'
+  const x=X(G.px),z=Z(G.py),d=Math.hypot(x-sx,z-sz),dx=x-last.x,dz=z-last.z,travel=Math.hypot(dx,dz)
   last.set(x,0,z)
   if(travel>.00005&&travel<1.48&&!active){
    idle=0;const before=phase
    phase=(phase+travel/((G.fast?2.93:2.06)*(leader==='K'?1.18:leader==='Fe'?1.21:1)))%1
    if(!flying(leader)&&(before<.748&&phase>=.748||phase<before&&before<.748)){
     const wet=CT.pd.some(p=>((G.px-p.x)/p.rx)**2+((G.py-p.y)/p.ry)**2<1)
-    audio(wet?'water':path(x,z)>.62?'grass':'step')
+    audio(wet?'water':land.road(x,z)>.62?'grass':'step')
    }
    turnTo.set(dx,0,dz).normalize()
   }else idle+=dt
   run=ease(run,idle<.04?1:0,20,dt)
   if(idle>.05)phase=mix(phase,1,min(1,dt*12))
-  let desired=idle<.22?atan2(turnTo.x,turnTo.z):d<3.36?atan2(-x,-z):idle>1.53?yaw-.42:heading
+  let desired=idle<.22?atan2(turnTo.x,turnTo.z):d<3.36?atan2(sx-x,sz-z):idle>1.53?yaw-.42:heading
   if(active)desired=atan2(-1,.79)
   const delta=angle(heading,desired)
   heading+=delta*(1-Math.exp(-dt*(idle<.22?13.6:5.8)))
@@ -201,8 +209,8 @@ export function create(canvas,gl,img,light){
   pt.copy(spot(x,z))
   const safe=active?smooth(.01,.77,st):inspect
   const blend=calm?inspect:safe
-  if(d<1.226)pt.addScaledVector(V(x||.001,0,z).normalize(),1.226-d)
-  pt.lerp(dest.set(leader==='H'?1.116:1.297,0,.033),blend)
+  if(d<1.226)pt.addScaledVector(V(x-sx||.001,0,z-sz).normalize(),1.226-d)
+  pt.lerp(dest.set(sx+(rg?1.44:leader==='H'?1.116:1.297),sy,sz+.033),blend)
   if(active&&!calm&&blend<1)pt.y+=.135*sin(blend*PI)
   hero.root.position.copy(pt);hero.root.rotation.y=heading
   const lean=smooth(4.25,1.5,d)
@@ -218,18 +226,18 @@ export function create(canvas,gl,img,light){
    if(shadow)shadow.quaternion.setFromUnitVectors(V(0,0,1),normal.applyAxisAngle(up,-heading))
   }
   u.foot.value.copy(pt);u.trail.value.lerp(pt,1-Math.exp(-dt*7))
-  guide.root.position.set(-1.24,0,-.317)
-  guide.root.rotation.y=1.03-.16*inspect
-  guide.root.visible=d<18&&(active||Math.hypot(x+1.24,z+.32)>.56)
+  guide.root.position.set(sx-(rg?1.322:1.24),sy,sz+(rg?.073:-.317))
+  guide.root.rotation.y=rg?.863-.213*inspect:1.03-.16*inspect
+  guide.root.visible=d<18&&(active||Math.hypot(x-sx+1.24,z-sz+.32)>.56)
   bot.root.visible=d<19
-  guide.animate({time,wind,calm,lean:kneel,notice:active?smooth(.12,1.7,st):.24*lean,joy:smile})
-  bot.root.position.set(-1.914+.048*sin(time*2)+.469*kneel,3.683-.631*kneel+.031*wind*sin(time*2.14),.201+.026*kneel)
+  guide.animate({time,stage:active?st:-1,wind,calm,lean:kneel,notice:active?smooth(.12,1.7,st):.24*lean,joy:smile})
+  bot.root.position.set(sx-1.914+.048*sin(time*2)+(rg?1.629:.469)*kneel,sy+3.683+(rg&&[1,4,6,7].includes(rg)?.839:0)-.631*kneel+.031*wind*sin(time*2.14),sz+.201+.026*kneel)
   bot.root.scale.setScalar(1.045-.174*inspect)
   bot.root.rotation.y=.751-.091*smile
   bot.animate({time,notice:lean,calm,joy:smile})
   const hscale=.826+.102*inspect
   hero.root.scale.setScalar(hscale*.967*scaleFor(leader)*(1-(leader==='H'?0:leader==='Au'||leader==='O2'||leader==='H2'?.238:.083)*inspect))
-  land.update({time,dt,calm,found})
+  land.update({time,dt,calm,found,stage:active?st:-1})
   land.lab.visible=Math.hypot(x-X(360),z-Z(910))>3.6&&!(z<Z(910)&&Math.hypot(x-X(360),z-Z(910))<10.6)
   list.forEach(({box,lid},j)=>{
     const c=G.chs[j];if(!c)return
@@ -245,13 +253,13 @@ export function create(canvas,gl,img,light){
   dest.set(ox+a*arm,base+camY,oz+b*arm)
   aim.set(ox-.63*a,base+1.49,oz-.63*b)
   const toward=min(.106,st*.041)*(calm?0:1)
-  dest.lerp(tip.set(.19-.47*toward,1.65-toward,.38+max(5.01,4.83/W)-toward*3.386),inspect)
-  aim.lerp(look.set(-.166,1.294-.467*max(0,.9-W),0),inspect)
+  dest.lerp(tip.set(sx+.19-.47*toward,sy+(rg?2.26:1.65)-toward,sz+.38+max(rg?6.827:5.01,(rg?5.07:4.83)/W)-toward*3.386),inspect)
+  aim.lerp(look.set(sx-.166,sy+(rg?1.71:1.294)-.467*max(0,.9-W),sz),inspect)
   camera.position.copy(dest);camera.lookAt(aim);camera.updateMatrixWorld()
   const pitch=atan2(dest.y-aim.y,Math.hypot(dest.x-aim.x,dest.z-aim.z))
   atmos.horizon.value=.5+Math.tan(pitch)/(2*Math.tan(camera.fov*PI/360))
   atmos.aspect.value=W;atmos.yaw.value=yaw*(1-inspect)
-  halo.visible=active&&st>1.19&&st<2.89
+  halo.visible=!rg&&active&&st>1.19&&st<2.89
   halo.position.set(0,.453+.678*smooth(1.235,2.68,st),0)
   halo.scale.setScalar(.94-.88*smooth(2.19,2.89,st))
   sparks.forEach((m,i)=>{
@@ -264,21 +272,21 @@ export function create(canvas,gl,img,light){
     const qx=fx-x,qz=fz-z,reach=qx*a+qz*b
     return reach>-.07&&reach<arm+1.61&&abs(qx*b-qz*a)<r
   }
-  land.archive.visible=!behind(X(155),Z(265),1.39)
+  land.archive.visible=!behind(X(points[2].x),Z(points[2].y),1.39)
   if(!faceTime){
-    if(behind(-1.24,-.317,.86))guide.root.visible=false
-    if(behind(-1.914,.201,.54))bot.root.visible=false
+    if(behind(sx-1.24,sz-.317,.86))guide.root.visible=false
+    if(behind(sx-1.914,sz+.201,.54))bot.root.visible=false
     land.gate.visible=!(z<Z(430)&&Z(430)-z<arm+.554)
-    land.mine.visible=!behind(0,0,.694)||d>4.28
+    land.mine.visible=!behind(sx,sz,rg===1?1.264:.694)||(!rg&&d>4.28)
   }else{land.mine.visible=true;land.gate.visible=true}
-  land.objects[1].g.visible=!behind(X(575),Z(590),1.17)
-  for(const {mesh,x:tx,z:tz,r} of land.occluders)mesh.visible=!behind(tx,tz,r)
+  land.objects[1].g.visible=!behind(X(points[1].x),Z(points[1].y),1.17)
+  for(const {mesh,x:tx,z:tz,r} of land.occluders)mesh.visible=!behind(tx,tz,r)&&!(rg&&Math.hypot(tx-dest.x,tz-dest.z)<r+2.182)
   wild.update(camera,x,z,time,dt,wind,calm,inspect>.05,label)
   if(inspect<.06){marks.hidden=false;signs()}else marks.hidden=true
   renderer.render(scene,camera)
  }
  return {start,stop,reset,frameAt,canvas,get yaw(){return yaw},get active(){return active},
-  get stats(){return {leader,wild:wild.count,calls:renderer.info.render.calls,triangles:renderer.info.render.triangles,frame,time:stageTime,width:canvas.width,height:canvas.height}},
-  destroy(){lost=true;marks.remove();gateAction.remove();release(scene);releaseInk(B);renderer.dispose();canvas.remove()}
+  get stats(){return {area:rg,lit:!!land.area?.lampRoot.visible,leader,wild:wild.count,calls:renderer.info.render.calls,triangles:renderer.info.render.triangles,frame,time:stageTime,width:canvas.width,height:canvas.height}},
+  destroy(){lost=true;marks.remove();gateAction.remove();release(scene);releaseInk(B);renderer.dispose();if(!gl.isContextLost())renderer.forceContextLoss();canvas.remove()}
  }
 }

@@ -1,6 +1,6 @@
 // The nursery takes the actual result of forge.commit. It can't award units.
-import {T,Skin,tau,PI,sin,cos,sat,abs,min,max,mix,smooth} from './sculpt.js?v=420'
-import {frame,meadow,spray,ripple} from './river.js?v=420'
+import {T,Skin,tau,PI,sin,cos,sat,abs,min,max,mix,smooth} from './sculpt.js?v=430'
+import {frame,meadow,spray,ripple} from './river.js?v=430'
 const pulse=(t,a,b)=>sin(PI*sat((t-a)/(b-a)))
 function lake(view){
  const s=new Skin()
@@ -62,7 +62,7 @@ export function nursery(canvas,gl,img,low,parents,kids,water,labels){
   const t=calm?length:time,sky=water?4.34:1.52
   const rise=sky+.24,move=smooth(1.25,2.17,t)
   const close=smooth(sky-.4,sky+1.51,t)
-  const span=mix(max(4.12,(water?7.16:5.33)/W),max(3.63,(water?5.36:3.74)/W),close)
+  const span=mix(max(4.12,(water?7.16:max(5.33,2.55*parents.length))/W),max(3.63,(water?5.36:max(3.74,2.539*kids.length))/W),close)
   const focus=water?pulse(t,5.69,7.69):0
   const turn=.53*pulse(t,sky-.46,sky+2.72)
   const angle=water?-.063*pulse(t,5.87,6.72)+.056*pulse(t,6.72,7.67):0
@@ -73,7 +73,7 @@ export function nursery(canvas,gl,img,low,parents,kids,water,labels){
    root.visible=a<1
    root.position.set(x,-.085-2.34*a,z)
    root.rotation.y=-.299*n
-   root.scale.setScalar(water?.865:.958)
+   root.scale.setScalar(water?.865:old.length>2?.822:.952)
    if(root.visible)model.animate({time:t+.26*i,joy:.59*pulse(t,.18,1.73),phase:i*.11,look:-.32*n,wind:.35,notice:move})
    ring(x,.019,z,.93+move*.23+.054*sin(t*5+i),.86*(1-a),t,0xe0fff4)
    if(!water&&t<2.3)for(let j=0;j<26;j++){
@@ -105,7 +105,7 @@ export function nursery(canvas,gl,img,low,parents,kids,water,labels){
    const flip=pulse(age,.184,1.142)
    const x=n*2.276,z=.116+.216*jump
    root.visible=age>0
-   root.scale.setScalar(water?1.017:1.18)
+   root.scale.setScalar(water?1.017:young.length>1?.914:1.15)
    root.position.set(x,-.113-3.084*(1-show)+.324*jump,z)
    root.rotation.set(-.168*jump,-.657*n-(i?.574:-.166)*flip+.041*sin(2.4*t+i),.075*jump)
    if(root.visible)model.animate({time:t+.34*i,phase:sat(age/.97),run:.406*jump,wind:.29,joy:jump*.884+.38*pulse(age,1.28,1.89),

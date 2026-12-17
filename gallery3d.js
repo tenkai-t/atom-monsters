@@ -1,7 +1,7 @@
 'use strict';
 // Explicit preview, kept out of the save and the game's movement loop.
 ;(()=>{
- const list=['H','O','Li','K','Na','Cl','H2','O2','H2O','NaCl','Fe','Au']
+ const list=fieldCast
  const root=document.createElement('dialog')
  root.className='hillDialog';root.setAttribute('aria-labelledby','hillTitle')
  document.body.append(root)
@@ -20,11 +20,11 @@
   q('.hillNumber').textContent=i<0?'第1章　アルカリ平原':(i+1)+' / '+list.length+'　'+(guard?'守り手':M[id][1])
   q('.hillModes').innerHTML=choice('group','みんな','aria-pressed="'+(!art&&!id)+'"')+choice('solo','1体ずつ','aria-pressed="'+!!id+'"')+choice('art','原画','aria-pressed="'+!!art+'"')
   const rail=q('.hillRail')
-  q('.hillTip').textContent=id?(guard?BESTIARY[id].entry:BESTIARY[id].move)+'。横になぞって回してみよう。':art?'ミオとネム、ハクモ、リチル、丘の上のナトレオ。':'リチルが結晶を差し出すと、丘の上に風が吹くよ。'
+  q('.hillTip').textContent=id?(guard?BESTIARY[id].entry.replace(/。$/,''):BESTIARY[id].move)+'。横になぞって回してみよう。':art?'ミオとネム、ハクモ、リチル、丘の上のナトレオ。':'リチルが結晶を差し出すと、丘の上に風が吹くよ。'
   q('.hillArrows').hidden=rail.hidden=!id
   q('.hillActions').hidden=!!art
   q('.hillActions').innerHTML=(id?['idle','walk','greet','rest'].map((a,j)=>choice(a,['待機','移動','しぐさ','休息'][j],'aria-pressed="'+(action===a)+'"')).join('')+
-   choice('spin','回転','aria-pressed="'+spin+'"')+(['Na','K'].includes(id)?choice('guard',guard?'いつもの姿':'守り手'): ''):'')+choice('pause',pause?'▶ 再生':'Ⅱ 停止')
+   choice('spin','回転','aria-pressed="'+spin+'"')+(guardians.has(id)?choice('guard',guard?'いつもの姿':'守り手'): ''):'')+choice('pause',pause?'▶ 再生':'Ⅱ 停止')
   if(id){
    if(!rail.childNodes.length)rail.innerHTML=list.map(v=>choice('see-'+v,studio.sprite(v)+'<span>'+BESTIARY[v].name+'</span>')).join('')
    for(const item of rail.children)item.setAttribute('aria-pressed',item.dataset.hill==='see-'+id)
@@ -81,7 +81,7 @@
   try{
     const low=localStorage.getItem('atom.field.v1')==='low'
     const image=new Image();image.src='./assets/dawn.webp'
-    const [mod]=await Promise.all([import('./hill.js?v=420'),image.decode()])
+    const [mod]=await Promise.all([import('./hill.js?v=430'),image.decode()])
     if(!valid())return
     const gl=canvas.getContext('webgl2',{alpha:false,antialias:!low})
     if(!gl)return fail()

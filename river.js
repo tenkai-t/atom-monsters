@@ -1,9 +1,9 @@
 // Shared hillside, pond and optical effects for the battles and the nursery.
 // Only placement within the illustration uses the local pseudo-random stream.
-import {T,V,Skin,joint,plane,seeded,tint,sat,smooth,sin,cos,PI,tau,abs,max,min,mix,detail,brushes,release,releaseInk} from './sculpt.js?v=420'
-import {sky} from './clearing.js?v=420'
-import {flower,stones,tower,groundFS} from './meadow.js?v=420'
-import {animal} from './creatures.js?v=420'
+import {T,V,Skin,joint,plane,seeded,tint,sat,smooth,sin,cos,PI,tau,abs,max,min,mix,detail,brushes,release,releaseInk} from './sculpt.js?v=430'
+import {sky} from './clearing.js?v=430'
+import {flower,stones,tower,groundFS} from './meadow.js?v=430'
+import {animal} from './creatures.js?v=430'
 
 export function frame(canvas,gl,img,low){
  const renderer=new T.WebGLRenderer({canvas,context:gl,antialias:!low,alpha:false})
@@ -45,10 +45,11 @@ export function frame(canvas,gl,img,low){
   release(scene);releaseInk(B);renderer.dispose()
   if(!gl.isContextLost())renderer.forceContextLoss()
  }
- return {scene,cam,B,actor,u,shoot,size,project,destroy,low,stats:()=>({...renderer.info.render,width:canvas.width,height:canvas.height})}
+ return {atmos,scene,cam,B,actor,u,shoot,size,project,destroy,low,stats:()=>({...renderer.info.render,width:canvas.width,height:canvas.height})}
 }
 export const bank=z=>smooth(.16,-2.46,z)*.41
-export function meadow(view,lake=false){
+export function meadow(view,lake=false,zone=null,rg=0){
+ const pal=zone?.palette[rg];zone?.atmosphere(view.atmos,rg)
  const {scene,B,low}=view,R=seeded(496310)
  const land=new Skin(),herbs=new Skin(),stone=new Skin()
  const high=(x,z)=>{
@@ -61,15 +62,16 @@ export function meadow(view,lake=false){
   let x=-13+26*u,z=6-22*v,y=high(x,z)
   let mixin=sat(.49+.21*sin(2*x+z)+.17*sin(x-1.55*z)+.19*cos(z*.87))
   const path=1-smooth(.07,.75,abs(x-2.2*sin(z*.98)))
-  let col=tint(0x259575,0xb7c854,mixin)
-  col=tint(col,0xf5c482,smooth(-3.7,-5.2,z)*path)
+  let col=tint(pal?.[0]??0x259575,pal?.[1]??0xb7c854,mixin)
+  col=tint(col,pal?.[2]??0xf5c482,smooth(-3.7,-5.2,z)*path)
   col=tint(col,0x185265,.36*smooth(-.7,2.78,z))
   land.point(x,y-.034,z,col)
  })
  const mat=B.paint.clone();mat.uniforms=B.paint.uniforms;mat.fragmentShader=groundFS
  land.put(scene,mat)
- const watch=tower(scene,B,-4.92,-10.42,.29)
- watch.position.y=high(-4.92,-10.42)+.22
+ const watch=zone?zone.spire(B,joint(scene,-4.63,0,-10.42),rg):tower(scene,B,-4.92,-10.42,.29)
+ if(zone)watch.scale.setScalar(rg===4?1.42:.694)
+ watch.position.y=high(-4.92,-10.42)+(rg===4?1.616:.22)
  for(let i=0;i<(low?1910:4270);i++){
   let x=(R()-.5)*18,z=4.51-R()*15,y=high(x,z)
   if(lake&&y<-.19)continue
@@ -86,7 +88,7 @@ export function meadow(view,lake=false){
    const a=R()*tau,dx=cos(a),dz=sin(a),w=.015+R()*.019,q=herbs.count
    herbs.point(x+dx*w,y-.025,z+dz*w,0x206c52,7)
    herbs.point(x-dx*w,y-.025,z-dz*w,0x267159,7)
-   herbs.point(x+.074*dz,y+size,z-.131*dx,tint(0x227859,0xf7e65b,sat(shade)),7,0,0,size*3.6)
+   herbs.point(x+.074*dz,y+size,z-.131*dx,tint(pal?.[0]??0x227859,pal?.[1]??0xf7e65b,sat(shade)),7,0,0,size*3.6)
    herbs.ind.push(q,q+1,q+2)
   }
  }

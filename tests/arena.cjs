@@ -141,7 +141,7 @@ const server=http.createServer((req,res)=>{
   assert.equal(await read(()=>JSON.stringify(packBattle(B3))),before)
   assert.equal(await read(()=>document.querySelectorAll('.bf:not(.ring) .u').length),6)
   console.log('5 viewports, all HP labels, 3D taps, context loss and unchanged state OK')
-  await read(()=>{startCase('na',1,true);B3.Ep[0].id='Ag';draw3()})
+  await read(()=>{startCase('na',1,true);B3.Ep[0].id='Be';draw3()})
   assert.equal(await read(()=>arenaView.on),false)
   await read(()=>{B3=null;newG();nv('fuse');F.s=['O2','H2','H2'].map(id=>add(id,3,0).u);forge.review();lab.buttons.confirmFuse();lab.buttons.confirmFuse()})
   await page.waitForSelector('.birthSky')
