@@ -161,8 +161,8 @@ const server=http.createServer((req,res)=>{
   await page.waitForFunction(()=>!arenaView.on)
   assert.equal(await read(()=>JSON.stringify(packBattle(B3))),before)
   assert.equal(await read(()=>document.querySelectorAll('.bf:not(.ring) .u').length),6)
-  console.log('5 viewports, all 62 names, formulae and HP labels, 3D taps, context loss and unchanged state OK')
-  await read(()=>{startCase('na',1,true);B3.Ep[0].id='Be';draw3()})
+  console.log('5 viewports, all 208 names, formulae and HP labels, 3D taps, context loss and unchanged state OK')
+  await read(()=>{startCase('na',1,true);B3.Ep[0].id='Be';B3.Ep[0].boss='m';draw3()})
   assert.equal(await read(()=>arenaView.on),false)
   await read(()=>{B3=null;newG();nv('fuse');F.s=['O2','H2','H2'].map(id=>add(id,3,0).u);forge.review();lab.buttons.confirmFuse();lab.buttons.confirmFuse()})
   await page.waitForSelector('.birthSky')
@@ -183,6 +183,6 @@ const server=http.createServer((req,res)=>{
   await page.waitForSelector('.waterBirth')
   assert.equal(await read(()=>localStorage.am1),saved)
   assert.deepEqual(faults,[])
-  console.log('unsupported guest, two UIDs, parents, skipped and replayed animation, no sample rewards OK')
+  console.log('invalid guardian, two UIDs, parents, skipped and replayed animation, no sample rewards OK')
  }finally{await browser.close()}
 })().catch(e=>{console.error(e);process.exitCode=1})

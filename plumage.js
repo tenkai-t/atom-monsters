@@ -1,8 +1,8 @@
 // Common anatomical details. Separate surface profiles for the two cheeks,
 // the backs of ears and the plate of the iris, with variable coat markings.
-import {Skin,PI,tau,joint,sin,cos,abs,max,min,sat,tint,smooth,contact} from './sculpt.js?v=431'
-import {face} from './portraits.js?v=431'
-import {lids} from './hakumo.js?v=431'
+import {Skin,PI,tau,joint,sin,cos,abs,max,min,sat,tint,smooth,contact} from './sculpt.js?v=440'
+import {face} from './portraits.js?v=440'
+import {lids} from './hakumo.js?v=440'
 export const cream=0xfff5de,white=0xfff9f2,steel=0xb5a7b7,amber=0xffba31,red=0xe3403b,umber=0x4a2433
 export const two=[-1,1]
 export const fade=(a,b)=>v=>tint(a,b,v)

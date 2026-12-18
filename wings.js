@@ -1,7 +1,7 @@
 // Distinct primary and secondary feathers. The outer primaries follow the
 // shoulder a fraction of a beat late, folding backwards on landing.
-import {joint,Skin,tau,PI,sin,cos,max,min,sat,tint} from './sculpt.js?v=431'
-import {plume,two,mask,amber,cream,white,footShadow,fade} from './plumage.js?v=431'
+import {joint,Skin,tau,PI,sin,cos,max,min,sat,tint} from './sculpt.js?v=440'
+import {plume,two,mask,amber,cream,white,footShadow,fade} from './plumage.js?v=440'
 const coral=0xf55347,scarlet=0xa92132,gold=0xf5aa23,navy=0x253157
 function fan(body,B,d,eagle){
  const wing=joint(body,.286*d,.112,.012),tip=joint(wing,d*.34,.119,.039)

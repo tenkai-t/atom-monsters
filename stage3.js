@@ -135,7 +135,7 @@ window.arenaView=(()=>{
  async function open(s){
   try{
    const rg=s.b.ref?.origin??region()
-   const [mod,img,zone]=await Promise.all([import('./arena.js?v=431'),picture(),rg?import('./zones.js?v=431'):null])
+   const [mod,img,zone]=await Promise.all([import('./arena.js?v=440'),picture(),rg?import('./zones.js?v=440'):null,prepareShapes([...s.b.P,...s.b.Ep].map(m=>m.id))])
    if(current!==s||B3!==s.b||S!=='b3')return exit(s)
    const low=mode()==='low'
    const gl=context(s.canvas,low)
@@ -201,7 +201,7 @@ window.arenaView=(()=>{
   const s=delivery={container,host}
   const valid=()=>delivery===s&&d.open&&container.isConnected
   try{
-   const [mod,img]=await Promise.all([import('./birth.js?v=431'),picture()])
+   const [mod,img]=await Promise.all([import('./birth.js?v=440'),picture(),prepareShapes([...parents,...kids].map(m=>m.id))])
    if(!valid())return clearBirth(s)
    const low=mode()==='low',gl=context(canvas,low)
    canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();clearBirth(s)})

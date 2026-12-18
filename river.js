@@ -1,9 +1,9 @@
 // Shared hillside, pond and optical effects for the battles and the nursery.
 // Only placement within the illustration uses the local pseudo-random stream.
-import {T,V,Skin,joint,plane,seeded,tint,sat,smooth,sin,cos,PI,tau,abs,max,min,mix,detail,brushes,release,releaseInk} from './sculpt.js?v=431'
-import {sky} from './clearing.js?v=431'
-import {flower,stones,tower,groundFS} from './meadow.js?v=431'
-import {animal} from './creatures.js?v=431'
+import {T,V,Skin,joint,plane,seeded,tint,sat,smooth,sin,cos,PI,tau,abs,max,min,mix,detail,brushes,release,releaseInk} from './sculpt.js?v=440'
+import {sky} from './clearing.js?v=440'
+import {flower,stones,tower,groundFS} from './meadow.js?v=440'
+import {animal} from './creatures.js?v=440'
 
 export function frame(canvas,gl,img,low){
  const renderer=new T.WebGLRenderer({canvas,context:gl,antialias:!low,alpha:false})

@@ -36,7 +36,7 @@ const observatory={
     this.current=null;
     const site=this.species[id].site,m=add(id,this.sites[site][1],0);
     m.method='遠隔調査';m.site=site;G.seen[id]=1;save();draw();sfx(740);
-    lab.dialog('ボンド成立！',`<div class="signal large happy">${chr(id,'j')}</div><center>${unitName(m)} が仲間になった！</center>${btn('site.'+site,'調査を続ける','major labwide')}${btn('close','戻る','labwide')}`)
+    lab.dialog('ボンド成立！',`<div class="signal large happy">${chr(id,'j')}</div><center>${unitName(m)} が仲間になった！</center>${btn('grove.'+id,'3Dでしぐさを見る','link3d')}${btn('site.'+site,'調査を続ける','major labwide')}${btn('close','戻る','labwide')}`)
   }
 };
 for(const e of Object.values(elements)){

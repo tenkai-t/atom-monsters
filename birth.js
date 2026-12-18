@@ -1,6 +1,6 @@
 // The nursery takes the actual result of forge.commit. It can't award units.
-import {T,Skin,tau,PI,sin,cos,sat,abs,min,max,mix,smooth} from './sculpt.js?v=431'
-import {frame,meadow,spray,ripple} from './river.js?v=431'
+import {T,Skin,tau,PI,sin,cos,sat,abs,min,max,mix,smooth} from './sculpt.js?v=440'
+import {frame,meadow,spray,ripple} from './river.js?v=440'
 const pulse=(t,a,b)=>sin(PI*sat((t-a)/(b-a)))
 function lake(view){
  const s=new Skin()

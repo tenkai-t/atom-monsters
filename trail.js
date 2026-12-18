@@ -9,7 +9,7 @@ window.trailView=(()=>{
  try{mode=localStorage.getItem('atom.field.v1')||mode}catch{}
  if(!Object.hasOwn(choices,mode))mode='high'
  const label=()=>Object.entries(choices).map(([id,name])=>btn('view.'+id,name,id===mode?'major':'','aria-pressed="'+(id===mode)+'"')).join('')
- const status=()=>(fail?'この端末では今、2Dで表示しています。':'')+'全8章で基本62種を操作できます。戦闘と配合は、登場する全員が対応しているときに3Dで表示します。'
+ const status=()=>(fail?'この端末では今、2Dで表示しています。':'')+'全8章で208種を操作できます。戦闘と配合は、登場する全員が対応しているときに3Dで表示します。'
  function stopShot(){
    stage?.stop()
    const dialog=$('researchDialog')
@@ -82,13 +82,18 @@ window.trailView=(()=>{
     ready=true
     stage.frameAt(performance.now(),audio)
    }
-   if(stage){try{connect()}catch(e){fallback(e)}return}
+   const modelsReady=prepareShapes([lead.id])
+   if(stage){
+    if(modelsReady)modelsReady.then(connect).catch(e=>{if(valid())fallback(e)})
+    else try{connect()}catch(e){fallback(e)}
+    return
+   }
    if(!initial){
     const picture=new Image()
     picture.src='./assets/dawn.webp'
-    initial=Promise.all([import('./clearing.js?v=431'),picture.decode().then(()=>picture)])
+    initial=Promise.all([import('./clearing.js?v=440'),picture.decode().then(()=>picture)])
    }
-   Promise.all([initial,rg?import('./zones.js?v=431'):null]).then(([[mod,picture],zone])=>{
+   Promise.all([initial,rg?import('./zones.js?v=440'):null,modelsReady]).then(([[mod,picture],zone])=>{
     if(!valid())return
     const canvas=document.createElement('canvas')
     canvas.className='grassWindow';canvas.setAttribute('aria-label','結晶の草原を歩くハクモ')

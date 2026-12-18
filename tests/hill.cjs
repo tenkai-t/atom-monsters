@@ -47,7 +47,7 @@ const server=http.createServer((req,res)=>{
    await click('begin');await click('skip');await on()
    await read(()=>{G.r[0].nick='わた雲';save()})
    const oldCache=(await read(()=>caches.keys())).find(k=>k.startsWith('atom-monsters-shell-'))
-   assert.ok(oldCache&&oldCache!=='atom-monsters-shell-431')
+   assert.ok(oldCache&&oldCache!=='atom-monsters-shell-440')
    root=live
    await read(async()=>{
      const reg=await navigator.serviceWorker.ready
@@ -57,7 +57,7 @@ const server=http.createServer((req,res)=>{
    })
    await page.waitForFunction(async key=>!(await caches.keys()).includes(key),oldCache)
    await page.reload()
-   assert.equal(await read(()=>document.querySelector('.app-version').textContent),'LAB 4.3.1')
+   assert.equal(await read(()=>document.querySelector('.app-version').textContent),'LAB 4.4.0')
    assert.equal(await read(()=>G.r[0].nick),'わた雲')
    console.log(oldCache,'retired, save survived')
   }
@@ -68,10 +68,11 @@ const server=http.createServer((req,res)=>{
   assert.equal(await read(()=>document.querySelector('.hillImage').hidden),false)
   await hill('solo')
   const ids=await read(()=>[...document.querySelectorAll('.hillRail button')].map(b=>b.dataset.hill.slice(4)))
-  assert.equal(new Set(ids).size,62)
+  assert.equal(new Set(ids).size,208)
   assert.deepEqual(ids,await read(()=>fieldCast))
   for(const id of ids){
     await hill('see-'+id)
+    if(id==='Be')await read(()=>prepareShapes(['Be']))
     if(await read(()=>guardians.has(document.querySelector('.hillRail [aria-pressed=true]').dataset.hill.slice(4))))await hill('guard')
     assert.ok(await read(()=>document.querySelector('.hillDialog canvas')?.width>265&&!document.querySelector('.hillModes').hidden))
   }
@@ -84,7 +85,7 @@ const server=http.createServer((req,res)=>{
   }
   await hill('exit')
   assert.equal(await read(()=>localStorage.am1),old)
-  console.log('62 models, guardian forms, original, pause, turn, mobile layout and no unlocks')
+  console.log('208 models, guardian forms, original, pause, turn, mobile layout and no unlocks')
   if(old)await click('continue')
   else {await click('begin');await click('skip')}
   await on()
@@ -117,24 +118,37 @@ const server=http.createServer((req,res)=>{
   for(const id of ids){
    const state=await page.evaluate(id=>{
     const spare=party()[2];spare.id=id;G.av=spare.u
+    // Renew per switch. Software WebGL may take over 100s for 208 leaders.
+    G.inv=Date.now()+10000
     jump(382,744)
     K.a=1;step(2);delete K.a;step(2)
     return [trailView.stats?.leader,G.px<382,S]
    },id)
    assert.deepEqual(state,[id,true,'field'])
   }
-  console.log('All 62 selectable and mobile on original coordinates')
+  console.log('All 208 selectable and mobile on original coordinates')
   await read(()=>{installSave(initial);G.av=party()[2].u;G.inv=Date.now()+50000;save();draw();step()})
   await page.waitForFunction(async()=>{
-    const keys=await caches.keys(),a=await caches.open(keys.find(k=>k.includes('shell-431')))
+    const keys=await caches.keys(),a=await caches.open(keys.find(k=>k.includes('shell-440')))
     return (await a.keys()).some(k=>k.url.includes('/hill.js?'))&&(await a.keys()).some(k=>k.url.includes('/wildlife.js?'))
   })
   await page.context().setOffline(true);await page.reload()
   await click('continue');await on()
   assert.equal(await read(()=>trailView.stats.leader),'O')
+  // No 3D data loaded into this JS context yet. The first observation after
+  // going offline must use the geometry saved under the new worker.
+  await read(async()=>{
+   await prepareShapes(['Co'])
+   if(!specimenBook.sheets.has('Co')||specimenBook.sheets.has('CO'))throw Error('Co vs CO')
+   const unit=party()[2],before=unit.id
+   for(const id of ['Co','CuSO4',before]){
+    unit.id=id;draw();loop(lt0+50)
+    if(trailView.stats?.leader!==id)throw Error('offline leader '+id)
+   }
+  })
   await read(()=>{
    G.inv=0;Object.assign(E[0],{id:'Li',x:G.px,y:G.py-20})
-   // Keep the offline fixture within the supported cast (no Ag/Cu guest).
+   // Pin an ordinary encounter for the offline assertion.
    const roll=Math.random
    try{Math.random=()=>.57;loop(lt0+40)}finally{Math.random=roll}
   })

@@ -1,6 +1,6 @@
 // Geometry for the clearing. Y is up, local +Z looks towards the viewer.
 // Static surfaces sharing a joint are welded into one indexed draw batch.
-import * as T from './lens.js?v=431'
+import * as T from './lens.js?v=440'
 export {T}
 export const {sin,cos,PI,abs,max,min,sqrt,pow,floor,atan2}=Math, tau=2*PI
 export const V=(...v)=>new T.Vector3(...v),sat=x=>min(1,max(0,x)),mix=(a,b,t)=>a+(b-a)*t
@@ -196,6 +196,16 @@ void main(){
    col=mix(col,vec3(.42,.96,1.),.17+.54*rim)+vec3(.18,.33,.42)*(gl*.67+smoothstep(.75,.9,edge));
  }
  if(kind>10.5&&kind<11.5)col=mix(col,vec3(.63,1.,.796),edge*.286);
+ // Pearl, ice and blown glass. The caustic stays on the rounded face
+ // at every viewing angle, including primitives without sheet coordinates.
+ if(kind>11.5&&kind<12.5){
+   vec3 R=reflect(-v,n);
+   float band=sin(R.y*9.+R.x*3.5);
+   float gleam=pow(max(0.,dot(R,sun)),24.);
+   col=mix(s*vec3(.63,.64,.84),s*.9+vec3(.14,.17,.2),.5+.5*R.y);
+   col+=vec3(.094,.138,.165)*smoothstep(.76,1.,band)+vec3(.79,.72,.64)*gleam;
+   col+=mix(vec3(.25,.22,.5),vec3(.57,.23,.21),.5+.5*sin(R.x*5.))*smoothstep(.47,.98,edge);
+ }
  if(outline>.0)col=tint*vec3(.39,.26,.32)+vec3(.073,.037,.051);
  if(kind>8.5&&kind<9.5){
    float curves=sin(world.y*7.+world.z*6.)+sin(world.x*6.+world.z*4.)+sin(world.x*4.+world.y*9.);

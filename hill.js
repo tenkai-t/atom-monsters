@@ -1,11 +1,11 @@
 // The overlook is staged independently from the playable map. No discovery,
 // encounter or party state is touched when opening the illustrated cover.
-import {T,V,PI,tau,joint,Skin,seeded,contact,plane,detail,brushes,sat,smooth,tint,sin,cos,abs,max,min,mix,ease,release,releaseInk} from './sculpt.js?v=431'
-import {sky,glint} from './clearing.js?v=431'
-import {mio} from './mio.js?v=431'
-import {nemu} from './nemu.js?v=431'
-import {animal,scaleFor} from './creatures.js?v=431'
-import {stones,tower,flower,groundFS} from './meadow.js?v=431'
+import {T,V,PI,tau,joint,Skin,seeded,contact,plane,detail,brushes,sat,smooth,tint,sin,cos,abs,max,min,mix,ease,release,releaseInk} from './sculpt.js?v=440'
+import {sky,glint} from './clearing.js?v=440'
+import {mio} from './mio.js?v=440'
+import {nemu} from './nemu.js?v=440'
+import {animal,scaleFor} from './creatures.js?v=440'
+import {stones,tower,flower,groundFS} from './meadow.js?v=440'
 const rise=(x,z)=>Math.exp(-x*x-z*z)
 function summit(x,z){
  const height=2.47*rise((x-3.95)/3.91,(z+7.42)/3.73)+2.64*rise((x+5.47)/3.53,(z+8.42)/4.51)
@@ -89,7 +89,7 @@ export function portrait(canvas,gl,img,low){
   circle.cube(sin(a)*1.21,cos(a)*1.21,0,v,v,.013,0xfff0a9,2,0,0,.785-a)
  }
  circle.put(ring,B.paint);ring.rotation.x=PI*.5;ring.position.y=.027
- let w=0,b=0,model=null,lastKey='',last=0,elapsed=0,prevMode=''
+ let w=0,b=0,model=null,lastKey='',last=0,elapsed=0,prevMode='',speed=0,settle=0,clock=0
  function frame(t,state){
    const dt=last?min(.106,(t-last)*.001):.016;last=t
    const calm=!!state.calm,wind=calm?.173:.86
@@ -147,26 +147,45 @@ export function portrait(canvas,gl,img,low){
     const key=id+String(state.guard)
     if(key!==lastKey){
       if(model){solo.remove(model.root);release(model.root,B)}
+      speed=state.action==='walk'?1:0;settle=state.action==='rest'?1:0;clock=0
       lastKey=key;model=animal(B,id,state.guard);solo.add(model.root)
     }
     const a=state.action,gesture=a==='greet'?time%3.22:-1
     const jump=(id==='H'||id==='H2')&&gesture>=0?sat((gesture-.372)/.904):0
-    const run=a==='walk'?1:0,joy=a==='greet'?.635+.34*sin(time*4):0,rest=a==='rest'?1:0
+    const fresh=newShapes.has(id)
+    if(!state.pause){
+     speed=ease(speed,Number(a==='walk'),13,dt)
+     settle=ease(settle,Number(a==='rest'),9,dt)
+     clock+=dt
+    }
+    const run=fresh?speed:Number(a==='walk'),joy=a==='greet'?.635+.34*sin(time*4):0,rest=fresh?settle:Number(a==='rest')
     if(state.spin&&!state.pause)state.angle+=dt*.806
     const angle=state.angle
     model.root.rotation.y=angle
     const scale=scaleFor(id)*(state.guard?.906:1)
     model.root.scale.setScalar(scale)
-    const phase=(time*({Na:1.64,Fe:1.36,Cl:2.451,Li:2.27,K:1.53}[id]||1.992))%1
-    model.animate({...o,phase:jump||phase,run:jump>0&&jump<1?smooth(0,.12,jump)*smooth(1,.86,jump):run,joy,rest,gesture,offer:joy,notice:joy*.32})
+    const phase=((fresh?clock:time)*({Na:1.64,Fe:1.36,Cl:2.451,Li:2.27,K:1.53}[id]||specimenBook?.sheets.get(id)?.rate||1.992))%1
+    model.animate({...o,time:fresh?clock:time,phase:jump||phase,run:jump>0&&jump<1?smooth(0,.12,jump)*smooth(1,.86,jump):run,joy,rest,gesture,offer:joy,notice:joy*.32})
     cam.fov=32
-    const broad=['O','Au','O2','Al','Pt','O3','H2SO4','Al2O3','CO2','LiF','C2H5OH','N2','Cl2','F2'].includes(id)
+    const broad=(fresh&&specimenBook.glides(id))||['O','Au','O2','Al','Pt','O3','H2SO4','Al2O3','CO2','LiF','C2H5OH','N2','Cl2','F2'].includes(id)
     const cat=id==='Na'||id==='NaCl'
-    const span=broad?3.918:id==='H2'?2.857:state.guard?3.917:cat?3.595:id==='Li'||id==='K'||id==='Cl'||id==='H2O'?3.342:2.921
-    distance=max(state.guard?6.66:5.356,span*1.984/W)
+    const wide=['Tm','Sc','Re','No','Rh','Ho','Kr','Mt','Ir','Np','Er','Li2S','Rn','Al2S3','Rg','ZnSO4','CuF2','Fl','Fr','AlCl3'].includes(id)
+    const span=fresh?(wide?3.32:broad?2.839:['U','Lr','Ac','Ti','Sr','Po','Nb','MgCl2','CaCl2','CaF2','K2SO4','Na2O'].includes(id)?2.87:2.48):broad?3.918:id==='H2'?2.857:state.guard?3.917:cat?3.595:id==='Li'||id==='K'||id==='Cl'||id==='H2O'?3.342:2.921
+    // Keep the camera fixed during a gesture. Long noses and tail plumes
+    // need a different centre of rotation to keep the full pose in view.
+    const rig=fresh?specimenBook.sheets.get(id).rig:''
+    const forward=['elephant','anteater','tapir','hippo','toucan','crab','gecko','saurian','turtle','boar','scales','calf','bison','clam','wombat'].includes(rig)
+    const long=['ferret','wolf','fox','lynx','mouse','coati','squirrel'].includes(rig)
+    const tumble=['Na2S','Li2CO3','Cf','ZnS'].includes(id)
+    const reach=forward?(rig==='tapir'?3.52:2.94):['Nh','Er'].includes(id)?3.55:long||tumble?max(span,2.947):['Ni','As','Sb','Cn'].includes(id)?2.72:span
+    const room=tumble||['Rb','Th','Sr','K2SO4'].includes(id)?5.87:broad||wide?5.61:span>2.8?5.416:4.814
+    distance=fresh?max(room,reach*2.035/W):max(state.guard?6.66:5.356,span*1.984/W)
     targetY=(['He','Pt','Ca','KCl','C2H5OH','H2SO4','Al2O3'].includes(id)?1.136:['Ne','S','Cu','Si','CuO','CuCl2','Zn','H2S','Cl2','N2'].includes(id)?.691:id==='K'?1.207:id==='Fe'?.679:id==='O2'||id==='H2'?.786:.968)+.141*run
-    eyeY=targetY+distance*.212
-    model.root.position.x=sin(angle)*(!['H','O','Li','K','Na','NaCl','H2O','Cl','H2','O2','Fe','Au'].includes(id)?.149:state.guard&&id==="Na"?.499:cat?.47:id==='Cl'?.282:id==='Li'||id==='K'||id==='H2O'?.365:0)
+    if(fresh)targetY=(broad?1.036:['Ti','Ac','CaCl2','CaF2','Th','MgCl2','Rh','Sr','Po','Tm','K2SO4','Nb'].includes(id)?1.061:['CuS','Ge','ZnCO3','FeCl3','B','V','Os','Br','Mc','K2S'].includes(id)?.693:.857)+.075*run-.042*rest
+    if(fresh&&broad)targetY-=.087
+    if(fresh&&id==='Rb')targetY+=.117
+    eyeY=targetY+distance*(fresh?.156:.212)
+    model.root.position.x=sin(angle)*(fresh?(forward?rig==='tapir'?-.372:-.142:long?.274:id==='Nh'?.278:id==='Er'?.185:.047):!['H','O','Li','K','Na','NaCl','H2O','Cl','H2','O2','Fe','Au'].includes(id)?.149:state.guard&&id==="Na"?.499:cat?.47:id==='Cl'?.282:id==='Li'||id==='K'||id==='H2O'?.365:0)
    }
    cam.position.set(slide,eyeY,distance);cam.lookAt(0,targetY,0);cam.updateProjectionMatrix();cam.updateMatrixWorld()
    atmos.horizon.value=.5+(eyeY-targetY)/(distance*2*Math.tan(cam.fov*PI/360))

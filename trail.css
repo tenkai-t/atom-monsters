@@ -142,3 +142,32 @@ body:has(.journeyBook[open]){overflow:hidden}
 .itinerary button{flex:1;min-height:46px}
 .journeyBook>small{display:block;font-size:11px;color:#bbd0df;margin:8px auto 0}
 @media(max-width:360px){.journeyBook{padding:10px}.journeyNote{gap:6px;margin:9px 0}.journeyNote>:first-child{width:53px;height:59px}.journeyNote p{font-size:13px}.itinerary button{font-size:12px}}
+
+/* The 3D study and the illustration share a viewport and the active specimen. */
+.hillSearch{display:grid;grid-template-columns:minmax(0,1.18fr) minmax(0,1fr) auto;gap:5px;margin:0 auto 8px;max-width:522px;padding-inline:10px}
+.hillSearch select,.hillSearch input,.hillSearch button{border:1px solid #3a6471;border-radius:10px;color:#f8f3dd;background:#15394a;width:100%;min-width:0;font:inherit;font-size:14px;min-height:38px;padding:5px 7px;margin:0;box-sizing:border-box}
+.hillSearch input{font-size:16px;letter-spacing:0}
+.hillSearch input::placeholder{color:#b6d7de;font-size:13px}
+.hillSearch button{background:#ffd885;color:#173046;font-weight:bold;padding-inline:12px}
+.hillResult{grid-column:1/-1;font-size:13px;text-align:center;margin:2px 0;color:#ffda9d}
+.hillPaper{position:absolute;inset:0;display:grid;place-items:center;background:radial-gradient(circle,#446073 1%,#14293d 73%)}
+.hillPaper .ch.beast{--paint:var(--fine);width:min(74%,46dvh);height:auto;animation:none}
+.hillPaper .ch .spriteArt{animation:none}
+.hillDialog .hillStage.solo{max-height:calc(100dvh - 378px)}
+.hillDialog:has([data-hill=guard]) .hillStage.solo{max-height:calc(100dvh - 414px)}
+.hillDialog:has(.hillActions[hidden]) .hillStage.solo{max-height:calc(100dvh - 318px)}
+@media(max-width:355px){
+ .hillDialog button{padding-inline:6px}
+ .hillActions button{font-size:12px}
+ .hillSearch{padding-inline:6px}
+ .hillSearch select{font-size:12px}
+}
+@media(orientation:landscape) and (max-height:540px){
+ .hillDialog .hillStage.solo{min-height:64dvh}
+}
+
+.hillDialog .paperActions button:disabled{visibility:hidden}
+.hillStage.solo .hillArrows{top:auto;bottom:10px}
+@media(max-width:355px){
+ .hillDialog .hillStage.solo{width:100%;aspect-ratio:1.12}
+}
