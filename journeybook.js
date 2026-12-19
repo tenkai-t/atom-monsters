@@ -50,7 +50,7 @@
   const k=++key,img=new Image()
   img.src='./assets/dawn.webp'
   try{
-   const [mod]=await Promise.all([import('./zones.js?v=440'),img.decode()])
+   const [mod]=await Promise.all([import('./zones.js?v=450'),img.decode()])
    if(!valid(k))return
    const canvas=find('canvas'),low=trailView.mode==='low'
    const gl=canvas.getContext('webgl2',{antialias:!low,alpha:false})

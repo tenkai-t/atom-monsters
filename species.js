@@ -6,5 +6,5 @@ const newShapes=new Set(fieldCast.slice(62))
 let specimenBook,fetchShapes
 function prepareShapes(ids){
  if(specimenBook||!ids.some(id=>newShapes.has(id)))return null
- return fetchShapes||=(import('./living.js?v=440').then(m=>{specimenBook=m}).catch(e=>{fetchShapes=null;throw e}))
+ return fetchShapes||=(import('./living.js?v=450').then(m=>{specimenBook=m}).catch(e=>{fetchShapes=null;throw e}))
 }

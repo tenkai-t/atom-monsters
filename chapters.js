@@ -15,7 +15,7 @@ const stories={
     const i=region(),c=chapters[i],r=researchState(),n=researchCount(),s=G.extras?.[i]||{};
     const won=G.bk?.[i+':b'],done=r.claimed&&won;
     const tasks=regionResearch().points.map(p=>`<p>${r.found[p.id]?'✓':'○'} ${p.n}<small>${p.hint}</small></p>`).join('');
-    lab.dialog('第'+(i+1)+'章　'+c[1],`${CAST[i]?studio.scene(i,c[done?4:n>=2?3:2],done?5:s.shown?2:n>=2?3:n?4:1):'<div class="guide">'+this.portrait(i)+c[0]+'<br>'+c[done?4:n>=2?3:2]+'</div>'}${block('物語の調査　'+n+'/3',tasks+`<p>${r.claimed?'✓':'○'} 研究所へ報告　${won?'✓':'○'} ボス撃破</p>${btn('dest.field','探索に戻る','labwide')}${btn('atlas','地図で場所を確認','labwide')}`)}${block('寄り道　'+short(c[5])+'を見せよう',`<small>仲間は残ります。お礼は誘引剤2個。<br>${sourceOf(c[5])}</small>${btn('showPartner',s.shown?'✓ 依頼完了':'仲間を見せる','labwide',s.shown||!G.r.some(m=>m.id===c[5])?'disabled':'')}`)}${block(c[6],`<small>3か所を報告すると入れる隠しエリア</small>${btn('trail',s.chest?'✓ 宝箱を発見済み':'秘密の道を進む','labwide',r.claimed?'':'disabled')}`)}`);
+    lab.dialog('第'+(i+1)+'章　'+c[1],`${CAST[i]?studio.scene(i,c[done?4:n>=2?3:2],done?5:s.shown?2:n>=2?3:n?4:1):'<div class="guide">'+this.portrait(i)+c[0]+'<br>'+c[done?4:n>=2?3:2]+'</div>'}${btn('stars',starMap.next()<0?'✦　ルナからの手紙':'✦　冒険の星図','labwide')}${block('物語の調査　'+n+'/3',tasks+`<p>${r.claimed?'✓':'○'} 研究所へ報告　${won?'✓':'○'} ボス撃破</p>${btn('dest.field','探索に戻る','labwide')}${btn('atlas','地図で場所を確認','labwide')}`)}${block('寄り道　'+short(c[5])+'を見せよう',`<small>仲間は残ります。お礼は誘引剤2個。<br>${sourceOf(c[5])}</small>${btn('showPartner',s.shown?'✓ 依頼完了':'仲間を見せる','labwide',s.shown||!G.r.some(m=>m.id===c[5])?'disabled':'')}`)}${block(c[6],`<small>3か所を報告すると入れる隠しエリア</small>${btn('trail',s.chest?'✓ 宝箱を発見済み':'秘密の道を進む','labwide',r.claimed?'':'disabled')}`)}`);
   },
   portrait(i){
     if(CAST[i])return studio.face(i);
@@ -47,3 +47,82 @@ Object.assign(lab.buttons,{
    const s=stories.state();if(!s.chest&&researchState().claimed&&stories.x===4){s.chest=true;G.g+=150;G.it.hh=(G.it.hh||0)+1;save();sfx(920);lab.dialog('隠し宝箱を発見！','150G と 大回復薬を1個手に入れた。'+btn('chapter','依頼に戻る','labwide'))}
  }
 });
+
+// Read directly from the original survey and guardian records. Opening this
+// page from the title must never initialise an unvisited region or award loot.
+const starMap={
+ status(i){
+  const place=RESEARCH_REGIONS[i],r=G.explore?.[place.key]
+  const found=place.points.filter(p=>r?.found?.[p.id]).length
+  const guards=Number(!!G.bk?.[i+':m'])+Number(!!G.bk?.[i+':b'])
+  const report=!!r?.claimed
+  return {i,found,guards,report,complete:report&&found===3&&guards===2}
+ },
+ next(){
+  for(let j=1;j<=REG.length;j++){
+   const i=(region()+j)%REG.length
+   if(!this.status(i).complete)return i
+  }
+  return -1
+ },
+ open(id){
+  if(B3||saveQuarantined)return
+  const rows=REG.map((r,i)=>this.status(i)),n=rows.filter(r=>r.complete).length
+  const total=k=>rows.reduce((a,r)=>a+r[k],0)
+  const end=n===rows.length
+  const idx=id===undefined?region():Number(id)
+  if(!Number.isInteger(idx)||!rows[idx])return
+  const {found,guards,report,complete}=rows[idx],c=chapters[idx]
+  const finale=end&&id===undefined
+  const sky=[[14,33],[36,22],[60,36],[85,23],[86,62],[63,75],[40,60],[15,74]]
+  const starlight=rows.map(({i,complete})=>{
+   if(!i)return ''
+   const [x,y]=sky[i-1],[a,b]=sky[i]
+   return `<line x1="${x}" y1="${y}" x2="${a}" y2="${b}" class="${complete&&rows[i-1].complete?'lit':''}"/>`
+  }).join('')
+  const stars=sky.map(([x,y],i)=>btn('stars.'+i,
+   `<span>${i+1}</span>${rows[i].complete?'<i>✦</i>':''}`,'starNode'+(rows[i].complete?' lit':''),
+   `style="left:${x}%;top:${y}%" aria-label="第${i+1}章　${REG[i][0]}${rows[i].complete?'　達成':''}" aria-pressed="${!finale&&i===idx}"`)).join('')
+  const numbers=[['調査',total('found'),24],['報告',total('report'),8],['守り手',total('guards'),16]]
+  const cast=party().map(m=>`<span class="starFriend">${chr(m.id,'j')}<b>${htmlText(m.nick||BESTIARY[m.id].name)}</b></span>`).join('')
+  const ready=topLv()>=REG[idx][2]
+  const go=S==='title'?btn('close','タイトルに戻る','labwide'):idx===region()?
+   btn('chapter','この章の物語・依頼を開く','labwide'):btn('starGo.'+idx,ready?REG[idx][0]+'へ行く':'仲間がLv'+REG[idx][2]+'になると行けます','major labwide',ready?'':'disabled')
+  const goal=found<3?'調査地点をあと'+(3-found)+'か所まわろう。':!report?'研究所で調査を報告しよう。':
+   !G.bk?.[idx+':m']?'中ボスに挑戦しよう。':'ボスに挑戦しよう。'
+  const letter=finale?`
+   <section class="starLetter">${studio.face(7,5)}<p><b>ルナからの手紙</b>最初に見つけた白い結晶、覚えてる？　きみたちが歩いた道をつなぐと、空にひとつの星座ができたよ。</p></section>
+   <div class="starTeam">${cast}</div>
+   <small>星を選ぶと、みんなの言葉をもう一度読めるよ。</small>
+   ${btn('close',S==='title'?'タイトルに戻る':S==='field'?'冒険を続ける':'地域マップに戻る','major labwide')}`:`
+   <section class="starLetter">${studio.face(idx,complete?5:found?2:1)}<p><b>第${idx+1}章　${REG[idx][0]}</b><strong>${CAST[idx].name}</strong>　${complete?c[4]:goal}</p></section>
+   <small>調査 ${found}/3　報告 ${report?'済み':'未提出'}　守り手 ${guards}/2</small>
+   ${go}${end?btn('stars','ルナの手紙を読む','labwide'):''}`
+  lab.dialog('冒険の星図',`<section class="starBook">
+   <h3>${end?'八つの星がつながった！':'集めた星　'+n+' / 8'}</h3>
+   <div class="starSky">
+    <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+     ${Array.from({length:46},(_,k)=>`<circle cx="${(953*k+29)%101}" cy="${(127*k+7)%94}" r="${k%4?.21:.43}" fill="#fff8ce" opacity="${.25+(k%5)*.15}"/>`).join('')}
+     ${starlight}
+     <path fill="#195574" d="M0 89 9 93 21 90 30 94 43 90 54 93 68 88 75 92 85 89 89 91 100 82V100H0Z"/>
+     <path fill="#102f4d" d="M0 80 6 88 8 86 21 95 34 93 49 97 57 93 69 96 75 93 80 94 100 87V100H0Z"/>
+    </svg>${stars}
+   </div>
+   <div class="starScores">${numbers.map(([key,v,max])=>`<div>${key}<b>${v} / ${max}</b></div>`).join('')}</div>
+   ${letter}
+   </section>`)
+  if(id!==undefined)document.querySelector('.starNode[aria-pressed=true]')?.focus({preventScroll:true})
+ }
+}
+lab.buttons.stars=i=>starMap.open(i)
+lab.buttons.starGo=k=>{
+ const i=Number(k)
+ if(B3||!['map','field'].includes(S)||!Number.isInteger(i)||!REG[i]||topLv()<REG[i][2])return
+ lab.close();trv(i);scrollTo(0,0)
+}
+lab.after.push(s=>{
+ if(s==='field'&&starMap.next()<0&&$('nextStep'))$('nextStep').dataset.a='lab:stars'
+ if(s==='map')$('app').querySelector('h1')?.insertAdjacentHTML('afterend',btn('stars','✦　冒険の星図','labwide'))
+ if(s==='title'&&launch.existing&&!B3&&!saveQuarantined)
+  document.querySelector('.startPlay')?.insertAdjacentHTML('afterend',btn('stars',starMap.next()<0?'✦　完成した星図とルナの手紙':'✦　冒険の星図','link3d'))
+})

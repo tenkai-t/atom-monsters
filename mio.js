@@ -1,6 +1,6 @@
-import {T,V,PI,tau,joint,contact,Skin,sin,cos,abs,max,min,sqrt,tint,mix,sat,smooth} from './sculpt.js?v=440'
-import {face} from './portraits.js?v=440'
-import {lids} from './hakumo.js?v=440'
+import {T,V,PI,tau,joint,contact,Skin,sin,cos,abs,max,min,sqrt,tint,mix,sat,smooth} from './sculpt.js?v=450'
+import {face} from './portraits.js?v=450'
+import {lids} from './hakumo.js?v=450'
 const skin=0xffd5b3,ear=0xe09a7a,hair=0x64352c,deep=0x3e2130,rust=0x834130,gold=0xedaf51,brass=0xae692b
 const wine=0x822838,red=0xd13e3e,boots=0x603331,leather=0x72362b,welt=0x381f28,linen=0xffebbc,coat=0xe8c194
 const teal=0x0a797a,pond=0x155565,night=0x273249,pants=0x454050
@@ -37,9 +37,19 @@ function hairstyle(B,head,c){
  ]
  fringe.forEach((r,i)=>h.stroke(r.map(a=>[...a,a[3]*.53]),id?(i%2?hair:rust):i%2?0x70392c:0x7b422e,8,[0,0,1],12,4))
  h.stroke([[.05,.52,.05,.031],[-.116,.625,.097,.027],[-.225,.613,.114,.016],[-.282,.569,.142,.001]],hair,8)
- h.stroke([[0,-.121,.431,.004],[0,-.164,.438,.019],[0,-.197,.422,.027],[0,-.21,.415,.001]],skin)
+ if(id)h.stroke([[0,-.121,.431,.004],[0,-.164,.438,.019],[0,-.197,.422,.027],[0,-.21,.415,.001]],skin)
+ else{
+  // A small tapered bridge follows the face in profile.
+  h.stroke([[0,-.13,.411,.002],[0,-.164,.425,.008],[0,-.185,.428,.008],[0,-.199,.411,.003]],0xdd8f78,2)
+  for(const d of [-1,1]){
+   h.stroke([[.21*d,.434,.201,.041],[.344*d,.261,.315,.052],[.386*d,.144,.29,.033],[.373*d,.032,.311,.018],[.345*d,-.042,.324,.001]],hair,8)
+   h.stroke([[.352*d,.125,.299,.012],[.387*d,-.02,.268,.016],[.387*d,-.119,.294,.006],[.367*d,-.172,.315,.001]],rust,8)
+   h.stroke([[.388*d,.01,.243,.018],[.41*d,-.123,.184,.025],[.409*d,-.286,.196,.014],[.361*d,-.368,.233,.001]],hair,8)
+  }
+ }
  if(!id||id===3||id===4){
  const glasses=joint(head,0,.39,.376);glasses.rotation.x=-.57
+ if(!id){glasses.position.set(0,.449,.329);glasses.scale.setScalar(.885);glasses.rotation.x=-.742}
  const g=new Skin()
  g.cube(0,0,0,.074,.022,.032,brass,1)
  for(let d of [-1,1]){
@@ -68,12 +78,20 @@ function hairstyle(B,head,c){
  if(id!==3)for(const d of [-1,1]){
    const hinge=joint(head,.344*d,.16,-.156),locks=new Skin()
    for(let i=0;i<5;i++){
-     const a=i/4,k=sin(i*3.93),w=.026+.018*(i%2)
-     const y=.121-a*.52,z=-.445-.139*sin(a*PI)-.055*k
+     const a=i/4,k=sin(i*3.93),w=(id?.026:.043)+.018*(i%2)
+     const y=.121-a*.52,z=-.445-.139*sin(a*PI)-.055*k-(id?0:.059)
      const lock=[[.014*d,y*.39,.145,w*.34,w*.21],[.118*d,y*.59,.035,w,w*.51],
        [(.161+.021*k)*d,y*.79-.052,z*.32,w*1.31,w*.56],[(.107+.041*k)*d,y-.009,z*.74,w*.66,w*.32],
        [(.052+.072*k)*d,y+.089+.046*k,z,.001,.001]]
      locks.stroke(lock,i%2?rust:hair,8,[0,1,0],9,4)
+   }
+   if(!id){
+    for(let i=0;i<4;i++){
+     const y=-.159-.098*i,z=-.598+.099*cos(i*1.94),x=d*(.152+.026*sin(2*i))
+     locks.stroke([[.025*d,.183,.151,.014,.008],[x,.139-.066*i,.012,.052,.036],
+      [x*1.28,y-.086,z*.411,.073,.04],[x*.974,y-.091,z*.831,.044,.022],
+      [x*.51,y+.016,z,.011,.006],[x*.43,y-.014,z-.026,.0001,.0001]],i%2?hair:rust,8,[0,1,0],9,4)
+    }
    }
    locks.put(hinge,B.paint,B.fine);layers.push(hinge)
  }
@@ -85,7 +103,7 @@ function hairstyle(B,head,c){
     hairMotion?.(t,wind,n)
    }
    layers.forEach((r,i)=>{
-     r.rotation.x=-.056+.12*wind*sin(t*2.936-.91-i*.53)
+     r.rotation.x=(id?-.056:-.587)+.12*wind*sin(t*2.936-.91-i*.53)
      r.rotation.y=(i?1:-1)*(.086+.128*wind*cos(t*2.766-i*.48))
    })
  }
@@ -220,19 +238,24 @@ export function mio(B,c=null){
  const armTarget=V(),footTarget=V()
  function animate({time:t,notice:n=0,joy=0,lean=n,wind=1,calm=false,study=0,stage=-1}){
    const breath=.016*sin(3.21*t),fall=smooth(0,1,lean)*(c?.kneel??1)
-   body.position.set(-.082*fall,1.971-1.074*fall+breath,-.15*fall)
-   body.rotation.set(.038+.429*fall+.012*sin(2*t)+.136*study,-.029+.147*fall,-.067*fall)
+   body.position.set(-.082*fall,1.971-1.074*fall+breath+.078*study,-.15*fall)
+   body.rotation.set(.038+.429*fall+.012*sin(2*t)+.211*study,-.029+.147*fall,-.067*fall)
    cape.rotation.x=-.092-.22*fall+wind*.073*sin(t*2.936)
    cape.rotation.z=wind*.086*sin(t*2.936-.93)
    bag.rotation.x=-fall*.432+.032*sin(t*2.6);bag.rotation.z=.18*fall
    neck.rotation.set(.037-.227*fall+.093*n-.129*joy+.035*sin(t*2.8),.054+.13*joy-.183*n+.026*sin(1.87*t),.063+.082*joy-.116*n)
    neck.rotation.z-=.125*study
+   if(!c){
+    neck.rotation.x-=.078*study
+    neck.rotation.y+=.138*study
+    neck.rotation.z+=.091*study
+   }
    eyes(t,wind,joy,n,stage)
    clothMotion?.(t,wind,joy)
    if(c)neck.rotation.y-=.166+.151*joy
    for(const q of legs){
      let d=q.d
-     footTarget.set(d*(.247+.124*fall),.209+(d<0?.177*fall:0),(d>0?.021:-.096)+(d>0?.85:-.664)*fall)
+     footTarget.set(d*(.247+.124*fall),.209+(d<0?.177*fall:0),(d>0?.021:-.096)+(d>0?.85-.219*study:-.664)*fall)
      chain(V(.193*d,0,0).applyQuaternion(body.quaternion).add(body.position),q,footTarget,V(d*.195,0,1),.889,.916,q.mid)
      q.end.rotation.set(d<0?1.243*fall:0,d*.201,0)
      q.shade.position.set(footTarget.x,.021,footTarget.z+.116)
@@ -242,14 +265,16 @@ export function mio(B,c=null){
     if(d<0){
      armTarget.set(-.385+.105*fall+.087*n,2.222-.907*fall+breath+.065*n-.158*study,.664+.63*fall)
      q.end.rotation.set(.054-.174*fall+.138*sin(t*3)*n,-.371-.17*fall,-.568-.316*fall+.035*joy)
-     q.end.rotation.y+=.832*study
-     q.end.rotation.x+=.298*study
+     armTarget.x-=.096*study;armTarget.y-=.019*study;armTarget.z+=.163*study
+     q.end.rotation.y+=1.008*study;q.end.rotation.z-=.251*study
+     q.end.rotation.x+=.602*study
     }else{
      armTarget.set(.572+.222*fall,1.738-1.576*fall,.105+.519*fall)
-     q.end.rotation.set(-.25-.876*fall,.533,.072)
+     if(!c){armTarget.x-=.191*fall;armTarget.y-=.074*fall;armTarget.z+=.365*fall}
+     q.end.rotation.set(-.25-(c?.876:1.052)*fall,.533,.072)
     }
     c?.pose(t,q,armTarget,stage,fall,joy)
-    chain(shoulder,q,armTarget,V(d,-.71,-.245),.636,.632,q.mid)
+    chain(shoulder,q,armTarget,V(d,-.71+.39*study,-.245-.34*study),.636,.632,q.mid)
    }
  }
  animate({time:0})

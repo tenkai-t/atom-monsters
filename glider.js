@@ -1,9 +1,9 @@
 // A flying squirrel, a kangaroo and an otter. The forearms and the object
 // they carry are on the same shoulder axis so palms stay against the cube.
-import {Skin,joint,tau,PI,sat,smooth,mix,tint,sin,cos,abs,max} from './sculpt.js?v=440'
-import {gem} from './meadow.js?v=440'
-import {longEar} from './hakumo.js?v=440'
-import {two,cream,white,steel,amber,red,mask,pinna,plume,jewel,toes,footShadow,fade} from './plumage.js?v=440'
+import {Skin,joint,tau,PI,sat,smooth,mix,tint,sin,cos,abs,max} from './sculpt.js?v=450'
+import {gem} from './meadow.js?v=450'
+import {longEar} from './hakumo.js?v=450'
+import {two,cream,white,steel,amber,red,mask,pinna,plume,jewel,toes,footShadow,fade} from './plumage.js?v=450'
 function flameTail(parent,B){
  const tail=joint(parent,0,-.175,-.328),tufts=[]
  const stem=new Skin()
@@ -146,7 +146,7 @@ export function upright(B,id,guardian=false){
   if(otter)for(let j=0;j<3;j++)head.stroke([[d*.148,-.132,.478,.004],[d*.35,-.139+j*.037,.443,.004],[d*.543,-.22+j*.082,.374,.001]],0x916856,2)
  }
  body.put(spine,B.paint,B.fine);head.put(neck,B.paint,B.fine);paws.put(hands,B.paint,B.fine)
- const stone=li?gem(hands,B,.148):null
+ const stone=li?gem(hands,B,.133):null
  if(stone){stone.position.set(0,.141,.522);stone.rotation.set(.136,.568,-.097)}
  function animate({time:t,phase:p=0,run:v=0,joy:j=0,notice:n=0,turn=0,look=0,wind=1,calm=false,offer=0,rest=0,back=0}){
    const jump=sin(PI*sat((p-.127)/.658))*v,rate=calm?.23:1,hop=(k?.432:otter?.184:.246)*jump*rate
@@ -154,7 +154,14 @@ export function upright(B,id,guardian=false){
    const lift=hop+up*.35+.014*sin(t*4.7)+.048*j-.038*v*cos(tau*p)-rest*.126
    spine.position.y=y+lift;spine.rotation.set(.052+v*(k?.31:.174)-jump*.224+.062*n-.104*j+rest*.27,turn*.085,-.076*turn)
    neck.rotation.set(.083+n*.226-.236*j-.187*v+.047*sin(t*2.71)-.085*offer+rest*.35,.56*look+.037*sin(t*2.13),.046*sin(2.02*t)+.067*j+rest*.227)
-   hands.rotation.x=(li?.581-.24*offer-.116*j:k?1.07-.8*j:1.221-1.15*j)+.118*v*sin(tau*p)+.037*sin(3*t)
+   hands.rotation.x=(li?.587-.518*offer-.112*j:k?1.07-.8*j:1.221-1.15*j)+.118*v*sin(tau*p)+.037*sin(3*t)
+   // One anchor for the crystal and both palms. Reach forward before
+   // lifting, then rock the shoulders back so the muzzle stays visible.
+   if(li){
+    hands.position.z=.277+.236*offer
+    hands.position.y=.086+.007*offer
+    neck.rotation.x-=.102*offer
+   }
    hands.rotation.z=turn*.083
    if(stone)stone.visible=v<.48||offer>.3
    tail(t,p,v,turn,j,wind,back)

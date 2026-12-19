@@ -1,10 +1,10 @@
 // Rendering adapter. All gameplay, collisions, party and survey state remain in engine.js.
-import {T,V,PI,detail,tau,mix,sat,ease,smooth,abs,sin,cos,atan2,max,min,angle,seeded,plane,contact,Skin,joint,brushes,release,releaseInk} from './sculpt.js?v=440'
-import {world,X,Z,elevation,spot,path,unit} from './meadow.js?v=440'
-import {animal,scaleFor,flying} from './creatures.js?v=440'
-import {wildlife} from './wildlife.js?v=440'
-import {mio} from './mio.js?v=440'
-import {nemu} from './nemu.js?v=440'
+import {T,V,PI,detail,tau,mix,sat,ease,smooth,abs,sin,cos,atan2,max,min,angle,seeded,plane,contact,Skin,joint,brushes,release,releaseInk} from './sculpt.js?v=450'
+import {world,X,Z,elevation,spot,path,unit} from './meadow.js?v=450'
+import {animal,scaleFor,flying} from './creatures.js?v=450'
+import {wildlife} from './wildlife.js?v=450'
+import {mio} from './mio.js?v=450'
+import {nemu} from './nemu.js?v=450'
 
 export function sky(root,B,img){
  const tex=new T.Texture(img);tex.needsUpdate=true
@@ -35,6 +35,7 @@ export function fireflies(root,B,light){
  fragmentShader:`varying vec2 st;varying float amount;void main(){
  float f=length(st-.5);gl_FragColor=vec4(1.,.964,.646,amount*(1.-smoothstep(.0,.46,f)));}`}))
  m.frustumCulled=false
+ return m
 }
 export function glint(parent,x,y,z,width){
  const dot=plane(parent,width,width,{op:{value:1}},`varying vec2 st;uniform float op;void main(){
@@ -72,7 +73,7 @@ export function create(canvas,gl,img,light,zone=null,rg=0){
  scene.add(guide.root,bot.root)
  detail(light?.51:.67)
  const land=world(scene,B,CT,light,zone,rg)
- fireflies(scene,B,light)
+ const fire=fireflies(scene,B,light)
  const sparks=rg?[]:[[.187,1.128,.104,.893],[-.452,.771,.146,.592],[.651,.586,.281,.456],[-.42,.357,.446,.361]].map(p=>glint(scene,...p))
  const beam=new Skin()
  beam.hoop(0,0,0,.563,.563,.012,0x6bffec,2,56,5)
@@ -93,6 +94,17 @@ export function create(canvas,gl,img,light,zone=null,rg=0){
  }
  const marks=document.createElement('div');marks.className='trailMarkers'
  const vec=V(),pt=V(),look=V(),facing=V(),dest=V(),aim=V(),last=V(),tip=V(),turnTo=V()
+ // Use measured intervals rather than guessing the GPU from the device name.
+ // Thin distant foliage and motes first. Never reduce the main character's
+ // mesh, expression textures or the resolution of a research close-up.
+ let pressure=0,slow=0,fast=0,ratio=0
+ function sample(elapsed){
+  if(!prev||elapsed<=0||elapsed>1200||active||inspect>.05)return
+  slow=elapsed>38?slow+1:max(0,slow-1)
+  fast=elapsed<25?fast+1:0
+  if(slow>=8&&pressure<2){pressure++;slow=fast=0}
+  if(fast>=90&&pressure){pressure--;fast=slow=0}
+ }
  let lensX=0,lensZ=0,run=0,phase=0,idle=0,heading=0,passed=false
  let frame=0,stageTime=0,prev=0,width=0,height=0,inspect=0,kneel=0,surveyTime=0,smile=0,active=false
  let yaw=0,baseYaw=.96,host=null,stamps=[],lost=false
@@ -157,9 +169,13 @@ export function create(canvas,gl,img,light,zone=null,rg=0){
   if(lost||!canvas.isConnected||!host)return
   const w=host.clientWidth,h=host.clientHeight;if(w<2||h<2)return
   const calm=music.reduce,found=!!researchState().found[first.id]
-  if(w!==width||h!==height){
+  sample(t-prev)
+  const reduce=pressure===2&&!active&&inspect<.05
+  const budget=reduce?(light?229000:614000):(light?382000:1160000)
+  const pixelRatio=min(window.devicePixelRatio||1,light?1.16:2,Math.sqrt(budget/(w*h)))
+  if(w!==width||h!==height||ratio!==pixelRatio){
     width=w;height=h;camera.aspect=w/h
-    renderer.setPixelRatio(min(window.devicePixelRatio||1,light?1.16:2,Math.sqrt((light?382000:1160000)/(w*h))))
+    renderer.setPixelRatio(ratio=pixelRatio)
     renderer.setSize(w,h,false);camera.updateProjectionMatrix()
   }
   const dt=prev?min(.105,(t-prev)/1000):.017
@@ -191,7 +207,7 @@ export function create(canvas,gl,img,light,zone=null,rg=0){
   run=ease(run,idle<.04?1:0,20,dt)
   if(idle>.05)phase=mix(phase,1,min(1,dt*12))
   let desired=idle<.22?atan2(turnTo.x,turnTo.z):d<3.36?atan2(sx-x,sz-z):idle>1.53?yaw-.42:heading
-  if(active)desired=atan2(-1,.79)
+  if(active)desired=leader==='H2'?-.564:atan2(-1,.79)
   const delta=angle(heading,desired)
   heading+=delta*(1-Math.exp(-dt*(idle<.22?13.6:5.8)))
   const faceTime=active||inspect>.07
@@ -210,7 +226,7 @@ export function create(canvas,gl,img,light,zone=null,rg=0){
   const safe=active?smooth(.01,.77,st):inspect
   const blend=calm?inspect:safe
   if(d<1.226)pt.addScaledVector(V(x-sx||.001,0,z-sz).normalize(),1.226-d)
-  pt.lerp(dest.set(sx+(rg?1.44:leader==='H'?1.116:1.297),sy,sz+.033),blend)
+  pt.lerp(dest.set(sx+(rg?leader==='H2'?1.336:1.44:leader==='H'?1.116:1.297),sy,sz+(leader==='H2'?.422:.033)),blend)
   if(active&&!calm&&blend<1)pt.y+=.135*sin(blend*PI)
   hero.root.position.copy(pt);hero.root.rotation.y=heading
   const lean=smooth(4.25,1.5,d)
@@ -236,7 +252,7 @@ export function create(canvas,gl,img,light,zone=null,rg=0){
   bot.root.rotation.y=.751-.091*smile
   bot.animate({time,notice:lean,calm,joy:smile})
   const hscale=.826+.102*inspect
-  hero.root.scale.setScalar(hscale*.967*scaleFor(leader)*(1-(leader==='H'?0:leader==='Au'||leader==='O2'||leader==='H2'?.238:.083)*inspect))
+  hero.root.scale.setScalar(hscale*.967*scaleFor(leader)*(1-(leader==='H'?0:leader==='Au'||leader==='O2'?.238:leader==='H2'?.137:.083)*inspect))
   land.update({time,dt,calm,found,stage:active?st:-1})
   land.lab.visible=Math.hypot(x-X(360),z-Z(910))>3.6&&!(z<Z(910)&&Math.hypot(x-X(360),z-Z(910))<10.6)
   list.forEach(({box,lid},j)=>{
@@ -283,10 +299,12 @@ export function create(canvas,gl,img,light,zone=null,rg=0){
   for(const {mesh,x:tx,z:tz,r} of land.occluders)mesh.visible=!behind(tx,tz,r)&&!(rg&&Math.hypot(tx-dest.x,tz-dest.z)<r+2.182)
   wild.update(camera,x,z,time,dt,wind,calm,inspect>.05,label)
   if(inspect<.06){marks.hidden=false;signs()}else marks.hidden=true
+  land.prune(camera,faceTime?0:pressure,dt)
+  fire.visible=faceTime||(!calm&&pressure<2)
   renderer.render(scene,camera)
  }
  return {start,stop,reset,frameAt,canvas,get yaw(){return yaw},get active(){return active},
-  get stats(){return {area:rg,lit:!!land.area?.lampRoot.visible,leader,wild:wild.count,calls:renderer.info.render.calls,triangles:renderer.info.render.triangles,frame,time:stageTime,width:canvas.width,height:canvas.height}},
+  get stats(){return {area:rg,pressure,lit:!!land.area?.lampRoot.visible,leader,wild:wild.count,calls:renderer.info.render.calls,triangles:renderer.info.render.triangles,frame,time:stageTime,width:canvas.width,height:canvas.height}},
   destroy(){lost=true;marks.remove();gateAction.remove();release(scene);releaseInk(B);renderer.dispose();if(!gl.isContextLost())renderer.forceContextLoss();canvas.remove()}
  }
 }

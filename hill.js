@@ -1,11 +1,11 @@
 // The overlook is staged independently from the playable map. No discovery,
 // encounter or party state is touched when opening the illustrated cover.
-import {T,V,PI,tau,joint,Skin,seeded,contact,plane,detail,brushes,sat,smooth,tint,sin,cos,abs,max,min,mix,ease,release,releaseInk} from './sculpt.js?v=440'
-import {sky,glint} from './clearing.js?v=440'
-import {mio} from './mio.js?v=440'
-import {nemu} from './nemu.js?v=440'
-import {animal,scaleFor} from './creatures.js?v=440'
-import {stones,tower,flower,groundFS} from './meadow.js?v=440'
+import {T,V,PI,tau,joint,Skin,seeded,contact,plane,detail,brushes,sat,smooth,tint,sin,cos,abs,max,min,mix,ease,release,releaseInk} from './sculpt.js?v=450'
+import {sky,glint} from './clearing.js?v=450'
+import {mio} from './mio.js?v=450'
+import {nemu} from './nemu.js?v=450'
+import {animal,scaleFor} from './creatures.js?v=450'
+import {stones,tower,flower,groundFS} from './meadow.js?v=450'
 const rise=(x,z)=>Math.exp(-x*x-z*z)
 function summit(x,z){
  const height=2.47*rise((x-3.95)/3.91,(z+7.42)/3.73)+2.64*rise((x+5.47)/3.53,(z+8.42)/4.51)
@@ -24,7 +24,7 @@ function glade(root,B,low){
  })
  const mat=B.paint.clone();mat.uniforms=B.paint.uniforms;mat.fragmentShader=groundFS
  ground.put(root,mat)
- const watch=tower(root,B,-5.831,-8.16,.417);watch.position.y=summit(-5.831,-8.16)+.339
+ const watch=tower(root,B,-6.326,-8.16,.347);watch.position.y=summit(-6.326,-8.16)+.389
  for(let j=0;j<(low?3450:8010);j++){
   const x=R()*14-7,z=R()*14-10,y=summit(x,z)
   if(z<-.13&&road(x,z)<.205)continue
@@ -53,7 +53,7 @@ function glade(root,B,low){
   if(j%3===0)rocks.cube(x,y+.8*r,z,.27*r,.616*r,.297*r,0xfbe7fc,5,R(),.46*R(),.432*R())
  }
  // Framing crystals sit at different depths, in front of the cast.
- for(const [x,z,r] of [[-2.88,.4,.39],[-.672,1.46,.29],[.193,1.51,.346],[2.523,.443,.34],[2.209,1.285,.213],[-2.478,-.702,.267],[2.733,-1.22,.496]]){
+ for(const [x,z,r] of [[-2.88,.4,.39],[-.546,1.43,.208],[.135,1.477,.261],[2.523,.443,.34],[2.209,1.285,.213],[-2.478,-.702,.267],[2.733,-1.22,.496]]){
   const y=summit(x,z)
   stones(close,x,y,z,r*1.644,r*.684,1)
   for(let j=-1;j<=1;j++){
@@ -119,27 +119,27 @@ export function portrait(canvas,gl,img,low){
     const raise=calm?.7:smooth(2.287,3.876,rhythm)*(1-smooth(5.231,7.218,rhythm))
     slide=.181*speed*sin(time*.581)+state.angle*.53
     targetY=1.601+.101*k;eyeY=2.729+k*.38
-    m.root.position.set(-2.005+.32*k,0,-.064-.68*k)
-    m.root.rotation.y=.713-.089*k
-    m.root.scale.setScalar(1.111-.039*k)
-    m.animate({...o,lean:1,study:.79+.21*notice,notice:.691+.201*notice,joy:.681+.207*notice})
-    n.root.position.set(-2.574+.298*k,2.673+.915*k+.039*wind*sin(time*3),.315-1.25*k)
-    n.root.rotation.y=.676;n.root.scale.setScalar(.74+.073*k)
+    m.root.position.set(-2.041+.36*k,0,-.064-.68*k)
+    m.root.rotation.y=.759-.082*k
+    m.root.scale.setScalar(1.134-.076*k)
+    m.animate({...o,lean:1,study:.552+.448*notice,notice:.691+.201*notice,joy:.681+.207*notice})
+    n.root.position.set(-2.465+.275*k,2.54+.886*k+.039*wind*sin(time*3),.873-1.758*k)
+    n.root.rotation.y=.676;n.root.scale.setScalar(.627+.104*k)
     n.animate({...o,notice:.706,joy:.844})
     h.root.position.set(-.024,.414,-.185-.056*k)
     h.root.rotation.y=.493+.11*notice
     h.root.scale.setScalar(.893-.022*k)
     h.animate({...o,notice:.541+.179*notice,joy:.77,look:.027-.264*raise})
-    l.root.position.set(1.484-.264*k,0,.484+.43*k)
-    l.root.rotation.y=-.826+.036*offer
-    l.root.scale.setScalar(.913-.026*k)
+    l.root.position.set(1.647-.333*k,0,.342+.516*k)
+    l.root.rotation.y=-1.177+.033*offer
+    l.root.scale.setScalar(.948-.044*k)
     l.animate({...o,notice:.114,joy:.817,offer,look:-.11})
-    let x=3.342-1.352*k,z=-7.133
+    let x=3.257-1.267*k,z=-7.133
     g.root.position.set(x,summit(x,z)-.047,z);g.root.rotation.z=-.219-.089*k
     g.root.rotation.y=-1.31
-    g.root.scale.setScalar(.977+.041*k)
+    g.root.scale.setScalar(1.114-.067*k)
     g.animate({...o,wind:wind*(1.02+raise*.9),notice:.253*(1-raise),joy:raise*.416,look:.092})
-    g.neck.rotation.x-=.232+.076*raise
+    g.neck.rotation.x-=.313+.104*raise
     l.stone.getWorldPosition(twinkle.position)
     twinkle.position.z+=.212;twinkle.position.x+=.024;twinkle.position.y+=.074
     twinkle.material.uniforms.op.value=calm?.27:.23+.67*max(0,cos(3.33*time))
@@ -158,14 +158,14 @@ export function portrait(canvas,gl,img,low){
      settle=ease(settle,Number(a==='rest'),9,dt)
      clock+=dt
     }
-    const run=fresh?speed:Number(a==='walk'),joy=a==='greet'?.635+.34*sin(time*4):0,rest=fresh?settle:Number(a==='rest')
+    const run=speed,joy=a==='greet'?.635+.34*sin(time*4):0,rest=settle
     if(state.spin&&!state.pause)state.angle+=dt*.806
     const angle=state.angle
     model.root.rotation.y=angle
     const scale=scaleFor(id)*(state.guard?.906:1)
     model.root.scale.setScalar(scale)
-    const phase=((fresh?clock:time)*({Na:1.64,Fe:1.36,Cl:2.451,Li:2.27,K:1.53}[id]||specimenBook?.sheets.get(id)?.rate||1.992))%1
-    model.animate({...o,time:fresh?clock:time,phase:jump||phase,run:jump>0&&jump<1?smooth(0,.12,jump)*smooth(1,.86,jump):run,joy,rest,gesture,offer:joy,notice:joy*.32})
+    const phase=(clock*({Na:1.64,Fe:1.36,Cl:2.451,Li:2.27,K:1.53}[id]||specimenBook?.sheets.get(id)?.rate||1.992))%1
+    model.animate({...o,time:clock,phase:jump||phase,run:jump>0&&jump<1?smooth(0,.12,jump)*smooth(1,.86,jump):run,joy,rest,gesture,offer:joy,notice:joy*.32})
     cam.fov=32
     const broad=(fresh&&specimenBook.glides(id))||['O','Au','O2','Al','Pt','O3','H2SO4','Al2O3','CO2','LiF','C2H5OH','N2','Cl2','F2'].includes(id)
     const cat=id==='Na'||id==='NaCl'
@@ -181,6 +181,22 @@ export function portrait(canvas,gl,img,low){
     const room=tumble||['Rb','Th','Sr','K2SO4'].includes(id)?5.87:broad||wide?5.61:span>2.8?5.416:4.814
     distance=fresh?max(room,reach*2.035/W):max(state.guard?6.66:5.356,span*1.984/W)
     targetY=(['He','Pt','Ca','KCl','C2H5OH','H2SO4','Al2O3'].includes(id)?1.136:['Ne','S','Cu','Si','CuO','CuCl2','Zn','H2S','Cl2','N2'].includes(id)?.691:id==='K'?1.207:id==='Fe'?.679:id==='O2'||id==='H2'?.786:.968)+.141*run
+    if(!fresh){
+     // Frame the full stride and the high point of each greeting. These
+     // envelopes stay fixed on rotation so the floor never pumps in and out.
+     const tall=['Na','NaCl','K','CH4','Au'].includes(id)
+     const airborne=['P','PH3','Au'].includes(id)
+     const wideStep=['HF','Ne','H2O2','HCl','Fe','C2H4','Ag'].includes(id)
+     const lowStride=['H','Cl','He','C','Ca','Fe2O3','C2H5OH','SiO2','CaO','KCl','CH3OH','Al2O3','ZnO','ZnCl2','H2O2','Pt','NaCl'].includes(id)
+     targetY-=.086*run
+     if(airborne)targetY+=id==='Au'?.149:.102
+     else if(lowStride)targetY-=.117
+     else if(id!=='CH4')targetY-=.046
+     if(!state.guard){
+      const height=id==='CH4'?6.84:id==='K'?6.45:tall?6.12:airborne?5.898:lowStride?5.662:5.493
+      distance=max(height,span*(wideStep?2.266:2.053)/W)
+     }
+    }
     if(fresh)targetY=(broad?1.036:['Ti','Ac','CaCl2','CaF2','Th','MgCl2','Rh','Sr','Po','Tm','K2SO4','Nb'].includes(id)?1.061:['CuS','Ge','ZnCO3','FeCl3','B','V','Os','Br','Mc','K2S'].includes(id)?.693:.857)+.075*run-.042*rest
     if(fresh&&broad)targetY-=.087
     if(fresh&&id==='Rb')targetY+=.117

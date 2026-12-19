@@ -171,3 +171,12 @@ body:has(.journeyBook[open]){overflow:hidden}
 @media(max-width:355px){
  .hillDialog .hillStage.solo{width:100%;aspect-ratio:1.12}
 }
+
+/* The survey keeps the field viewport and camera still while the dialogue
+   covers the navigation. Avoid showing an unrelated quest above the scene. */
+.onTrail:has(#researchDialog.sampleScene[open]) #app :is(.main-nav,.fieldbar>button,.party-mini,.exp-summary,.chapterBtn,.msg,.labtools){visibility:hidden}
+.onTrail:has(#researchDialog.sampleScene[open]) #app .fieldbar{position:relative}
+.onTrail:has(#researchDialog.sampleScene[open]) .fieldbar::after{
+ content:attr(data-chapter);inset:env(safe-area-inset-top) 0 0;position:absolute;
+ display:grid;place-items:center;color:#ffe5a1;letter-spacing:.05em;font-size:15px;font-weight:700
+}

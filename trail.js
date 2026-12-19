@@ -24,7 +24,7 @@ window.trailView=(()=>{
    air.src.stop();air.osc.stop();air.gain.disconnect();air=null;volume=-1
  }
  function breeze(){
-   const next=snd&&music.se&&ac?.state==='running'&&!document.hidden?music.se*(G.wx==='wind'?.00064:.00035):0
+   const next=snd&&music.se&&ac?.state==='running'&&!document.hidden?(G.wx==='wind'?.064:.035):0
    if(!next){quiet();return}
    if(!air){
      const src=ac.createBufferSource(),osc=ac.createOscillator(),gain=ac.createGain(),cut=ac.createBiquadFilter(),mod=ac.createGain()
@@ -36,7 +36,7 @@ window.trailView=(()=>{
      }
      gain.gain.value=0;cut.type='lowpass';cut.frequency.value=621
      osc.frequency.value=.178;mod.gain.value=313
-     osc.connect(mod);mod.connect(cut.frequency);src.connect(cut);cut.connect(gain);gain.connect(ac.destination)
+     osc.connect(mod);mod.connect(cut.frequency);src.connect(cut);cut.connect(gain);gain.connect(music.bus('se'))
      osc.start();src.start();air={gain,src,osc}
    }
    if(next!==volume){volume=next;air.gain.gain.setTargetAtTime(next,ac.currentTime,.24)}
@@ -91,9 +91,9 @@ window.trailView=(()=>{
    if(!initial){
     const picture=new Image()
     picture.src='./assets/dawn.webp'
-    initial=Promise.all([import('./clearing.js?v=440'),picture.decode().then(()=>picture)])
+    initial=Promise.all([import('./clearing.js?v=450'),picture.decode().then(()=>picture)])
    }
-   Promise.all([initial,rg?import('./zones.js?v=440'):null,modelsReady]).then(([[mod,picture],zone])=>{
+   Promise.all([initial,rg?import('./zones.js?v=450'):null,modelsReady]).then(([[mod,picture],zone])=>{
     if(!valid())return
     const canvas=document.createElement('canvas')
     canvas.className='grassWindow';canvas.setAttribute('aria-label','結晶の草原を歩くハクモ')
@@ -117,8 +117,8 @@ window.trailView=(()=>{
    let seed=Math.round(now)%321456
    for(let i=0;i<f.length;i++){seed=seed*16807%2147483647;f[i]=(seed/1073741824-1)*Math.pow(1-i/f.length,2)}
    const src=ctx.createBufferSource(),cut=ctx.createBiquadFilter(),vol=ctx.createGain()
-   src.buffer=n;cut.type='bandpass';cut.frequency.value=leaf?2264:594;cut.Q.value=leaf?.66:1.4;vol.gain.value=music.se*(leaf?.00095:.00152)
-   src.connect(cut);cut.connect(vol);vol.connect(ctx.destination);src.start()
+   src.buffer=n;cut.type='bandpass';cut.frequency.value=leaf?2264:594;cut.Q.value=leaf?.66:1.4;vol.gain.value=leaf?.095:.152
+   src.connect(cut);cut.connect(vol);vol.connect(music.bus('se'));src.start()
    if(!leaf)sfx(136,.055,'sine',.031)
  }
  function tick(t){
@@ -152,6 +152,8 @@ window.trailView=(()=>{
  }
  function present(d){
    if(!ready||!d.open||stage.active)return
+   const bar=document.querySelector('.fieldbar')
+   if(bar)bar.dataset.chapter='第'+(region()+1)+'章　'+chapters[region()][1]
    view.classList.add('observing')
    d.classList.add('sampleScene')
    d.insertAdjacentHTML('beforeend','<section class="fieldTalk"><div><b>'+CAST[region()].role+'　'+CAST[region()].name+'</b><p>'+(region()?CAST[region()].line:'ほら、ここの角。どの粒も、同じ形をしているね。')+'</p></div>'+btn('result','調査記録へ　›')+'</section>')

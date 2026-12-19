@@ -1,4 +1,4 @@
-import {T,V,PI,tau,sin,cos,mix,max,min,floor,sat,abs,smooth,tint,seeded,plane,contact,Skin,joint} from './sculpt.js?v=440'
+import {T,V,PI,tau,sin,cos,mix,max,min,floor,sat,abs,smooth,tint,seeded,plane,contact,Skin,joint,rgb} from './sculpt.js?v=450'
 export const unit=24
 const R=seeded(42246),gold=0xffc856,navy=0x294060
 export const X=x=>(x-145)/unit,Z=y=>(y-710)/unit
@@ -35,6 +35,52 @@ export const groundFS=`varying vec3 tint,world,ray;
  col=mix(col,col*vec3(.77,.88,.94),mood);
  gl_FragColor=vec4(mix(col,vec3(.71,.8,.88),haze*smoothstep(8.,41.,length(ray))),1.);
  }`
+// A fixed set of vertices keeps normals continuous at tile edges. Only upload
+// indices again when the camera crosses a tile boundary. The collision map
+// and the plants' deterministic positions never depend on the drawing budget.
+function tiles(mesh,span,padding=0){
+ const g=mesh.geometry,index=g.index,p=g.attributes.position.array,src=index.array
+ const map=new Map(),v=V(),ids=new Uint16Array(src.length/3)
+ for(let k=0;k<src.length;k+=3){
+  const a=3*src[k],cell=floor(p[a]/span)*1024+floor(p[a+2]/span)
+  let tile=map.get(cell)
+  if(!tile){
+   tile={id:map.size,bounds:new T.Box3(),size:0,cursor:0,visible:null}
+   map.set(cell,tile)
+  }
+  ids[k/3]=tile.id;tile.size+=3
+  for(let j=k;j<k+3;j++){
+   tile.bounds.expandByPoint(v.fromArray(p,src[j]*3))
+  }
+ }
+ const parts=Array.from(map.values())
+ for(const part of parts){
+  part.bounds.expandByScalar(padding)
+  part.indices=new src.constructor(part.size)
+ }
+ for(let i=0,k=0;i<ids.length;i++){
+  const part=parts[ids[i]],out=part.indices
+  out[part.cursor++]=src[k++];out[part.cursor++]=src[k++];out[part.cursor++]=src[k++]
+ }
+ mesh.frustumCulled=false
+ return (frustum,eye,reach)=>{
+  let changed=false
+  for(const part of parts){
+   const visible=frustum.intersectsBox(part.bounds)&&(!padding||part.bounds.distanceToPoint(eye)<reach)
+   if(visible!==part.visible){part.visible=visible;changed=true}
+  }
+  if(!changed)return
+  let n=0
+  for(const part of parts)if(part.visible){src.set(part.indices,n);n+=part.indices.length}
+  mesh.visible=n!==0
+  g.setDrawRange(0,n)
+  if(n){
+   index.clearUpdateRanges()
+   index.addUpdateRange(0,n)
+   index.needsUpdate=true
+  }
+ }
+}
 function floorPaint(root,B,light,path,pal){
  let s=new Skin()
  s.grid(light?69:109,light?89:139,(u,v)=>{
@@ -46,7 +92,7 @@ function floorPaint(root,B,light,path,pal){
    s.point(x,y-.009,z,tint(sand,grass,smooth(.535,.85,d+.15*R())))
  })
  const mat=B.paint.clone();mat.uniforms=B.paint.uniforms;mat.fragmentShader=groundFS
- s.put(root,mat)
+ return tiles(s.put(root,mat),4)
 }
 export function flower(s,x,y,z,h,shade,w=1){
  const r=.071*w,X=x+R()*.136-.068,Z=z+.088*R(),Y=y+h
@@ -72,11 +118,58 @@ export function flower(s,x,y,z,h,shade,w=1){
  for(let i=0;i<6;i++)s.point(X+cos(i*tau/6)*r*.291,Y+.021+sin(i*tau/6)*r*.266,Z+.015,0xffbd32,7,0,0,f)
  s.ind.push(j,j+1,j+2,j,j+2,j+3,j,j+3,j+4,j,j+4,j+5)
 }
-// Grass is batched by plot, so only plots around the frustum are submitted.
+// Write the many small grass and petal faces straight into GPU-ready
+// attributes. Foliage has no UVs. Keep generation order and wind weights.
+function foliage(capacity){
+ let xyz=new Float32Array(3*capacity),ink=new Float32Array(3*capacity),fx=new Float32Array(2*capacity)
+ let faces=new Uint32Array(2*capacity),n=0,f=0
+ function grow(a){const b=new a.constructor(2*a.length);b.set(a);return b}
+ return {
+  get count(){return n},
+  point(x,y,z,colour,mode,u,v,w=0){
+   if(n*3===xyz.length){xyz=grow(xyz);ink=grow(ink);fx=grow(fx)}
+   const a=rgb(colour),i=n*3
+   xyz[i]=x;xyz[i+1]=y;xyz[i+2]=z
+   ink[i]=a[0];ink[i+1]=a[1];ink[i+2]=a[2]
+   fx[2*n]=mode;fx[2*n+1]=w;n++
+  },
+  ind:{push(...args){
+   if(f+args.length>faces.length)faces=grow(faces)
+   for(let i=0;i<args.length;i++)faces[f++]=args[i]
+  }},
+  put(root,mat){
+   const g=new T.BufferGeometry()
+   g.setAttribute('position',new T.BufferAttribute(xyz.subarray(0,3*n),3))
+   g.setAttribute('ink',new T.BufferAttribute(ink.subarray(0,3*n),3))
+   g.setAttribute('fx',new T.BufferAttribute(fx.subarray(0,2*n),2))
+   g.setIndex(new T.BufferAttribute(faces.slice(0,f),1))
+   g.computeVertexNormals()
+   const mesh=new T.Mesh(g,mat);root.add(mesh);return mesh
+  }
+ }
+}
 function plots(root,B,light,path,pal){
- const rnd=seeded(3279)
+ const rnd=seeded(3279),blades=foliage(light?80000:220000),flowers=foliage(light?32000:88000)
+ const mat=B.paint.clone()
+ mat.uniforms={...B.paint.uniforms,reach:{value:32}}
+ mat.vertexShader=mat.vertexShader.replace('void main(){','uniform float reach;void main(){')
+  .replace('world=wp.xyz;',`float fade=smoothstep(reach-6.,reach-1.5,distance(cameraPosition,wp.xyz));
+   wp.y-=.84*fade;world=wp.xyz;`)
+ // The meadow needs only the two-sided foliage pass, with no glass,
+ // clothing or facial textures. Match the original leaf lighting.
+ mat.fragmentShader=`varying vec3 tint,norm,ray;
+ uniform vec3 sun;
+ uniform float haze,mood;
+ void main(){
+  vec3 n=normalize(norm)*(gl_FrontFacing?1.:-1.);
+  float l=dot(n,sun),edge=1.-max(0.,dot(n,normalize(ray)));
+  float f=.22+.34*smoothstep(-.42,-.32,l)+.24*smoothstep(-.02,.04,l)+.18*smoothstep(.56,.75,l)+l*.09;
+  vec3 c=tint*(.9+.1*f)+.05*smoothstep(.5,.93,edge)*smoothstep(-.6,.55,l);
+  gl_FragColor=vec4(mix(mix(c,c*vec3(.8,.89,.98),mood),vec3(.73,.78,.88),smoothstep(9.,47.,length(ray))*haze),1.);
+ }`
+
  for(let cx=-2;cx<=3;cx++)for(let cz=-5;cz<=1;cz++){
-   let s=new Skin()
+   const s=blades
    const byMine=Math.abs(cx+.5)<1.6&&Math.abs(cz+.5)<1.6
    for(let j=0;j<(light?(byMine?485:211):(byMine?963:440));j++){
     const x=(cx+rnd())*6,z=(cz+rnd())*6,d=path(x,z),p=smooth(.47,1,d)
@@ -94,18 +187,22 @@ function plots(root,B,light,path,pal){
       s.ind.push(i,i+1,i+2)
     }
     const c=sin(x*2+z)*cos(z*4.45-x*.76)
-    if(c>.18&&rnd()<(light?.09:.172))flower(s,x,y,z,h+.123,pal?.[3]??(c>.72?0xffe748:c>.44?0xfff8fd:0xc3a3ff),.7+rnd()*.63)
+    if(c>.18&&rnd()<(light?.09:.172))flower(flowers,x,y,z,h+.123,pal?.[3]??(c>.72?0xffe748:c>.44?0xfff8fd:0xc3a3ff),.7+rnd()*.63)
    }
-   if(s.count)s.put(root,B.paint)
  }
- let s=new Skin()
+ const s=flowers
  for(let j=0;j<340;j++){
    let a=R()*tau,r=1.36+3.86*R()
    let x=sin(a)*r,z=cos(a)*r
    if(path(x,z)<.8||Math.hypot(x+.99,z+.32)<.88)continue
    flower(s,x,elevation(x,z),z,.18+.34*R(),[0xfff5da,0xffedff,0xc4a2ff,0xffcc36][j%4],.8+R()*.82)
  }
- s.put(root,B.paint)
+ const bladesInView=tiles(blades.put(root,mat),2.4,.82)
+ const bloomsInView=tiles(flowers.put(root,mat),2.4,.82)
+ return (frustum,eye,reach)=>{
+  mat.uniforms.reach.value=reach
+  bladesInView(frustum,eye,reach);bloomsInView(frustum,eye,reach)
+ }
 }
 export function stones(s,x,y,z,r,h,mode=0){
  const c=mode===2?0xebd1a0:mode===1?0x878796:0x868389
@@ -184,8 +281,16 @@ const brass=0xd7943a
 export function world(root,B,data,light,zone,rg=0){
  const road=zone?zone.route(rg):path,pal=zone?.palette[rg],points=RESEARCH_REGIONS[rg].points
  const px=i=>X(points[i].x),pz=i=>Z(points[i].y)
- floorPaint(root,B,light,road,pal)
- plots(root,B,light,road,pal)
+ const ground=floorPaint(root,B,light,road,pal),plants=plots(root,B,light,road,pal)
+ const clip=new T.Frustum(),matrix=new T.Matrix4()
+ let range=light?19:29
+ function prune(camera,pressure,dt){
+  const target=(light?19:29)-pressure*(light?2.2:5.5)
+  range+=max(-dt*6,min(dt*6,target-range))
+  clip.setFromProjectionMatrix(matrix.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse))
+  ground(clip,camera.position,range)
+  plants(clip,camera.position,range)
+ }
  if(!rg){
  const peak=tower(root,B,-20.6,-10.6,1.046)
  peak.position.y=2.06
@@ -302,5 +407,5 @@ export function world(root,B,data,light,zone,rg=0){
    }
    waymarks.forEach((node,i)=>{node.visible=!!found;node.rotation.y=calm?0:time*.735+i})
  }
- return {area,road,gate,door,mine,crystal,lab,archive,objects,occluders,update}
+ return {prune,area,road,gate,door,mine,crystal,lab,archive,objects,occluders,update}
 }

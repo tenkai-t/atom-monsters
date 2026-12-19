@@ -4,6 +4,14 @@
 
 元素を仲間にして、配合や地域調査に挑む日本語の一人用RPGです。ログインやビルドは不要です。
 
+## 八つの星をつなぐ　LAB 4.5.0
+
+[結晶の草原を3Dで見る](https://tenkai-t.github.io/atom-monsters/#grove)　・　[原画との比較と全8章のプレイ記録](docs/finale.md)　・　[208種の対応表](docs/3d-cast.csv)
+
+地域マップから「冒険の星図」を開いて、気になる星を押してみてください。調査の残りと次の目標が分かります。3か所を調べて研究所に報告し、中ボスとボスを倒すと、その章の星が光ります。八つの星をつなぐと、仲間たちの姿と一緒にルナの手紙が届きます。
+
+前のバージョンで進めた分も星に反映されます。セーブがある場合、戦闘の途中を除き、タイトルからも星図を読めます。冒険中に次の行き先で迷ったら、ネムの探検ガイドを開いてください。
+
 ## 208種の仲間を見比べる　LAB 4.4.0
 
 [遠隔調査の95種](https://tenkai-t.github.io/atom-monsters/#survey)　・　[組成模型で増える51種](https://tenkai-t.github.io/atom-monsters/#compounds)　・　[原画との比較・検証記録](docs/collection.md)
@@ -85,7 +93,7 @@ python3 -m http.server 8000 --bind 127.0.0.1
 
 ### 動作確認
 
-Node.js と Playwright の Chromium を使います。テストは専用のローカルサーバーと一時ブラウザ内だけで動きます。
+Node.js と Playwright の Chromium を使います。標準のテストは専用のローカルサーバーと一時ブラウザを使います。
 
 ```sh
 npm install --no-save --package-lock=false playwright
@@ -110,3 +118,14 @@ previous=$(mktemp -d)
 git archive 5e10a60c86295793589fc990c5f63b5d8cb7d4bc | tar -x -C "$previous"
 node tests/upgrade.cjs "$previous"
 ```
+
+通しプレイでは、ひとつの新しいセーブで第8章まで進みます。直前の公開版を指定すると、セーブの移行と旧キャッシュからの切り替えも検査します。全検査をまとめて行う場合は、上で作った `previous` を使って次を実行します。
+
+```sh
+recent=$(mktemp -d)
+git archive 049688e18dd07820a9f3179a3b3347ed2ee385e4 | tar -x -C "$recent"
+CAMPAIGN=1 node tests/run.cjs "$previous" "$recent"
+FINE=1 node tests/framing.cjs
+```
+
+通しプレイだけを実行するには `CAMPAIGN=1 node tests/journey.cjs` を使います。通常の `node tests/journey.cjs` は第1章までです。

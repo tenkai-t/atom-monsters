@@ -5,7 +5,7 @@ const lab={
   render(){if(location.hash==='#sheet')return;for(const fn of this.after)fn(S)},
   dialog(title,body,keep=false){
     $('moreMenu')?.close();
-    for(const k in K)delete K[k];
+    K.releaseStick?.();for(const k in K)delete K[k];
     let d=$('labdlg');
     if(!d){
       d=document.createElement('dialog');d.id='labdlg';d.className='research-dialog labdlg';
@@ -17,7 +17,7 @@ const lab={
     studio.refine(d);
     if(!d.open)d.showModal();d.scrollTop=y;
   },
-  close(){if($('labdlg')?.open)$('labdlg').close();for(const k in K)delete K[k];this.onClose?.();this.onClose=null},
+  close(){if($('labdlg')?.open)$('labdlg').close();K.releaseStick?.();for(const k in K)delete K[k];this.onClose?.();this.onClose=null},
   go(page){this.close();$('moreMenu')?.close();nv(page)}
 };
 const btn=(cmd,label,cls='',attr='')=>`<button class="${cls}" data-a="lab:${cmd}" ${attr}>${label}</button>`;
@@ -44,11 +44,13 @@ const journey={
     if(p)return [p.n,p.hint,'atlas',p.x,p.y];
     if(!r.claimed)return ['研究所で調査を報告','研究所に戻って報酬を受け取ろう。','home',360,860];
     for(const k of ['m','b'])if(!G.bk?.[region()+':'+k])return [(k==='m'?'中ボス':'ボス')+'に挑戦',short(BOSS[region()][k==='m'?0:1])+'に会いに行こう。','atlas',...BOSSP[k]];
-    return ['次の冒険へ','別の地域で調査を続けよう。','map'];
+    const next=starMap.next()
+    if(next<0)return ['星図が完成！','八つの星がつながったよ。ルナからの手紙を読もう。','stars']
+    return ['次は'+REG[next][0],topLv()<REG[next][2]?'仲間をLv'+REG[next][2]+'まで育てよう。':'第'+(next+1)+'章の調査へ出発しよう。','stars',null,null,next];
   },
   guide(){
     const goal=this.goal(),done=this.done();
-    lab.dialog('ネムの探検ガイド',`<div class="guide">${studio.face(-1,done.every(Boolean)?2:4)}<div><small>案内ロボ・ネム　${done.filter(Boolean).length} / 7</small><b class="mint">${goal[0]}</b></div></div><p>${goal[1]}</p>${btn('dest.'+goal[2],{field:'探索へ',train:'仲間を選ぶ',fuse:'配合所へ',gate:'編成を試す',atlas:'地図で見る',home:'研究所へ戻る',map:'地域を選ぶ'}[goal[2]],'major labwide')}${this.tasks.map(([t,h,k],i)=>`<details class="labbox"><summary>${done[i]?'✓':i+1+'．'} ${t}</summary>${h}${btn('dest.'+k,'やってみる','labwide')}</details>`).join('')}${btn('skip',G.skipIntro?'ガイドを再開':'ガイドをスキップ','labwide')}<small>「その他」から何度でも見直せます。</small>`);
+    lab.dialog('ネムの探検ガイド',`<div class="guide">${studio.face(-1,done.every(Boolean)?2:4)}<div><small>案内ロボ・ネム　${done.filter(Boolean).length} / 7</small><b class="mint">${goal[0]}</b></div></div><p>${goal[1]}</p>${btn(goal[2]==='stars'?(goal[5]==null?'stars':'stars.'+goal[5]):'dest.'+goal[2],{field:'探索へ',train:'仲間を選ぶ',fuse:'配合所へ',gate:'編成を試す',atlas:'地図で見る',home:'研究所へ戻る',map:'地域を選ぶ',stars:'冒険の星図を開く'}[goal[2]],'major labwide')}${this.tasks.map(([t,h,k],i)=>`<details class="labbox"><summary>${done[i]?'✓':i+1+'．'} ${t}</summary>${h}${btn('dest.'+k,'やってみる','labwide')}</details>`).join('')}${goal[2]==='stars'?'':btn('stars','冒険の星図','labwide')}${btn('skip',G.skipIntro?'ガイドを再開':'ガイドをスキップ','labwide')}<small>「その他」から何度でも見直せます。</small>`);
   },
   gate(){
     const team=party(),rule=REGG[region()],isZ=rule.t==='z';

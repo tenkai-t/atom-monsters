@@ -45,10 +45,31 @@ const launch={
 };
 const music={
   bg:25,se:65,lite:false,reduce:matchMedia('(prefers-reduced-motion: reduce)').matches,bar:0,last:'',timer:0,
-  write(){try{localStorage.setItem('am_audio',JSON.stringify({bg:this.bg,se:this.se,reduce:this.reduce,lite:this.lite,snd}))}catch{}document.body.classList.toggle('motionOff',this.reduce);document.body.classList.toggle('lowArt',this.lite)},
+  // All sustained notes, footfalls and wind pass through the same two faders.
+  // Move them even when a modal pauses the field or a note is still ringing.
+  channels:{},
+  bus(k){
+    if(!this.channels[k]||this.channels[k].context!==ac){
+      const out=ac.createGain()
+      out.gain.value=this.level(k)
+      out.connect(ac.destination)
+      this.channels[k]=out
+    }
+    return this.channels[k]
+  },
+  level(k){return snd&&!document.hidden?this[k]/100:0},
+  mix(){
+    for(const [k,out] of Object.entries(this.channels)){
+      const t=out.context.currentTime
+      out.gain.cancelScheduledValues(t)
+      out.gain.setTargetAtTime(this.level(k),t,.012)
+    }
+  },
+  write(){this.mix();try{localStorage.setItem('am_audio',JSON.stringify({bg:this.bg,se:this.se,reduce:this.reduce,lite:this.lite,snd}))}catch{}document.body.classList.toggle('motionOff',this.reduce);document.body.classList.toggle('lowArt',this.lite)},
   init(){
     try{const v=JSON.parse(localStorage.getItem('am_audio'));if(v){for(const k of ['bg','se'])if(Number.isInteger(v[k])&&v[k]>=0&&v[k]<=100)this[k]=v[k];this.reduce=!!v.reduce;this.lite=!!v.lite;snd=v.snd===0?0:1}}catch{}
-    this.write();
+    this.write()
+    document.addEventListener('visibilitychange',()=>this.mix())
     const prime=()=>{try{ac??=new (window.AudioContext||window.webkitAudioContext)();if(ac.state==='suspended')ac.resume();if(!this.timer)this.beat()}catch{}};
     document.addEventListener('pointerdown',prime);document.addEventListener('keydown',prime)
   },
@@ -61,15 +82,15 @@ const music={
     if(!ac||!snd||!v||document.hidden)return;
     const a=ac.currentTime,o=ac.createOscillator(),gain=ac.createGain();o.type=kind;o.frequency.value=hz;
     gain.gain.setValueAtTime(.0001,a);gain.gain.exponentialRampToValueAtTime(Math.max(.0002,v),a+.045);gain.gain.exponentialRampToValueAtTime(.0001,a+d);
-    o.connect(gain);gain.connect(ac.destination);o.start();o.stop(a+d+.03)
+    o.connect(gain);gain.connect(this.bus('bg'));o.start();o.stop(a+d+.03)
   },
   beat(){
     const id=S==='title'?10:B3?B3.ref?.boss?9:8:region(),fast=id===8||id===9;
     if(this.last!==id){this.last=id;this.bar=0}
     if(snd&&this.bg&&ac.state==='running'&&!document.hidden){
       const tick=this.bar++%32,root=[196,174.61,220,146.83,246.94,164.81,207.65,196,174.61,146.83,220][id],base=root*2**([0,-5,-3,-5][Math.floor(tick/8)]/12);
-      if(tick%4===0)this.tone(base/2,1.45,this.bg*.00065,'triangle');
-      if(fast||tick%8!==7)this.tone(base*2**(this.patterns[id][tick%8]/12),fast?.38:.95,this.bg*.0007);
+      if(tick%4===0)this.tone(base/2,1.45, .065,'triangle');
+      if(fast||tick%8!==7)this.tone(base*2**(this.patterns[id][tick%8]/12),fast?.38:.95, .07);
     }
     this.timer=setTimeout(()=>this.beat(),fast?id===9?195:240:425);
   }
