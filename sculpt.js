@@ -1,6 +1,6 @@
 // Geometry for the clearing. Y is up, local +Z looks towards the viewer.
 // Static surfaces sharing a joint are welded into one indexed draw batch.
-import * as T from './lens.js?v=450'
+import * as T from './lens.js?v=460'
 export {T}
 export const {sin,cos,PI,abs,max,min,sqrt,pow,floor,atan2}=Math, tau=2*PI
 export const V=(...v)=>new T.Vector3(...v),sat=x=>min(1,max(0,x)),mix=(a,b,t)=>a+(b-a)*t
@@ -23,6 +23,7 @@ export function spline(p,t){
 }
 let lod=1
 export function detail(quality){lod=quality}
+export const density=()=>lod
 export class Skin{
  constructor(){this.p=[];this.col=[];this.ind=[];this.uv=[];this.fx=[]}
  get count(){return this.p.length/3}
@@ -42,7 +43,7 @@ export class Skin{
  }
  // Profiles are ordered from the chin or foot to the crown.
  profile(rows,c,k=0,n=28,sub=2,fn=null){
-  n=max(8,Math.round(n*lod)); sub=max(1,Math.round(sub*lod))
+  n=max(lod<.4?6:8,Math.round(n*lod)); sub=max(1,Math.round(sub*lod))
   let s=(rows.length-1)*sub,r
   return this.grid(n,s,(u,v,i,j)=>{
    if(!i)r=spline(rows,j/sub)
@@ -52,7 +53,7 @@ export class Skin{
   },true)
  }
  oval(x,y,z,rx,ry,rz,c,k=0,n=14,m=9,rotz=0,tilt=0){
-  n=max(7,Math.round(n*lod));m=max(5,Math.round(m*lod))
+  n=max(lod<.4?6:7,Math.round(n*lod));m=max(lod<.4?4:5,Math.round(m*lod))
   let cr=cos(rotz),sr=sin(rotz),ct=cos(tilt),st=sin(tilt)
   return this.grid(n,m,(u,v)=>{
    const b=(v-.5)*(PI-.002),a=u*tau,w=cos(b),X=sin(a)*w*rx,Y=sin(b)*ry,Z=cos(a)*w*rz,R=Y*ct-Z*st
@@ -61,7 +62,10 @@ export class Skin{
  }
  // Tapered, curved, elliptical sweeps. The fifth column sets strand thickness.
  stroke(p,c,k=0,front=[0,0,1],n=10,sub=3){
-  n=max(5,Math.round(n*lod));sub=max(1,Math.round(sub*lod))
+  n=max(lod<.4?4:5,Math.round(n*lod));sub=max(1,Math.round(sub*lod))
+  // A round section can adjoin a flattened one. Interpolate the
+  // second radius continuously rather than sampling an absent value.
+  if(p.some(q=>q.length===5)&&p.some(q=>q.length===4))p=p.map(q=>q.length===4?[...q,q[3]]:q)
   const rows=sub*(p.length-1),r=V(),d=V(),b=V(),a=V(),F=V(...front)
   let w,h
   this.grid(n,rows,(u,v,i,j)=>{
@@ -83,7 +87,7 @@ export class Skin{
  }
  line(p,r,c,k=0,n=7,front=[0,0,1],sub=2){return this.stroke(p.map(a=>[...a,r]),c,k,front,n,sub)}
  hoop(x,y,z,rx,ry,b,c,k=0,n=28,e=8){
-  n=max(12,Math.round(n*lod));e=max(5,Math.round(e*lod))
+  n=max(lod<.4?9:12,Math.round(n*lod));e=max(lod<.4?4:5,Math.round(e*lod))
   return this.grid(n,e,(u,v)=>{
    const r=b*cos(v*tau)
    this.point(x+(rx+r)*cos(u*tau),y+(ry+r)*sin(u*tau),z+b*sin(v*tau),c,k)
@@ -206,6 +210,18 @@ void main(){
    col+=vec3(.094,.138,.165)*smoothstep(.76,1.,band)+vec3(.79,.72,.64)*gleam;
    col+=mix(vec3(.25,.22,.5),vec3(.57,.23,.21),.5+.5*sin(R.x*5.))*smoothstep(.47,.98,edge);
  }
+ if(kind>12.5&&kind<13.5){
+   // The same rolled brass optics catch the blue sky above and warm
+   // earth below. The thin second glint travels when Mio turns her wrist.
+   vec3 r=reflect(-v,n);
+   float stripe=r.y+.31*r.x;
+   vec3 glass=mix(vec3(.145,.205,.33),vec3(.33,.72,.785),smoothstep(-.69,.555,r.y));
+   glass=mix(glass,vec3(.98,.703,.335),.68*(1.-smoothstep(-.72,-.25,r.y)));
+   glass+=vec3(.19,.21,.184)*smoothstep(.07,.57,edge);
+   glass+=vec3(.168,.22,.218)*(1.-smoothstep(.042,.154,abs(stripe-.18)));
+   glass+=vec3(.306,.264,.176)*(1.-smoothstep(.005,.039,abs(stripe+.12)));
+   col=glass+vec3(.6,.55,.46)*pow(max(0.,dot(r,normalize(vec3(-.44,.59,.74)))),22.);
+ }
  if(outline>.0)col=tint*vec3(.39,.26,.32)+vec3(.073,.037,.051);
  if(kind>8.5&&kind<9.5){
    float curves=sin(world.y*7.+world.z*6.)+sin(world.x*6.+world.z*4.)+sin(world.x*4.+world.y*9.);
@@ -218,8 +234,17 @@ void main(){
  col=mix(col,col*vec3(.8,.89,.98),mood);
  gl_FragColor=vec4(mix(col,vec3(.73,.78,.88),fog),1.);
 }`
+// Only the back-facing hull needs the ink pass. Its colour depends
+// on the vertex tint and the distance, never the face or glass shader.
+const outlineFragment=`
+ varying vec3 tint,ray;
+ uniform float haze,mood;
+ void main(){
+   vec3 c=tint*vec3(.39,.26,.32)+vec3(.073,.037,.051);
+   gl_FragColor=vec4(mix(mix(c,c*vec3(.8,.89,.98),mood),vec3(.73,.78,.88),smoothstep(9.,47.,length(ray))*haze),1.);
+ }`
 export function cloth(uniforms,texture=null,border=0){
- return new T.ShaderMaterial({uniforms:{...uniforms,outline:{value:border},decal:{value:texture}},vertexShader:vertex,fragmentShader:fragment,side:border?T.BackSide:T.DoubleSide})
+ return new T.ShaderMaterial({uniforms:{...uniforms,outline:{value:border},decal:{value:texture}},vertexShader:vertex,fragmentShader:border?outlineFragment:fragment,side:border?T.BackSide:T.DoubleSide})
 }
 export function brushes(){
  const u={sun:{value:V(-.49,.76,-.38).normalize()},wind:{value:1},clock:{value:0},foot:{value:V()},trail:{value:V()},haze:{value:.78},mood:{value:0}}
@@ -242,14 +267,14 @@ export function release(root,shared){
  root.traverse(x=>{
   if(x.material){
    bag.add(x.geometry);bag.add(x.material)
-   for(const u of Object.values(x.material.uniforms||{}))if(u.value?.isTexture)bag.add(u.value)
+   for(const u of Object.values(x.material.uniforms||{}))if(u.value?.isTexture&&!u.value.userData.faceLayer)bag.add(u.value)
   }
  })
- if(shared){bag.delete(shared.paint);bag.delete(shared.pen);bag.delete(shared.fine);shared.ink?.forEach(stack=>stack.forEach(tex=>bag.delete(tex)))}
+ if(shared){bag.delete(shared.paint);bag.delete(shared.pen);bag.delete(shared.fine)}
  bag.forEach(x=>x.dispose())
 }
-// Expression frames may be shared by several individuals. They live as long as
-// their scene, including the frames that are not currently bound to a face.
+// Each face frees its stack on final material disposal. Also clean up
+// any partially assembled actors when a whole scene is abandoned.
 export function releaseInk(B){
  B.ink?.forEach(stack=>stack.forEach(tex=>tex.dispose()))
  B.ink?.clear()

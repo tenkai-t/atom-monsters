@@ -4,6 +4,14 @@
 
 元素を仲間にして、配合や地域調査に挑む日本語の一人用RPGです。ログインやビルドは不要です。
 
+## ハクモの足取りとミオの結晶調査　LAB 4.6.0
+
+[結晶の草原で見る](https://tenkai-t.github.io/atom-monsters/#grove)　・　[原画との比較とスマホ向けの計測結果](docs/motion.md)
+
+「1体ずつ」でハクモを選んで「移動」から「待機」に切り替えると、跳ねたあとに耳と胸の毛が遅れて揺れます。「しぐさ」と「休息」では、首の傾きや耳の開き方にも注目してみてください。第1章の白い結晶の鉱床では、ミオがルーペを傾けながら結晶の角を調べます。
+
+スマホで重く感じたら、タイトルの「設定」から「軽量3D」を選べます。標準3Dでも動きが重い状態が続くと、遠景や描画する画素数を調整します。調査でカメラが寄るときは元の解像度に戻ります。
+
 ## 八つの星をつなぐ　LAB 4.5.0
 
 [結晶の草原を3Dで見る](https://tenkai-t.github.io/atom-monsters/#grove)　・　[原画との比較と全8章のプレイ記録](docs/finale.md)　・　[208種の対応表](docs/3d-cast.csv)
@@ -101,6 +109,7 @@ npx playwright install chromium
 node tests/smoke.cjs
 node tests/art.cjs
 node tests/clearing.cjs
+node tests/motion.cjs
 node tests/hill.cjs
 node tests/arena.cjs
 node tests/journey.cjs
@@ -123,7 +132,7 @@ node tests/upgrade.cjs "$previous"
 
 ```sh
 recent=$(mktemp -d)
-git archive 049688e18dd07820a9f3179a3b3347ed2ee385e4 | tar -x -C "$recent"
+git archive 3ad476aad232e2df8335327f123918fae6e7468a | tar -x -C "$recent"
 CAMPAIGN=1 node tests/run.cjs "$previous" "$recent"
 FINE=1 node tests/framing.cjs
 ```

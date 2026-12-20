@@ -1,10 +1,10 @@
 // Rendering adapter. All gameplay, collisions, party and survey state remain in engine.js.
-import {T,V,PI,detail,tau,mix,sat,ease,smooth,abs,sin,cos,atan2,max,min,angle,seeded,plane,contact,Skin,joint,brushes,release,releaseInk} from './sculpt.js?v=450'
-import {world,X,Z,elevation,spot,path,unit} from './meadow.js?v=450'
-import {animal,scaleFor,flying} from './creatures.js?v=450'
-import {wildlife} from './wildlife.js?v=450'
-import {mio} from './mio.js?v=450'
-import {nemu} from './nemu.js?v=450'
+import {T,V,PI,detail,tau,mix,sat,ease,smooth,abs,sin,cos,atan2,max,min,angle,seeded,plane,contact,Skin,joint,brushes,release,releaseInk} from './sculpt.js?v=460'
+import {world,X,Z,elevation,spot,path,unit} from './meadow.js?v=460'
+import {animal,scaleFor,flying} from './creatures.js?v=460'
+import {wildlife} from './wildlife.js?v=460'
+import {mio} from './mio.js?v=460'
+import {nemu} from './nemu.js?v=460'
 
 export function sky(root,B,img){
  const tex=new T.Texture(img);tex.needsUpdate=true
@@ -16,7 +16,7 @@ export function sky(root,B,img){
   vec3 c=texture2D(sky,clamp(p,.001,.999)).rgb;
   gl_FragColor=vec4(mix(c*skyWash,vec3(.38,.49,.63),mood*.36),1.);
  }`,'varying vec2 st;void main(){st=uv;gl_Position=vec4(position.xy,.99999,1.);}',false)
- m.frustumCulled=false;m.renderOrder=-99;m.material.depthWrite=false
+ m.frustumCulled=false;m.renderOrder=90;m.material.depthWrite=false
  return u
 }
 export function fireflies(root,B,light){
@@ -105,7 +105,7 @@ export function create(canvas,gl,img,light,zone=null,rg=0){
   if(slow>=8&&pressure<2){pressure++;slow=fast=0}
   if(fast>=90&&pressure){pressure--;fast=slow=0}
  }
- let lensX=0,lensZ=0,run=0,phase=0,idle=0,heading=0,passed=false
+ let lensX=0,lensZ=0,run=0,brake=0,phase=0,idle=0,heading=0,passed=false
  let frame=0,stageTime=0,prev=0,width=0,height=0,inspect=0,kneel=0,surveyTime=0,smile=0,active=false
  let yaw=0,baseYaw=.96,host=null,stamps=[],lost=false
  const orient=(x,z,found)=>found?0:rg?atan2(x-sx,z-sz)*.938:baseYaw*smooth(-6.,2.,z)*smooth(13.9,8.93,x)
@@ -121,7 +121,7 @@ export function create(canvas,gl,img,light,zone=null,rg=0){
    last.set(X(G.px),0,Z(G.py));lensX=last.x;lensZ=last.z
    if(!exact)yaw=orient(last.x,last.z,researchState().found[first.id])
    if(!exact){facing.set(0,0,0);turnTo.set(0,0,0);heading=atan2(sx-lensX,sz-lensZ);inspect=kneel=smile=0}
-   idle=.51;u.trail.value.copy(last);phase=run=0
+   idle=.51;u.trail.value.copy(last);phase=run=brake=0
    active=false;canvas.style.filter=''
    marks.replaceChildren();stamps=[]
    for(let i=0;i<G.chs.length;i++)if(!list[i])list[i]=boxes(B,scene)
@@ -141,11 +141,12 @@ export function create(canvas,gl,img,light,zone=null,rg=0){
  function label(i,x,z,h,visible,limit){
    const el=stamps[i]
    if(!el)return
+   if(!visible){if(!el.hidden)el.hidden=true;return}
    vec.set(x,elevation(x,z)+h,z)
    const d=vec.distanceTo(camera.position)
    vec.project(camera)
    const ok=visible&&d<limit&&abs(vec.x)<1.09&&abs(vec.y)<1.1&&abs(vec.z)<1
-   el.hidden=!ok
+   if(el.hidden===ok)el.hidden=!ok
    if(ok){
     const x=(vec.x*.5+.5)*width,y=(.5-vec.y*.5)*height
     el.style.transform='translate3d('+x.toFixed(1)+'px,'+y.toFixed(1)+'px,0) translate(-50%,-100%) scale('+min(1.095,max(.64,6.8/d)).toFixed(2)+')'
@@ -171,12 +172,13 @@ export function create(canvas,gl,img,light,zone=null,rg=0){
   const calm=music.reduce,found=!!researchState().found[first.id]
   sample(t-prev)
   const reduce=pressure===2&&!active&&inspect<.05
-  const budget=reduce?(light?229000:614000):(light?382000:1160000)
+  // Cap the offscreen pixels on sustained slow frames. Restore the
+  // full budget immediately when the camera moves in for a close-up.
+  const budget=reduce?(light?190000:452000):(light?382000:1160000)
   const pixelRatio=min(window.devicePixelRatio||1,light?1.16:2,Math.sqrt(budget/(w*h)))
   if(w!==width||h!==height||ratio!==pixelRatio){
     width=w;height=h;camera.aspect=w/h
-    renderer.setPixelRatio(ratio=pixelRatio)
-    renderer.setSize(w,h,false);camera.updateProjectionMatrix()
+    renderer.setDrawingBufferSize(w,h,ratio=pixelRatio);camera.updateProjectionMatrix()
   }
   const dt=prev?min(.105,(t-prev)/1000):.017
   prev=t
@@ -195,17 +197,30 @@ export function create(canvas,gl,img,light,zone=null,rg=0){
   if(!gateAction.hidden)gateAction.style.bottom=(22+($('fabDock10')?.offsetHeight||0))+'px'
   const x=X(G.px),z=Z(G.py),d=Math.hypot(x-sx,z-sz),dx=x-last.x,dz=z-last.z,travel=Math.hypot(dx,dz)
   last.set(x,0,z)
-  if(travel>.00005&&travel<1.48&&!active){
+  const stride=(G.fast?2.93:2.06)*(leader==='K'?1.18:leader==='Fe'?1.21:1)
+  const moving=travel>.00005&&travel<1.48&&!active
+  if(moving){
    idle=0;const before=phase
-   phase=(phase+travel/((G.fast?2.93:2.06)*(leader==='K'?1.18:leader==='Fe'?1.21:1)))%1
+   phase=(phase+travel/stride)%1
    if(!flying(leader)&&(before<.748&&phase>=.748||phase<before&&before<.748)){
     const wet=CT.pd.some(p=>((G.px-p.x)/p.rx)**2+((G.py-p.y)/p.ry)**2<1)
     audio(wet?'water':land.road(x,z)>.62?'grass':'step')
    }
    turnTo.set(dx,0,dz).normalize()
   }else idle+=dt
-  run=ease(run,idle<.04?1:0,20,dt)
-  if(idle>.05)phase=mix(phase,1,min(1,dt*12))
+  const hop=leader==='H'||leader==='H2'
+  if(hop){
+    // Finish the current leap when the finger lifts. Visual settling
+    // never integrates additional travel into the player's coordinates.
+    if(!moving&&run>.015&&phase>.147&&phase<.81)phase=min(.81,phase+dt*3.86)
+    const settle=!moving&&phase>=.72&&phase<=.995
+    brake=ease(brake,settle&&!calm?run:0,settle?24:11,dt)
+    run=ease(run,moving?1:0,moving?17:phase>.147&&phase<.74?6.6:18,dt)
+    if(!moving&&run<.012){phase=0;run=0}
+  }else{
+    run=ease(run,idle<.04?1:0,20,dt)
+    if(idle>.05)phase=mix(phase,1,min(1,dt*12))
+  }
   let desired=idle<.22?atan2(turnTo.x,turnTo.z):d<3.36?atan2(sx-x,sz-z):idle>1.53?yaw-.42:heading
   if(active)desired=leader==='H2'?-.564:atan2(-1,.79)
   const delta=angle(heading,desired)
@@ -230,7 +245,9 @@ export function create(canvas,gl,img,light,zone=null,rg=0){
   if(active&&!calm&&blend<1)pt.y+=.135*sin(blend*PI)
   hero.root.position.copy(pt);hero.root.rotation.y=heading
   const lean=smooth(4.25,1.5,d)
-  hero.animate({time,phase,run,wind,calm,back:smooth(.04,-.92,cos(heading-yaw)),offer:smile,turn:max(-1,min(1,delta))*.36,notice:lean*(1-smile*.7),look:active?-.16:min(.47,max(-.47,delta)),joy:max(smile,idle>1.68&&d>4?.69:0)})
+  const hscale=(.826+.102*inspect)*.967*scaleFor(leader)*(1-(leader==='H'?0:leader==='Au'||leader==='O2'?.238:leader==='H2'?.137:.083)*inspect)
+  hero.root.scale.setScalar(hscale)
+  hero.animate({time,phase,run,wind,calm,brake,strideLength:stride/hscale,study:rg?0:smile,back:smooth(.04,-.92,cos(heading-yaw)),offer:smile,turn:max(-1,min(1,delta))*.36,notice:lean*(1-smile*.7),look:active?-.16:min(.47,max(-.47,delta)),joy:max(smile,idle>1.68&&d>4?.69:0)})
   // Personal shadows are oriented along the grade at the point of contact.
   const normal=V(elevation(pt.x-.21,pt.z)-elevation(pt.x+.21,pt.z),.42,elevation(pt.x,pt.z-.21)-elevation(pt.x,pt.z+.21)).normalize()
   const up=V(0,1,0)
@@ -246,13 +263,11 @@ export function create(canvas,gl,img,light,zone=null,rg=0){
   guide.root.rotation.y=rg?.863-.213*inspect:1.03-.16*inspect
   guide.root.visible=d<18&&(active||Math.hypot(x-sx+1.24,z-sz+.32)>.56)
   bot.root.visible=d<19
-  guide.animate({time,stage:active?st:-1,wind,calm,lean:kneel,notice:active?smooth(.12,1.7,st):.24*lean,joy:smile})
+  if(guide.root.visible)guide.animate({time,stage:active?st:-1,wind,calm,lean:kneel,notice:active?smooth(.12,1.7,st):.24*lean,joy:smile})
   bot.root.position.set(sx-1.914+.048*sin(time*2)+(rg?1.629:.469)*kneel,sy+3.683+(rg&&[1,4,6,7].includes(rg)?.839:0)-.631*kneel+.031*wind*sin(time*2.14),sz+.201+.026*kneel)
   bot.root.scale.setScalar(1.045-.174*inspect)
   bot.root.rotation.y=.751-.091*smile
-  bot.animate({time,notice:lean,calm,joy:smile})
-  const hscale=.826+.102*inspect
-  hero.root.scale.setScalar(hscale*.967*scaleFor(leader)*(1-(leader==='H'?0:leader==='Au'||leader==='O2'?.238:leader==='H2'?.137:.083)*inspect))
+  if(bot.root.visible)bot.animate({time,notice:lean,calm,joy:smile})
   land.update({time,dt,calm,found,stage:active?st:-1})
   land.lab.visible=Math.hypot(x-X(360),z-Z(910))>3.6&&!(z<Z(910)&&Math.hypot(x-X(360),z-Z(910))<10.6)
   list.forEach(({box,lid},j)=>{

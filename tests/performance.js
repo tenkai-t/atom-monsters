@@ -4,11 +4,12 @@ const {chromium}=require('playwright')
 const url=new URL(process.argv[2]||'http://127.0.0.1:8127/atom-monsters/')
 if(!['localhost','127.0.0.1'].includes(url.hostname))throw Error('Use a local copy for timing')
 ;(async()=>{
+ const dpr=Number(process.env.PIXEL_RATIO||1)
  const b=await chromium.launch({executablePath:process.env.CHROMIUM_PATH,
   args:['--enable-unsafe-swiftshader','--enable-precise-memory-info']})
  try{
   for(const mode of ['high','low']){
-   const p=await b.newPage({viewport:{width:390,height:844},serviceWorkers:'block',isMobile:true,hasTouch:true})
+   const p=await b.newPage({viewport:{width:390,height:844},deviceScaleFactor:dpr,serviceWorkers:'block',isMobile:true,hasTouch:true})
    p.on('pageerror',e=>console.error(e.message))
    await p.addInitScript(m=>{
     let seed=309
@@ -28,7 +29,8 @@ if(!['localhost','127.0.0.1'].includes(url.hostname))throw Error('Use a local co
     K.d=1
     for(let i=0;i<51;i++)stamps.push(await raf())
     K.d=0
-    return {mode,first,position:[G.px,G.py],control,start,ready,field:ready-start,
+    const aa=!!document.querySelector('.grassWindow')?.getContext('webgl2')?.getContextAttributes().antialias
+    return {mode,dpr:devicePixelRatio,aa,first,position:[G.px,G.py],control,start,ready,field:ready-start,
      bytes:performance.getEntriesByType('resource').reduce((s,e)=>s+e.transferSize,0),
      fps:50000/(stamps.at(-1)-stamps[0]),p95:stamps.slice(1).map((q,i)=>q-stamps[i]).sort((a,b)=>b-a)[2],
      pre,end:performance.memory.usedJSHeapSize,stats:trailView.stats}

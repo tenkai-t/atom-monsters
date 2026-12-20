@@ -1,4 +1,4 @@
-import {PI,tau,sin,cos,sat,smooth,joint,max,min,abs,tint,Skin,part,cream,white,fade,two,star,quill,visage,velvet,gem,whorl,gold,rose,coal,ink,frost,sky,leaf,fan,bead,fork,saturn,petalCrown} from './ornaments.js?v=450'
+import {PI,tau,sin,cos,sat,smooth,joint,max,min,abs,tint,Skin,part,cream,white,fade,two,star,quill,visage,velvet,gem,whorl,gold,rose,coal,ink,frost,sky,leaf,fan,bead,fork,saturn,petalCrown} from './ornaments.js?v=460'
 const spectrum=[0xff6a50,0xffc038,0xffdf57,0x79e694,0x77c8ff,0x9078eb,0xf08adc]
 export function swimmer(o){
  const {id,rig,body,pivot,add,on,c,q}=o

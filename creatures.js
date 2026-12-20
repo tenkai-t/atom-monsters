@@ -1,9 +1,9 @@
-import {companion} from './bestiary.js?v=450'
-import {joint,Skin,PI,tau,sin,cos,min,max} from './sculpt.js?v=450'
-import {hakumo} from './hakumo.js?v=450'
-import {upright} from './glider.js?v=450'
-import {walker} from './pride.js?v=450'
-import {bird} from './wings.js?v=450'
+import {companion} from './bestiary.js?v=460'
+import {joint,Skin,PI,tau,sin,cos,min,max} from './sculpt.js?v=460'
+import {hakumo} from './hakumo.js?v=460'
+import {upright} from './glider.js?v=460'
+import {walker} from './pride.js?v=460'
+import {bird} from './wings.js?v=460'
 
 function pair(B,rabbits){
  const root=joint(),a=rabbits?hakumo(B):bird(B,'O'),b=rabbits?hakumo(B):bird(B,'O')
@@ -15,12 +15,16 @@ function pair(B,rabbits){
  root.add(a.root,b.root)
  const animate=o=>{
   const {time:t,run:v=0,phase:p=0,joy:j=0,rest=0}=o
+  const size=rabbits?.688:.664,planted=rabbits&&o.strideLength>0
+  // In the field the partners cover the same distance as the leader.
+  // Use each body's scale and keep their stagger fixed during contact.
+  const strideLength=planted?o.strideLength/size:o.strideLength
   for(let i=0;i<2;i++){
    const d=i*2-1,m=i===0?a:b
-   m.root.scale.setScalar(rabbits?.688:.664)
-   m.root.position.set(d*(rabbits?.495:.469),i*.057*(rabbits?0:v),d*(.08+.096*v*sin(tau*p)))
+   m.root.scale.setScalar(size)
+   m.root.position.set(d*(rabbits?.495:.469),i*.057*(rabbits?0:v),d*(planted?.08:.08+.096*v*sin(tau*p)))
    m.root.rotation.y=-d*((rabbits?.19:.44)*(1-v)+.216*j+.213*rest)
-   m.animate({...o,pairSide:d,time:t+i*(rabbits?.146:.243),phase:(p+i*(rabbits?.027:.361))%1,look:-d*.226*(1-v),notice:j*.214+(o.notice||0)})
+   m.animate({...o,strideLength,pairSide:d,time:t+i*(rabbits?.146:.243),phase:(p+i*(rabbits?.027:.361))%1,look:-d*.226*(1-v),notice:j*.214+(o.notice||0)})
    m.neck.rotation.z+=d*.125*(1-v)
   }
   ring.position.y=1.33+.041*sin(t*3)+.195*v*max(0,sin((p-.14)*PI/.62))

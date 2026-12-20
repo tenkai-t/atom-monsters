@@ -1,11 +1,11 @@
 // The overlook is staged independently from the playable map. No discovery,
 // encounter or party state is touched when opening the illustrated cover.
-import {T,V,PI,tau,joint,Skin,seeded,contact,plane,detail,brushes,sat,smooth,tint,sin,cos,abs,max,min,mix,ease,release,releaseInk} from './sculpt.js?v=450'
-import {sky,glint} from './clearing.js?v=450'
-import {mio} from './mio.js?v=450'
-import {nemu} from './nemu.js?v=450'
-import {animal,scaleFor} from './creatures.js?v=450'
-import {stones,tower,flower,groundFS} from './meadow.js?v=450'
+import {T,V,PI,tau,joint,Skin,seeded,contact,plane,detail,brushes,sat,smooth,tint,sin,cos,abs,max,min,mix,ease,release,releaseInk} from './sculpt.js?v=460'
+import {sky,glint} from './clearing.js?v=460'
+import {mio} from './mio.js?v=460'
+import {nemu} from './nemu.js?v=460'
+import {animal,scaleFor} from './creatures.js?v=460'
+import {stones,tower,flower,groundFS} from './meadow.js?v=460'
 const rise=(x,z)=>Math.exp(-x*x-z*z)
 function summit(x,z){
  const height=2.47*rise((x-3.95)/3.91,(z+7.42)/3.73)+2.64*rise((x+5.47)/3.53,(z+8.42)/4.51)
@@ -78,8 +78,14 @@ export function portrait(canvas,gl,img,low){
  detail(low?.49:.78)
  B.faceSize=low?384:640
  const stage=joint(scene),land=glade(scene,B,low),team=joint(stage),solo=joint(stage)
- const m=mio(B),n=nemu(B),h=animal(B,'H'),l=animal(B,'Li'),g=animal(B,'Na',true)
- team.add(m.root,n.root,h.root,l.root,g.root)
+ // A direct link to a species does not need the five cover rigs.
+ let m,n,h,l,g
+ function prepareCover(){
+  if(m)return
+  detail(low?.49:.78)
+  m=mio(B);n=nemu(B);h=animal(B,'H');l=animal(B,'Li');g=animal(B,'Na',true)
+  team.add(m.root,n.root,h.root,l.root,g.root)
+ }
  const twinkle=glint(team,0,0,0,.597)
  u.foot.value.set(-800,0,100);u.trail.value.copy(u.foot.value)
  const ring=joint(solo),circle=new Skin()
@@ -98,8 +104,7 @@ export function portrait(canvas,gl,img,low){
    if(width<1||height<1)return
    if(w!==width||b!==height){
     w=width;b=height
-    renderer.setPixelRatio(min(devicePixelRatio||1,low?1.23:2.3,Math.sqrt((low?475000:1540000)/(w*b))))
-    renderer.setSize(w,b,false)
+    renderer.setDrawingBufferSize(w,b,min(devicePixelRatio||1,low?1.23:2.3,Math.sqrt((low?475000:1540000)/(w*b))))
    }
    const W=w/b,k=smooth(1.42,.702,W),id=state.id
    land.watch.visible=k<.37
@@ -110,6 +115,7 @@ export function portrait(canvas,gl,img,low){
    team.visible=!id;land.perch.visible=land.front.visible=!id;solo.visible=!!id
    let distance=0,targetY=0,eyeY=0,slide=0
    if(!id){
+    prepareCover()
     cam.fov=33
     distance=max(7.79,11.067/W-.969*k)
     const speed=calm?0:1
@@ -148,6 +154,7 @@ export function portrait(canvas,gl,img,low){
     if(key!==lastKey){
       if(model){solo.remove(model.root);release(model.root,B)}
       speed=state.action==='walk'?1:0;settle=state.action==='rest'?1:0;clock=0
+      detail(low?.49:.78)
       lastKey=key;model=animal(B,id,state.guard);solo.add(model.root)
     }
     const a=state.action,gesture=a==='greet'?time%3.22:-1

@@ -1,4 +1,4 @@
-import {T,V,PI,tau,sin,cos,mix,max,min,floor,sat,abs,smooth,tint,seeded,plane,contact,Skin,joint,rgb} from './sculpt.js?v=450'
+import {T,V,PI,tau,sin,cos,mix,max,min,floor,sat,abs,smooth,tint,seeded,plane,contact,Skin,joint,rgb} from './sculpt.js?v=460'
 export const unit=24
 const R=seeded(42246),gold=0xffc856,navy=0x294060
 export const X=x=>(x-145)/unit,Z=y=>(y-710)/unit
@@ -118,20 +118,21 @@ export function flower(s,x,y,z,h,shade,w=1){
  for(let i=0;i<6;i++)s.point(X+cos(i*tau/6)*r*.291,Y+.021+sin(i*tau/6)*r*.266,Z+.015,0xffbd32,7,0,0,f)
  s.ind.push(j,j+1,j+2,j,j+2,j+3,j,j+3,j+4,j,j+4,j+5)
 }
-// Write the many small grass and petal faces straight into GPU-ready
-// attributes. Foliage has no UVs. Keep generation order and wind weights.
+// One RGB and one wind weight per vertex, packed into four bytes.
+// The curved ground is unchanged. Each plant keeps its old random seed,
+// tip position and response to the player walking through it.
 function foliage(capacity){
- let xyz=new Float32Array(3*capacity),ink=new Float32Array(3*capacity),fx=new Float32Array(2*capacity)
+ let xyz=new Float32Array(3*capacity),rgba=new Uint8Array(4*capacity)
  let faces=new Uint32Array(2*capacity),n=0,f=0
  function grow(a){const b=new a.constructor(2*a.length);b.set(a);return b}
  return {
   get count(){return n},
   point(x,y,z,colour,mode,u,v,w=0){
-   if(n*3===xyz.length){xyz=grow(xyz);ink=grow(ink);fx=grow(fx)}
-   const a=rgb(colour),i=n*3
+   if(n*3===xyz.length){xyz=grow(xyz);rgba=grow(rgba)}
+   const c=rgb(colour),i=n*3,k=n*4
    xyz[i]=x;xyz[i+1]=y;xyz[i+2]=z
-   ink[i]=a[0];ink[i+1]=a[1];ink[i+2]=a[2]
-   fx[2*n]=mode;fx[2*n+1]=w;n++
+   rgba[k]=c[0]*255+.5;rgba[k+1]=c[1]*255+.5;rgba[k+2]=c[2]*255+.5
+   rgba[k+3]=min(255,w*127.5+.5);n++
   },
   ind:{push(...args){
    if(f+args.length>faces.length)faces=grow(faces)
@@ -140,34 +141,39 @@ function foliage(capacity){
   put(root,mat){
    const g=new T.BufferGeometry()
    g.setAttribute('position',new T.BufferAttribute(xyz.subarray(0,3*n),3))
-   g.setAttribute('ink',new T.BufferAttribute(ink.subarray(0,3*n),3))
-   g.setAttribute('fx',new T.BufferAttribute(fx.subarray(0,2*n),2))
-   g.setIndex(new T.BufferAttribute(faces.slice(0,f),1))
-   g.computeVertexNormals()
+   g.setAttribute('leaf',new T.BufferAttribute(rgba.subarray(0,4*n),4,true))
+   const order=faces.subarray(0,f)
+   g.setIndex(new T.BufferAttribute(n<65535?new Uint16Array(order):order.slice(),1))
    const mesh=new T.Mesh(g,mat);root.add(mesh);return mesh
   }
  }
 }
 function plots(root,B,light,path,pal){
  const rnd=seeded(3279),blades=foliage(light?80000:220000),flowers=foliage(light?32000:88000)
- const mat=B.paint.clone()
- mat.uniforms={...B.paint.uniforms,reach:{value:32}}
- mat.vertexShader=mat.vertexShader.replace('void main(){','uniform float reach;void main(){')
-  .replace('world=wp.xyz;',`float fade=smoothstep(reach-6.,reach-1.5,distance(cameraPosition,wp.xyz));
-   wp.y-=.84*fade;world=wp.xyz;`)
- // The meadow needs only the two-sided foliage pass, with no glass,
- // clothing or facial textures. Match the original leaf lighting.
- mat.fragmentShader=`varying vec3 tint,norm,ray;
- uniform vec3 sun;
- uniform float haze,mood;
+ const mat=new T.ShaderMaterial({uniforms:{...B.u,reach:{value:32}},side:T.DoubleSide,
+ vertexShader:`
+ attribute vec4 leaf;
+ uniform float clock,wind,haze,mood,reach;
+ uniform vec3 foot,trail;
+ varying vec3 paint;
  void main(){
-  vec3 n=normalize(norm)*(gl_FrontFacing?1.:-1.);
-  float l=dot(n,sun),edge=1.-max(0.,dot(n,normalize(ray)));
-  float f=.22+.34*smoothstep(-.42,-.32,l)+.24*smoothstep(-.02,.04,l)+.18*smoothstep(.56,.75,l)+l*.09;
-  vec3 c=tint*(.9+.1*f)+.05*smoothstep(.5,.93,edge)*smoothstep(-.6,.55,l);
-  gl_FragColor=vec4(mix(mix(c,c*vec3(.8,.89,.98),mood),vec3(.73,.78,.88),smoothstep(9.,47.,length(ray))*haze),1.);
- }`
-
+  vec3 p=position;
+  float weight=2.*leaf.a;
+  float wave=sin(dot(p.xz,vec2(1.3,.8))-clock*2.1)+.5*sin(dot(p.xz,vec2(3.8,-2.4))-clock*3.3);
+  p.xz+=vec2(.065,.02)*weight*wind*(.7+wave);
+  vec2 r=p.xz-foot.xz,h=trail.xz-foot.xz;
+  vec2 j=r-h*clamp(dot(r,h)/max(.0001,dot(h,h)),0.,1.);
+  float press=(1.-smoothstep(0.,.84,length(j)))*weight;
+  p.xz+=j*1.5*press;
+  p.y-=press*.12;
+  float dist=distance(cameraPosition,p);
+  p.y-=.84*smoothstep(reach-6.,reach-1.5,dist);
+  vec3 c=leaf.rgb*(.938+.042*min(1.,weight))+.025*max(0.,wave)*weight;
+  paint=mix(mix(c,c*vec3(.8,.89,.98),mood),vec3(.73,.78,.88),smoothstep(9.,47.,dist)*haze);
+  gl_Position=projectionMatrix*modelViewMatrix*vec4(p,1.);
+ }`,
+ fragmentShader:`varying vec3 paint;
+ void main(){gl_FragColor=vec4(paint,1.);}`})
  for(let cx=-2;cx<=3;cx++)for(let cz=-5;cz<=1;cz++){
    const s=blades
    const byMine=Math.abs(cx+.5)<1.6&&Math.abs(cz+.5)<1.6
@@ -213,7 +219,7 @@ export function stones(s,x,y,z,r,h,mode=0){
    s.point(x+f*r*w,y+h*[-.26,.34,.83+.144*f,1][j],z+.89*cos(a)*r*w,mode===2?tint(c,0xa07d5e,(1-v)*.66):j<2?tint(c,0x313457,1-v):mode===1?tint(c,0xc2b5b8,u):tint(0x6c8541,0xb3be56,u))
  },true)
 }
-function trees(root,B,data){
+function trees(root,B,data,cull){
  const bushes=new Skin(),rocks=new Skin(),R=seeded(9725),occluders=[]
  for(let i=0;i<710;i++){
    const x=R()*31-7,z=R()*41-30,d=path(x,z)
@@ -240,7 +246,8 @@ function trees(root,B,data){
    if((x>-6&&x<12&&z<-17)||(x>-7&&x<24&&z>-30&&z<12)||x<-.92&&z<3.53&&z>-22)continue
    trunk(bushes,x,elevation(x,z),z,.52+.96*R())
  }
- rocks.put(root,B.paint);bushes.put(root,B.paint);return occluders
+ cull.push(tiles(rocks.put(root,B.paint),3.6),tiles(bushes.put(root,B.paint),6))
+ return occluders
 }
 function trunk(s,x,y,z,r){
  s.stroke([[x,y-.3,z,.363*r],[x+.09*r,y+1.2*r,z,.19*r],[x-.18*r,y+2.54*r,z,.146*r],[x-.24*r,y+3.3*r,z,.015]],0x5a4346,0,[0,0,1],7,2)
@@ -283,12 +290,14 @@ export function world(root,B,data,light,zone,rg=0){
  const px=i=>X(points[i].x),pz=i=>Z(points[i].y)
  const ground=floorPaint(root,B,light,road,pal),plants=plots(root,B,light,road,pal)
  const clip=new T.Frustum(),matrix=new T.Matrix4()
+ const terrainBatches=[]
  let range=light?19:29
  function prune(camera,pressure,dt){
   const target=(light?19:29)-pressure*(light?2.2:5.5)
   range+=max(-dt*6,min(dt*6,target-range))
   clip.setFromProjectionMatrix(matrix.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse))
   ground(clip,camera.position,range)
+  for(const clipTile of terrainBatches)clipTile(clip,camera.position,range)
   plants(clip,camera.position,range)
  }
  if(!rg){
@@ -310,7 +319,7 @@ export function world(root,B,data,light,zone,rg=0){
  }
  const mine=feature(px(0),pz(0),1.28,1.31,points[0].id),S=new Skin()
  const area=zone?.district(root,B,data,light,rg,mine,archive)
- const occluders=area?.occluders||trees(root,B,data)
+ const occluders=area?.occluders||trees(root,B,data,terrainBatches)
  let crystal
  if(!rg){
  contact(mine,0,.025,0,1.371,1.257,.5)

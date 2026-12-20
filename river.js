@@ -1,9 +1,9 @@
 // Shared hillside, pond and optical effects for the battles and the nursery.
 // Only placement within the illustration uses the local pseudo-random stream.
-import {T,V,Skin,joint,plane,seeded,tint,sat,smooth,sin,cos,PI,tau,abs,max,min,mix,detail,brushes,release,releaseInk} from './sculpt.js?v=450'
-import {sky} from './clearing.js?v=450'
-import {flower,stones,tower,groundFS} from './meadow.js?v=450'
-import {animal} from './creatures.js?v=450'
+import {T,V,Skin,joint,plane,seeded,tint,sat,smooth,sin,cos,PI,tau,abs,max,min,mix,detail,brushes,release,releaseInk} from './sculpt.js?v=460'
+import {sky} from './clearing.js?v=460'
+import {flower,stones,tower,groundFS} from './meadow.js?v=460'
+import {animal} from './creatures.js?v=460'
 
 export function frame(canvas,gl,img,low){
  const renderer=new T.WebGLRenderer({canvas,context:gl,antialias:!low,alpha:false})
@@ -17,8 +17,7 @@ export function frame(canvas,gl,img,low){
   if(!width||!height)return 0
   if(w!==width||h!==height){
    w=width;h=height
-   renderer.setPixelRatio(min(devicePixelRatio||1,low?1.12:2.25,Math.sqrt((low?321000:1050000)/(w*h))))
-   renderer.setSize(w,h,false)
+   renderer.setDrawingBufferSize(w,h,min(devicePixelRatio||1,low?1.12:2.25,Math.sqrt((low?321000:1050000)/(w*h))))
   }
   return w/h
  }

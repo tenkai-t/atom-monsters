@@ -91,14 +91,17 @@ window.trailView=(()=>{
    if(!initial){
     const picture=new Image()
     picture.src='./assets/dawn.webp'
-    initial=Promise.all([import('./clearing.js?v=450'),picture.decode().then(()=>picture)])
+    initial=Promise.all([import('./clearing.js?v=460'),picture.decode().then(()=>picture)])
    }
-   Promise.all([initial,rg?import('./zones.js?v=450'):null,modelsReady]).then(([[mod,picture],zone])=>{
+   Promise.all([initial,rg?import('./zones.js?v=460'):null,modelsReady]).then(([[mod,picture],zone])=>{
     if(!valid())return
     const canvas=document.createElement('canvas')
     canvas.className='grassWindow';canvas.setAttribute('aria-label','結晶の草原を歩くハクモ')
     const light=mode==='low'
-    const gl=canvas.getContext('webgl2',{antialias:!light,alpha:false,powerPreference:light?'low-power':'high-performance'})
+    // High-density phones already sample several pixels per CSS pixel.
+    // Avoid a second multisample colour and depth buffer on small screens.
+    const dense=window.devicePixelRatio>=1.75&&matchMedia('(pointer:coarse)').matches&&innerWidth<=600
+    const gl=canvas.getContext('webgl2',{antialias:!light&&!dense,alpha:false,powerPreference:light?'low-power':'high-performance'})
     if(!gl)throw Error('WebGL 2 unavailable')
     canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();if(stage?.canvas===canvas)fallback(new Error('context lost'))})
     stage=mod.create(canvas,gl,picture,light,zone,rg);connect()

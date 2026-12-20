@@ -1,9 +1,9 @@
 // A flying squirrel, a kangaroo and an otter. The forearms and the object
 // they carry are on the same shoulder axis so palms stay against the cube.
-import {Skin,joint,tau,PI,sat,smooth,mix,tint,sin,cos,abs,max} from './sculpt.js?v=450'
-import {gem} from './meadow.js?v=450'
-import {longEar} from './hakumo.js?v=450'
-import {two,cream,white,steel,amber,red,mask,pinna,plume,jewel,toes,footShadow,fade} from './plumage.js?v=450'
+import {Skin,joint,tau,PI,sat,smooth,mix,tint,sin,cos,abs,max} from './sculpt.js?v=460'
+import {gem} from './meadow.js?v=460'
+import {longEar} from './hakumo.js?v=460'
+import {two,cream,white,steel,amber,red,mask,pinna,plume,jewel,toes,footShadow,fade} from './plumage.js?v=460'
 function flameTail(parent,B){
  const tail=joint(parent,0,-.175,-.328),tufts=[]
  const stem=new Skin()

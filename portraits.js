@@ -1,6 +1,6 @@
 // Ink and iris layers are painted directly in a curved face's parameter space.
 // The three eyelid states share the same skin and markings.
-import {T,PI,tau,sin,cos,abs,max,min,sat,cloth,Skin} from './sculpt.js?v=450'
+import {T,PI,tau,sin,cos,abs,max,min,sat,cloth,Skin} from './sculpt.js?v=460'
 function irisArt(style,closed,mouth,size=768){
  const bill=style.startsWith('bill-'),smoothFace=style.startsWith('fin-')
  if(smoothFace)style=style.slice(4)
@@ -103,6 +103,9 @@ export function face(parent,B,shape,id,top,bottom,col,n=56){
  const bank=B.ink||(B.ink=new Map())
  if(!bank.has(id))bank.set(id,[])
  const stack=bank.get(id)
+ // Twins and simultaneous wild encounters can share one set of eyes.
+ // Dropping a preview must never detach a canvas that another actor uses.
+ stack.users=(stack.users||0)+1
  S.profile(shape,col,3,n,4,(s,x,y,z,a,v)=>{
    const theta=a>PI?a-tau:a
    // Leave the seam at the back unpainted.
@@ -110,13 +113,26 @@ export function face(parent,B,shape,id,top,bottom,col,n=56){
    s.point(x,y,z,typeof col==='function'?col(theta,y,v):col,3,.5+theta/(wrap*2),front?(y-bottom)/(top-bottom):2)
  })
  const mat=cloth(B.u)
+ mat.addEventListener('dispose',function free(){
+   mat.removeEventListener('dispose',free)
+   if(--stack.users||bank.get(id)!==stack)return
+   bank.delete(id)
+   stack.forEach(tex=>{
+     tex.dispose()
+     tex.image.width=tex.image.height=1
+   })
+   stack.length=0
+ })
  S.put(parent,mat,B.fine)
  let prev=-1
  function set(blink,smile){
    const key=(blink>0.75?2:blink>.16?1:0)+(Number(smile)||0)*3
    if(key===prev)return
    prev=key
-   if(!stack[key])stack[key]=new T.CanvasTexture(irisArt(id,key%3,smile,B.faceSize))
+   if(!stack[key]){
+     stack[key]=new T.CanvasTexture(irisArt(id,key%3,smile,B.faceSize))
+     stack[key].userData.faceLayer=true
+   }
    mat.uniforms.decal.value=stack[key]
  }
  set(0,false);return set
