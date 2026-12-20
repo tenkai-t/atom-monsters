@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="ja">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>仲間の見くらべ図鑑 | アトムモンスターズ</title>
+<link rel="icon" href="../assets/atom-icon-v1.svg" type="image/svg+xml">
+<style>
+*{box-sizing:border-box}
+:root{--sea:#0e5b59;--ink:#173e41;--mist:#e3eee8;--line:#cbdbd3;--paper:#fffdf7}
+body{margin:0;background:linear-gradient(168deg,#e5f0ec,#f8f5e9 51%,#faf7eb) fixed;color:var(--ink);font:16px/1.55 system-ui,"Hiragino Sans",sans-serif}
+main{width:min(798px,100%);margin:auto;padding:20px clamp(12px,3vw,28px) 38px}
+header,nav,form,footer,.tools,.titles{display:flex;align-items:center;justify-content:space-between;gap:8px}
+header{font-size:13px;letter-spacing:.06em;font-weight:700;color:var(--sea)}
+header a{display:flex;gap:8px;align-items:center;text-decoration:none}
+header img{width:29px;height:29px;border-radius:8px}
+header span{color:#426966;font:700 12px/1.3 monospace}
+h1{font:800 clamp(24px,5vw,36px)/1.35 "Hiragino Mincho ProN","Noto Serif CJK JP",serif;margin:15px 0 14px;letter-spacing:.04em}
+a{color:var(--sea)}
+button,input,select,a.play{font:inherit;font-weight:600;color:var(--sea);background:var(--paper);border:1px solid #b8cfc6;border-radius:12px;min-height:44px;padding:7px 12px;cursor:pointer}
+input{min-width:0;flex:1;font-weight:400;color:var(--ink);background:white}
+select{min-width:0;width:100%;font-size:15px}
+button:active{transform:translateY(1px)}
+button:focus-visible,input:focus-visible,a:focus-visible,select:focus-visible{outline:3px solid #ce8420;outline-offset:2px}
+form button,button[aria-pressed=true],a.play{background:var(--sea);color:white;border-color:var(--sea)}
+nav{margin:8px 0 14px}
+nav button{width:48px;font-weight:700;font-size:22px;padding:0}
+article{background:var(--paper);padding:clamp(9px,2.2vw,20px);border:1px solid #cadbd2;border-radius:20px;box-shadow:0 8px 28px #1947430b}
+.titles{margin:0 3px 12px;flex-wrap:wrap}
+h2{font-size:clamp(21px,4vw,30px);line-height:1.3;margin:0}
+#formula{font-weight:600;color:#496b6a;font-size:14px}
+.pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+figure{margin:0}
+.crop{overflow:hidden;border-radius:12px}
+.pair.zoom .photo{transform:scale(1.72);transform-origin:51% 50%}
+.photo{aspect-ratio:320/300;background:#e6e8d8 center/400% 400% no-repeat;box-shadow:inset 0 0 0 1px #2b5e461f}
+figcaption{display:flex;align-items:center;flex-wrap:wrap;gap:3px 8px;margin:0 0 5px;font-weight:750;font-size:14px;color:#775130}
+figure+figure figcaption{color:var(--sea)}
+figcaption small{font-size:12px;letter-spacing:.03em}
+.pair[data-mode=before] figure+figure,.pair[data-mode=after] figure:first-child{display:none}
+.pair:not([data-mode=both]){grid-template-columns:1fr;width:min(100%,446px);margin:auto}
+.tools{justify-content:center;gap:4px;margin:14px 0 12px}
+.tools button{font-size:14px;min-height:42px;padding:6px 10px;border-radius:20px}
+p{margin:10px 2px;font-size:15px}
+#pose{padding:10px 2px;border-top:1px solid #d4e3dc;font-size:15px;margin:0}
+#pose b{color:var(--sea);font-size:13px;margin-right:10px;letter-spacing:.04em}
+a.play{display:block;text-decoration:none;text-align:center;padding:11px}
+footer{font-size:13px;margin:16px 0 8px;font-weight:700}
+#picks{display:flex;flex-wrap:wrap;gap:6px}
+#picks button{font-size:14px;min-height:40px;padding:5px 10px;border-radius:10px}
+.note{font-size:13px;line-height:1.8;color:#476867;margin-top:18px}
+#info{font-size:14px;color:#944c29}
+@media(max-width:480px){main{padding-top:12px}.pair{gap:6px}figcaption{font-size:13px}figcaption small{font-size:11px}.tools button{font-size:13px;padding:6px 9px}}
+</style>
+<main>
+<header><a href="../"><img src="../assets/icon-192-v1.png" alt="">アトムモンスターズ</a><span id="number"></span></header>
+<h1>仲間の見くらべ図鑑</h1>
+<form><input id="query" type="search" placeholder="愛称・物質名・化学式" aria-label="仲間を探す" autocomplete="off" autocapitalize="off"><button>探す</button></form>
+<div id="info" role="status">図鑑を開いています…</div>
+<nav><button id="prev" aria-label="前の仲間">‹</button><select id="list" aria-label="仲間の一覧"></select><button id="next" aria-label="次の仲間">›</button></nav>
+<article hidden>
+<div class="titles" aria-live="polite"><h2 id="name"></h2><span id="formula"></span></div>
+<div class="pair" data-mode="both">
+<figure><figcaption>改良前<small>LAB 4.6.0</small></figcaption><div class="crop"><div class="photo" role="img"></div></div></figure>
+<figure><figcaption>改良後<small>LAB 4.7.0</small></figcaption><div class="crop"><div class="photo" role="img"></div></div></figure>
+</div>
+<div class="tools" role="group" aria-label="表示方法">
+<button data-view="before" aria-pressed="false">改良前</button>
+<button data-view="both" aria-pressed="true">並べる</button>
+<button data-view="after" aria-pressed="false">改良後</button>
+<button id="zoom" aria-pressed="false">拡大</button>
+</div>
+<p id="pose"><b>しぐさ</b><span></span></p>
+<a class="play" href="../#grove">3Dで動かす</a>
+</article>
+<footer>動きの違いがわかる8種</footer>
+<div id="picks"></div>
+<p class="note">両方ともゲームの3D表示で撮影した待機中の姿です。ハクモは基準として載せています。「3Dで動かす」から「移動」「しぐさ」「休息」を選べます。図鑑を開いても冒険の記録は変わりません。</p>
+</main>
+<script>
+const $=s=>document.querySelector(s),list=$('#list'),note=$('#info')
+const norm=s=>s.normalize('NFKC').trim().replace(/[ぁ-ゖ]/g,c=>String.fromCharCode(c.charCodeAt(0)+96))
+const digits=n=>String(n).padStart(3,'0')
+async function openBook(){
+ const response=await fetch('./3d-cast.csv')
+ if(!response.ok)throw Error()
+ const rows=(await response.text()).trim().split(/\r?\n/).slice(1).map(x=>x.split(','))
+ if(rows.length!==208||rows.some(r=>r.length!==16))throw Error()
+ const index=id=>rows.findIndex(r=>r[1]===id)
+ rows.forEach(([n,id,name])=>list.add(new Option(digits(n)+'　'+name+'　'+id,id)))
+ let selected=0
+ function choose(i){
+  selected=(i+rows.length)%rows.length
+  const [n,id,name,sub,formula,,,,,action]=rows[selected]
+  list.value=id
+  note.textContent=''
+  $('#number').textContent=digits(n)+' / '+rows.length
+  $('#name').textContent=name
+  $('#formula').textContent=sub.replace(/（.*?）/g,'')+'　'+formula
+  $('#pose span').textContent=action
+  const url='./compare470/'+String(Math.floor(selected/8)).padStart(2,'0')+'.webp'
+  document.querySelectorAll('.photo').forEach((frame,j)=>{
+   const k=2*(selected%8)+j
+   frame.style.backgroundImage='url("'+url+'")'
+   frame.style.backgroundPosition=(k%4)*100/3+'% '+Math.floor(k/4)*100/3+'%'
+   frame.setAttribute('aria-label',name+(j?'の改良後':'の改良前'))
+  })
+  $('#picks').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.id===id)))
+  $('a.play').href='../#grove/'+id
+  $('a.play').textContent=name+'を3Dで動かす　›'
+  $('article').hidden=false
+  history.replaceState(null,'','#'+id)
+ }
+ for(const id of ['Li','H2O','Na','O','Co','Kr','Xe','Cs']){
+  const b=document.createElement('button')
+  b.dataset.id=id;b.textContent=rows[index(id)][2];b.onclick=()=>choose(index(id))
+  $('#picks').append(b)
+ }
+ $('#prev').onclick=()=>choose(selected-1)
+ $('#next').onclick=()=>choose(selected+1)
+ list.onchange=()=>choose(list.selectedIndex)
+ $('form').onsubmit=e=>{
+  e.preventDefault()
+  const key=norm($('#query').value)
+  if(!key)return
+  const fields=rows.map(r=>[r[1],r[2],r[3],r[4]].map(norm))
+  const exact=fields.findIndex(values=>values.includes(key))
+  const matches=fields.map((values,i)=>values.some(v=>v.includes(key))?i:-1).filter(i=>i>=0)
+  if(exact===-1&&!matches.length){note.textContent='見つかりません。化学式の大文字と小文字も確認してね。';return}
+  choose(exact>=0?exact:matches[0])
+  $('#query').blur()
+ }
+ for(const b of document.querySelectorAll('[data-view]'))b.onclick=()=>{
+  $('.pair').dataset.mode=b.dataset.view
+  for(const t of document.querySelectorAll('[data-view]'))t.setAttribute('aria-pressed',String(t===b))
+ }
+ $('#zoom').onclick=()=>{
+  const zoom=$('.pair').classList.toggle('zoom')
+  $('#zoom').setAttribute('aria-pressed',String(zoom))
+ }
+ const initial=index(location.hash.slice(1))
+ choose(initial<0?index('Li'):initial)
+}
+openBook().catch(()=>note.textContent='図鑑を読み込めませんでした。通信状態を確認して、もう一度開いてください。')
+</script>
+</html>

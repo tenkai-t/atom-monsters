@@ -1,9 +1,9 @@
 // A flying squirrel, a kangaroo and an otter. The forearms and the object
 // they carry are on the same shoulder axis so palms stay against the cube.
-import {Skin,joint,tau,PI,sat,smooth,mix,tint,sin,cos,abs,max} from './sculpt.js?v=460'
-import {gem} from './meadow.js?v=460'
-import {longEar} from './hakumo.js?v=460'
-import {two,cream,white,steel,amber,red,mask,pinna,plume,jewel,toes,footShadow,fade} from './plumage.js?v=460'
+import {Skin,joint,tau,PI,sat,smooth,mix,tint,sin,cos,abs,max} from './sculpt.js?v=470'
+import {gem} from './meadow.js?v=470'
+import {longEar} from './hakumo.js?v=470'
+import {two,cream,white,steel,amber,red,stance,plant,flexor,haunch,mask,pinna,plume,jewel,toes,footShadow,fade} from './plumage.js?v=470'
 function flameTail(parent,B){
  const tail=joint(parent,0,-.175,-.328),tufts=[]
  const stem=new Skin()
@@ -96,6 +96,7 @@ export function upright(B,id,guardian=false){
  const hands=joint(spine,0,.086,.277),paws=new Skin()
  const tail=(li?flameTail:k?grainTail:waveTail)(spine,B,guardian)
  body.profile([[-.403,.004,.007,-.056],[-.354,.214,.323,-.056],[-.219,.332,.378,-.086],[-.056,.325,.372,-.014],[.148,.277,.286,.098],[.313,.211,.21,.161],[.395,.141,.128,.228],[.407,.001,.001,.231]],(v,a)=>tint(base,cream,smooth(.43,.64,cos(a)-.066*sin(v*21))),0,32,3)
+ if(!li)haunch(body,.325,.328,.385,base,otter?0x95e8ff:cream,k?'down':'silk')
  if(k)body.oval(0,.238,.156,.244,.357,.214,(v,a)=>cos(a)>.45?cream:base,0,20,14,0,.48)
  if(li){
    head.cube(0,.233,.317,.102,.102,.038,0xffbd74,1,0,-.537,.785)
@@ -119,7 +120,7 @@ export function upright(B,id,guardian=false){
  for(const d of two){
   ears.push(otter?longEar(neck,d,B):pinna(neck,B,d,id,base,li?0xff534b:0xffcabd))
   const leg=joint(root,.246*d,k?.489:.29,-.089),foot=joint(root,d*(k?.286:.305),.102,0)
-  feet.push({d,leg,foot})
+
   const L=new Skin(),P=new Skin()
   L.oval(0,.016,-.067,k?.201:.156,k?.352:.208,k?.307:.207,base,0,22,15,0,.144)
   L.stroke([[0,.061,.022,.117],[.031*d,-.084,.096,.124],[.038*d,k?-.259:-.15,k?-.086:-.012,.09],[.049*d,k?-.38:-.219,k?-.145:-.027,.068]],fade(base,cream))
@@ -128,7 +129,9 @@ export function upright(B,id,guardian=false){
    for(let j=-1;j<=1;j++)P.oval(j*.068,-.024,.416,.064,.068,.146,0x665176,0,10,7)
    for(let m=0;m<3;m++)L.stroke([[d*.176,.165-.063*m,-.074,.002],[d*.192,.14-.059*m,.026,.02],[d*.16,.183-.044*m,.085,.001]],0xffd981)
   }else toes(P,0,0,.021,.126,otter?0x276cc7:cream,li?0x9f4641:0)
-  P.put(foot,B.paint,B.fine);L.put(leg,B.paint,B.fine)
+  P.put(foot,B.paint,B.fine)
+  const flex=flexor(L.put(leg,B.paint,B.fine),k?.38:.219,true,k?1:.636)
+  feet.push({d,leg,foot,flex})
   if(li){
     // Curled pale flying membrane, both surfaces have a raised edge.
     const edge=[]
@@ -148,10 +151,11 @@ export function upright(B,id,guardian=false){
  body.put(spine,B.paint,B.fine);head.put(neck,B.paint,B.fine);paws.put(hands,B.paint,B.fine)
  const stone=li?gem(hands,B,.133):null
  if(stone){stone.position.set(0,.141,.522);stone.rotation.set(.136,.568,-.097)}
- function animate({time:t,phase:p=0,run:v=0,joy:j=0,notice:n=0,turn=0,look=0,wind=1,calm=false,offer=0,rest=0,back=0}){
+ function animate({time:t,phase:p=0,run:v=0,joy:j=0,notice:n=0,turn=0,look=0,wind=1,calm=false,offer=0,rest=0,back=0,strideLength=0}){
    const jump=sin(PI*sat((p-.127)/.658))*v,rate=calm?.23:1,hop=(k?.432:otter?.184:.246)*jump*rate
    const up=k?j*(.267+.045*rate*cos(t*4)):0
-   const lift=hop+up*.35+.014*sin(t*4.7)+.048*j-.038*v*cos(tau*p)-rest*.126
+   const land=v*smooth(.73,.804,p)*smooth(.97,.804,p)
+   const lift=hop-.048*land+up*.35+.014*sin(t*4.7)+.048*j-.038*v*cos(tau*p)-rest*.126
    spine.position.y=y+lift;spine.rotation.set(.052+v*(k?.31:.174)-jump*.224+.062*n-.104*j+rest*.27,turn*.085,-.076*turn)
    neck.rotation.set(.083+n*.226-.236*j-.187*v+.047*sin(t*2.71)-.085*offer+rest*.35,.56*look+.037*sin(t*2.13),.046*sin(2.02*t)+.067*j+rest*.227)
    hands.rotation.x=(li?.587-.518*offer-.112*j:k?1.07-.8*j:1.221-1.15*j)+.118*v*sin(tau*p)+.037*sin(3*t)
@@ -162,22 +166,24 @@ export function upright(B,id,guardian=false){
     hands.position.y=.086+.007*offer
     neck.rotation.x-=.102*offer
    }
-   hands.rotation.z=turn*.083
+   hands.rotation.z=turn*.083+.133*jump*sin(tau*p-.42)+.061*land
+   hands.rotation.x+=.219*land-.121*jump
    if(stone)stone.visible=v<.48||offer>.3
    tail(t,p,v,turn,j,wind,back)
-   eyes(t,j,rest)
+   eyes(t,j,rest,v,p,turn,rate,n)
    for(let i=0;i<ears.length;i++){
     const d=i*2-1,r=ears[i],e=r.s||r
     e.rotation.z=d*(.058*sin(t*3.02+i)+.245*n-.156*v+.153*jump+.094*wind*cos(4.2*t+i)-rest*.57)
-    e.rotation.x=-v*.37+.13*jump-.063*sin(t*2.9+i*.55)
+    e.rotation.x=-v*.37+.17*v*sin(tau*p-.87-.27*i)-.063*sin(t*2.9+i*.55)-.128*rate*max(0,cos(2.26*t+i*2))**18
     if(r.s)r.bend(.31*sin(tau*p-1.3)*v+.11*sin(t*3))
    }
-   for(const {d,leg,foot} of feet){
-    let q=(p+.146+(otter?.19:.021)*d+1)%1,swing=sat((q-.307)/.693)
-    const z=v*(q<.307?.225-.45*q/.307:-.225+.45*smooth(0,1,swing))
+   for(const {d,leg,foot,flex} of feet){
+    const contact=stance(strideLength,.225,.307),q=(p+.163+(otter?.061:.008)*d+1)%1
+    const swing=sat((q-contact)/(1-contact)),z=v*plant(q,contact,.225,strideLength)
     const rise=.082*sin(PI*swing)*v+hop*.89+up
     foot.position.set(d*(k?.286:.305),.102+rise,(k?-.052:-.017)+z+.181*up)
-    foot.rotation.x=-z+.16*v*sin(tau*p)-up*.9
+    foot.rotation.x=v*sin(PI*swing)*(.21+.47*cos(PI*swing))-up*.9
+    flex(.073+.692*jump+.19*rest+.285*up)
     leg.position.y=(k?.489:.29)+lift*.72+up*.59
     leg.rotation.x=-z*(k?1.66:2.99)-up*.8
     leg.scale.y=max(.63,1+(lift*.72-hop*.89-.041*sin(PI*swing)*v)/(k?.44:.265))

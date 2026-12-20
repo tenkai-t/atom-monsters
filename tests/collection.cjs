@@ -38,7 +38,7 @@ const server=http.createServer((req,res)=>{
   await p.goto(base+'#survey',{waitUntil:'domcontentloaded'})
   await ready()
   const save=await read(()=>localStorage.am1)
-  assert.equal(await p.locator('.app-version').textContent(),'LAB 4.6.0')
+  assert.equal(await p.locator('.app-version').textContent(),'LAB 4.7.0')
   assert.equal(await p.locator('.hillRail button').count(),95)
   const rows=await read(()=>[...observatory.sites.map((x,i)=>observatory.ids(i)),fieldCast.slice(157)])
   assert.equal(new Set(rows.flat()).size,146)

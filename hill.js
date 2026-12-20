@@ -1,11 +1,11 @@
 // The overlook is staged independently from the playable map. No discovery,
 // encounter or party state is touched when opening the illustrated cover.
-import {T,V,PI,tau,joint,Skin,seeded,contact,plane,detail,brushes,sat,smooth,tint,sin,cos,abs,max,min,mix,ease,release,releaseInk} from './sculpt.js?v=460'
-import {sky,glint} from './clearing.js?v=460'
-import {mio} from './mio.js?v=460'
-import {nemu} from './nemu.js?v=460'
-import {animal,scaleFor} from './creatures.js?v=460'
-import {stones,tower,flower,groundFS} from './meadow.js?v=460'
+import {T,V,PI,tau,joint,Skin,seeded,contact,plane,detail,brushes,sat,smooth,tint,sin,cos,abs,max,min,mix,ease,release,releaseInk} from './sculpt.js?v=470'
+import {sky,glint} from './clearing.js?v=470'
+import {mio} from './mio.js?v=470'
+import {nemu} from './nemu.js?v=470'
+import {animal,scaleFor} from './creatures.js?v=470'
+import {stones,tower,flower,groundFS} from './meadow.js?v=470'
 const rise=(x,z)=>Math.exp(-x*x-z*z)
 function summit(x,z){
  const height=2.47*rise((x-3.95)/3.91,(z+7.42)/3.73)+2.64*rise((x+5.47)/3.53,(z+8.42)/4.51)
@@ -95,6 +95,7 @@ export function portrait(canvas,gl,img,low){
   circle.cube(sin(a)*1.21,cos(a)*1.21,0,v,v,.013,0xfff0a9,2,0,0,.785-a)
  }
  circle.put(ring,B.paint);ring.rotation.x=PI*.5;ring.position.y=.027
+ let frozen=''
  let w=0,b=0,model=null,lastKey='',last=0,elapsed=0,prevMode='',speed=0,settle=0,clock=0
  function frame(t,state){
    const dt=last?min(.106,(t-last)*.001):.016;last=t
@@ -102,6 +103,11 @@ export function portrait(canvas,gl,img,low){
    if(!state.pause)elapsed+=dt
    const width=canvas.clientWidth,height=canvas.clientHeight
    if(width<1||height<1)return
+   // Orbit and changes of subject, pose, size and motion preference
+   // must still repaint a paused frame. No WebGL submissions at rest.
+   const key=state.pause?[width,height,state.id,state.guard,state.angle,state.action,calm].join('|'):''
+   if(key&&key===frozen)return
+   frozen=key
    if(w!==width||b!==height){
     w=width;b=height
     renderer.setDrawingBufferSize(w,b,min(devicePixelRatio||1,low?1.23:2.3,Math.sqrt((low?475000:1540000)/(w*b))))

@@ -1,9 +1,9 @@
 // Field species 13–62. Local rest lengths are measured from a planted foot.
 // Each mount is a poseable piece of the skeleton, not a projected portrait.
-import {Skin,PI,tau,joint,sin,cos,abs,max,min,sat,tint,smooth,atan2} from './sculpt.js?v=460'
-import {two,fade,white,cream,amber,red,mask,pinna,plume,toes,jewel,footShadow} from './plumage.js?v=460'
-import {face} from './portraits.js?v=460'
-import {lids} from './hakumo.js?v=460'
+import {Skin,PI,tau,joint,sin,cos,abs,max,min,sat,tint,smooth,atan2} from './sculpt.js?v=470'
+import {two,fade,white,cream,amber,red,mask,pinna,plant,stance,fringe,flexor,haunch,plume,toes,jewel,footShadow} from './plumage.js?v=470'
+import {face} from './portraits.js?v=470'
+import {lids} from './hakumo.js?v=470'
 const navy=0x353453,jet=0x302939,sky=0x8fd5f5,leaf=0x94ce4a,rose=0xff7769,ice=0xd9f6ff,honey=0xf1a42e,pearl=0xfffaf2,steel=0x536589
 // Coat, markings, shoulder height, half-width, nose root, length, cranial scale, paw width.
 const forms={
@@ -178,6 +178,7 @@ function pelt(B,body,id,c,q,l,guard){
 function crown(B,neck,id,base,second,side){
  const ears=[],s=new Skin(),low=['Ne','H2S','S','Si','Cu','CuO','CuCl2','ZnO','Zn','ZnCl2'].includes(id)
  const round=['C','CH3OH','CH4','CaO','Cl2'].includes(id),goat=['Mg','MgO'].includes(id)
+ const collar=low?fringe(neck,B,id,base,second,'shield'):null
  const eyes=low?face(neck,B,[[-.298,.01,.01,.08],[-.23,.324,.34,.097],[-.13,.46,.424,.052],[.062,.481,.44,0],[.207,.385,.394,-.067],[.325,.228,.236,-.047],[.37,.006,.006,0]],id,.371,-.374,(a,y)=>tint(base,second,smooth(-.074,-.164,y+.035*cos(2*a)))):mask(neck,B,id,base,second)
  if(id==='C'||id==='CH3OH'||id==='CH4'||id==='Ag'||id==='CO2'){
   for(let i=-6;i<=6;i++){
@@ -229,8 +230,11 @@ function crown(B,neck,id,base,second,side){
  }
  if(id==='Al2O3'||id==='Pt')for(let j=-1;j<=1;j++)prism(s,j*.156,.342,.094,.101,.391-abs(j)*.093,id==='Pt'||!j?amber:j<0?red:sky,j*.076,-.066)
  if(s.count)s.put(neck,B.paint,B.fine)
- return (t,v,j,n,look,r,entry)=>{
-  if(low)eyes(max(r,lids(t,.317)),j>.537);else eyes(t,j,r)
+ return (t,v,j,n,look,r,entry,p,turn,soft)=>{
+  if(low){
+   eyes(max(r,lids(t,.317)),j>.537)
+   collar(t,j,r,v,p,turn,soft,n)
+  }else eyes(t,j,r,v,p,turn,soft,n)
   neck.rotation.set(.041*sin(2.1*t)+.235*n-.222*j+.285*r,.69*look+.077*sin(t*1.68)+side*(.19+.686*entry),.064*cos(t*1.97)+side*.053)
   for(const [ear,d] of ears)ear.rotation.z=d*(.107*n-.116*v+.069*sin(3.3*t+d)-.381*r+(id==='F'?.294*j*sin(t*4+d*1.57):id==='F2'?.342*entry:0))
  }
@@ -281,6 +285,7 @@ function walker(B,id,guard){
   rib.stroke([[d*.197,0,.09,.226],[d*.221,headY*.55,z*.7,.273],[d*.407,headY,z,.241]],base)
   g.scale.setScalar(a);heads.push(crown(B,g,id,base,q,d))
  }
+ if(!membrane)haunch(rib,w,w*(flat?.784:1.065),l,base,q,flat?'plate':slim?'silk':'down')
  rib.put(body,B.paint,B.fine)
  const fur=pelt(B,body,id,base,q,l,guard),tail=brush(B,body,id,base,l)
  for(const d of two)for(const hind of [0,1]){
@@ -296,11 +301,12 @@ function walker(B,id,guard){
    if(slim)for(let j=-2;j<=2;j++)b.oval(.055*j,0,.125-.01*j*j,.035,.037,.053,id==='Ne'?rose:cream)
    if(id==='CH4')for(let j=0;j<6;j++)b.oval(cos(j)*.126,.108,sin(j)*.119,.106,.103,.103,white)
   }
-  b.put(foot,B.paint,B.fine);s.put(leg,B.paint,B.fine)
-  legs.push({d,hind,x,f,leg,foot})
+  b.put(foot,B.paint,B.fine)
+  const flex=flexor(s.put(leg,B.paint,B.fine),h-paw*.736,hind,flat?.492:.836)
+  legs.push({d,hind,x,f,leg,foot,flex})
  }
  const beat=2.217+z*1.763+w,pace=slim?.181:guard?.281:.232
- function animate({time:t,phase:p=0,run:v=0,turn=0,look=0,joy:j=0,notice:n=0,rest:r=0,gesture=-1,entry=0,back=0,calm=false}){
+ function animate({time:t,phase:p=0,run:v=0,turn=0,look=0,joy:j=0,notice:n=0,rest:r=0,gesture=-1,entry=0,back=0,calm=false,strideLength=0}){
   const rhythm=sin(tau*2*p),g=smooth(.06,.67,gesture)*smooth(3.1,2.17,gesture),e=calm?0:sin(PI*entry),lift=membrane?.284*v:0
   const hop=id==='CH4'?.472*max(g,e):id==='KCl'?.18*v*max(0,rhythm):0
   // The paws and torso somersault together around the airborne center. Keep the shadow on the ground.
@@ -311,16 +317,17 @@ function walker(B,id,guard){
   }
   body.position.y=h+.017*sin(t*beat)-.035*v*rhythm+.055*j-.39*h*r+lift+hop
   body.rotation.set(.041*v*cos(tau*2*p)-.079*j+.099*n,slim?.233*v*sin(tau*p):0,-turn*.142+.023*rhythm*v)
-  heads.forEach((fn,i)=>fn(t+.17*i,v,j,n+(id==='CaO'?.911*g:0),look,r,e))
+  heads.forEach((fn,i)=>fn(t+.17*i,v,j,n+(id==='CaO'?.911*g:0),look,r,e,p,turn,calm?.16:1))
   fur(t,j,n,r,entry);tail(t,p,v,j,turn,r,back);cape?.(t,v,j,n,r,turn,e)
-  for(const {d,hind,x,f,leg,foot} of legs){
-   const q=(p+(hind?.468:0)+(d>0?.5:0))%1,air=sat((q-.467)/.533)
+  for(const {d,hind,x,f,leg,foot,flex} of legs){
+   const q=(p+(hind?.468:0)+(d>0?.5:0))%1,contact=stance(strideLength,pace),air=sat((q-contact)/(1-contact))
    const reach=!hind&&d===1&&['C','Mg','NaOH'].includes(id)?g:0
    const dx=reach*.141*sin(3.36*t)+v*slim*.089*sin(q*tau)+d*(id==='CH4'?e*.184:0)
    const up=.126*v*sin(PI*air)+lift+hop+(id==='C'?.014*reach:reach*.231)
-   const dz=v*pace*(q<.467?1-2*q/.467:-1+2*smooth(0,1,air))+reach*(.198+.135*cos(t*3.36))+(hind?-.053:.173)*r
+   const dz=v*plant(q,contact,pace,strideLength)+reach*(.198+.135*cos(t*3.36))+(hind?-.053:.173)*r
    foot.position.set(x+dx,paw*.767+up,f+.052+dz)
-   foot.rotation.set(.23*v*sin(PI*air),d*(slim?.53:.04),0)
+   flex(.066+.716*v*sin(PI*air)+.17*reach+.213*r)
+   foot.rotation.set((.18+.288*cos(PI*air))*v*sin(PI*air),d*(slim?.53:.04),0)
    const dh=max(.03,body.position.y-foot.position.y)
    leg.position.y=body.position.y
    leg.rotation.set(-atan2(dz,dh),0,atan2(dx,dh))
@@ -411,11 +418,12 @@ function flier(B,id,guard){
   body.position.y=(insect?.972:.459)+.018*cos(3.54*t)+.098*(insect?sin(t*2.44):0)+f*(.427+.066*cos(cycle))-.116*r
   body.rotation.set(.163*v-.078*j+.068*n,0,.038*sin(2.87*t)-turn*.344)
   neck.rotation.set(.212*n+.044*sin(t*3.246)+.282*r-.192*j,.744*look+.126*sin(t*1.51)+.416*r,.116*cos(2.233*t)+turn*.14)
-  eyes(t,j,max(r,id==='N'?.79*j:0))
+  eyes(t,j,max(r,id==='N'?.79*j:0),v,p,turn,calm?.16:1,n)
   for(const {g,d,tip} of feathers){
    const beat=cycle+(orb?d*.9:0)
    g.rotation.set(.173*cos(beat),d*(1.213*(1-spread)+.119),d*(.484*spread-.386+(.063+.476*spread)*sin(beat)))
-   tip.rotation.set(.031,d*.147,d*(.294*spread*sin(beat-.6)+.472*e))
+   const fold=spread*max(0,cos(beat-.38))*(calm?.16:1)
+   tip.rotation.set(.031+fold*.257,d*(.147+.516*fold),d*(.344*spread*sin(beat-.79)+.472*e))
   }
   for(const {g,d,i} of crown){
    g.rotation.set(.124*windAt(t)-.213*j+.329*v,d*.084,d*(.104*cos(3*t-i)-.353*j-.318*e))
@@ -433,6 +441,7 @@ function swimmer(B,id,guard){
  const ink=horse?0x24223c:vine?0xf9921d:isHe?0xffb43c:0xffc127
  const root=joint(),body=joint(root),neck=joint(body,0,isHe?0:star?0:.384,star?.344:.212),s=new Skin(),tendrils=[],bones=[],bubbles=[]
  footShadow(root,.751,.616)
+ const frill=fringe(neck,B,id,ink,cream)
  const eyes=face(neck,B,[[-.365,.001,.001,.051],[-.312,.312,.29,.061],[-.126,.444,.417,.061],[.011,.446,.421,.023],[.226,.385,.371,-.051],[.33,.239,.223,-.053],[.387,.001,.001,-.067]],id,.391,-.398,(a,y)=>tint(ink,cream,smooth(.064,-.096,y+.038*cos(5*a))))
  if(star){
   for(let j=0;j<5;j++){
@@ -496,6 +505,7 @@ function swimmer(B,id,guard){
   if(star)body.rotation.z+=.166*sin(t*2)+j*1.34
   neck.rotation.set(.111*n+.192*r,look*.287,.082*sin(t*2.43))
   eyes(max(r,lids(t,.184)),j>.421)
+  frill(t,j,r,v,p,turn,calm?.16:1,n)
   tendrils.forEach((g,i)=>g.rotation.set(-v*.927-.186*cos(flow-i*.281),0,.213*sin(flow-i*.342)))
   bones.forEach((g,i)=>{
    g.rotation.set((horse?.198:.104)*sin(i*.388+flow*.61)+.065,.088*cos(flow-i*.61)-(i<5?.281:.419)-turn*.067,.033)
@@ -528,7 +538,7 @@ function twins(B,id,guard){
    m.root.scale.setScalar(owl?.689:.638)
    m.root.position.set(d*(owl?.461:.472+.482*sin(PI*entry))*cos(a),owl?.193:.012,.106+d*.42*sin(a))
    m.root.rotation.y=-d*(.16+.38*j)*(1-v)-a
-   m.animate({...o,time:t+i*.271,phase:(p+i*.314)%1,look:-d*.298,rest:owl&&j>.64&&i===1?1:o.rest})
+   m.animate({...o,strideLength:o.strideLength/m.root.scale.x,time:t+i*.271,phase:(p+i*.314)%1,look:-d*.298,rest:owl&&j>.64&&i===1?1:o.rest})
   })
   belt.rotation.y=-turn;belt.position.y=(owl?.138:.723)+.049*sin(t*2.353)+v*.138
  }

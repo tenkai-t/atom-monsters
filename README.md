@@ -4,6 +4,12 @@
 
 元素を仲間にして、配合や地域調査に挑む日本語の一人用RPGです。ログインやビルドは不要です。
 
+## 仲間の動きと見くらべ図鑑　LAB 4.7.0
+
+[208種の改良前後を見くらべる](https://tenkai-t.github.io/atom-monsters/docs/companions.html#Li)　・　[ミナモを3Dで動かす](https://tenkai-t.github.io/atom-monsters/#grove/H2O)　・　[造形と動き、スマホ向けの計測結果](docs/companions.md)
+
+「見くらべ図鑑」で仲間を選び、「拡大」を押すと、旧版と新版の顔まわりを並べて見られます。3Dを開いたら「移動」や「しぐさ」を選び、横になぞってみてください。ナトレオは前足と後ろ足の曲がり方、オキュは翼を持ち上げる瞬間、ゼノンは尾びれまで伝わる動きが見どころです。冒険のセーブには影響しません。
+
 ## ハクモの足取りとミオの結晶調査　LAB 4.6.0
 
 [結晶の草原で見る](https://tenkai-t.github.io/atom-monsters/#grove)　・　[原画との比較とスマホ向けの計測結果](docs/motion.md)
@@ -110,6 +116,8 @@ node tests/smoke.cjs
 node tests/art.cjs
 node tests/clearing.cjs
 node tests/motion.cjs
+node tests/anatomy.cjs
+node tests/comparison.cjs
 node tests/hill.cjs
 node tests/arena.cjs
 node tests/journey.cjs
@@ -132,7 +140,7 @@ node tests/upgrade.cjs "$previous"
 
 ```sh
 recent=$(mktemp -d)
-git archive 3ad476aad232e2df8335327f123918fae6e7468a | tar -x -C "$recent"
+git archive c7d408c22fef3d35f5194a2cc8a88e64f4b324dd | tar -x -C "$recent"
 CAMPAIGN=1 node tests/run.cjs "$previous" "$recent"
 FINE=1 node tests/framing.cjs
 ```

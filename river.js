@@ -1,9 +1,9 @@
 // Shared hillside, pond and optical effects for the battles and the nursery.
 // Only placement within the illustration uses the local pseudo-random stream.
-import {T,V,Skin,joint,plane,seeded,tint,sat,smooth,sin,cos,PI,tau,abs,max,min,mix,detail,brushes,release,releaseInk} from './sculpt.js?v=460'
-import {sky} from './clearing.js?v=460'
-import {flower,stones,tower,groundFS} from './meadow.js?v=460'
-import {animal} from './creatures.js?v=460'
+import {T,V,Skin,joint,plane,seeded,tint,sat,smooth,sin,cos,PI,tau,abs,max,min,mix,detail,brushes,release,releaseInk} from './sculpt.js?v=470'
+import {sky} from './clearing.js?v=470'
+import {flower,stones,tower,groundFS} from './meadow.js?v=470'
+import {animal} from './creatures.js?v=470'
 
 export function frame(canvas,gl,img,low){
  const renderer=new T.WebGLRenderer({canvas,context:gl,antialias:!low,alpha:false})
@@ -129,7 +129,7 @@ export function spray(view,n){
     float flare=1.-smoothstep(.0,.18,sqrt(p.x*p.y)+.07*r);
     gl_FragColor=vec4(mix(col,vec3(1.),v*v*.89),min(1.,v*v*1.6+flare*(1.-smoothstep(.45,.96,r))));}`
  })
- const m=s.put(view.scene,mat),attr=m.geometry.attributes;m.frustumCulled=false;m.renderOrder=5
+ const m=s.put(view.scene,mat,null,true),attr=m.geometry.attributes;m.frustumCulled=false;m.renderOrder=5
  let count=0
  return {
   put(x,y,z,r,c){

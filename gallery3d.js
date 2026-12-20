@@ -10,16 +10,21 @@
  ]
  const collection=key=>sections.find(a=>a[0]===key)||sections[0]
  const routes={'#grove':'all','#survey':'survey','#compounds':'compounds'}
+ // Links from the comparison sheet can open a single species without
+ // changing the save. Do not normalise the case of a chemical identifier.
+ const routeKey=()=>location.hash.split('/')[0]
  const root=document.createElement('dialog')
  root.className='hillDialog';root.setAttribute('aria-labelledby','hillTitle')
  document.body.append(root)
- let request=0,scene=null,raf=0,state=null
+ let request=0,scene=null,raf=0,state=null,redraw=null,observer=null
  function finish(){
-   ++request;cancelAnimationFrame(raf);scene?.destroy();scene=null
+   ++request;cancelAnimationFrame(raf);raf=0;scene?.destroy();scene=null
+   observer?.disconnect();observer=redraw=null
    root.replaceChildren()
-   if(routes[location.hash])history.replaceState(null,'',location.pathname+location.search)
+   if(routes[routeKey()])history.replaceState(null,'',location.pathname+location.search)
  }
  root.addEventListener('close',finish)
+ document.addEventListener('visibilitychange',()=>{if(!document.hidden)redraw?.()})
  function choice(a,text,extra=''){return '<button type="button" data-hill="'+a+'" '+extra+'>'+text+'</button>'}
  function renderControls(){
   const {id,guard,action,spin,pause,art}=state
@@ -57,6 +62,7 @@
   for(const v of q('.hillActions').children)v.disabled=art&&['pause','spin'].includes(v.dataset.hill)
   q('canvas').setAttribute('aria-label',id?BESTIARY[id].name+'の3Dモデル':'結晶を差し出すリチルと仲間たち')
   q('.hillStage').classList.toggle('solo',!!id)
+  redraw?.()
  }
  function change(section,id){
   const rail=root.querySelector('.hillRail')
@@ -113,7 +119,14 @@
    status.remove();state.fallback=true
    root.querySelector('.hillTip').textContent='3Dを表示できないため原画を開きました。冒険は2D地図でも続けられます。'
   }
-  let drag=null,still=''
+  let drag=null,pending=false
+  // When paused, closed, or looking at art, don't poll layout every
+  // vsync. Coalesce drags and resize events into a single next draw.
+  redraw=()=>{
+   if(!raf&&!pending&&valid()&&scene&&!state.art&&!state.fallback&&!document.hidden)raf=requestAnimationFrame(draw)
+  }
+  observer=new ResizeObserver(redraw)
+  observer.observe(canvas)
   canvas.onpointerdown=e=>{
     drag=[e.clientX,state.angle];canvas.setPointerCapture(e.pointerId)
     if(state.spin){state.spin=false;renderControls()}
@@ -123,6 +136,7 @@
    if(!drag)return
    const a=drag[1]+(e.clientX-drag[0])*(state.id?6.283:1.74)/canvas.clientWidth
    state.angle=state.id?a:Math.max(-.82,Math.min(.82,a))
+   redraw()
   }
   canvas.onkeydown=e=>{
    if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();state.spin=false;state.angle+=(e.key==='ArrowLeft'?-1:1)*.32;if(!state.id)state.angle=Math.max(-.82,Math.min(.82,state.angle));renderControls()}
@@ -130,10 +144,13 @@
   canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();fail()})
   function draw(t){
    if(!valid()||state.fallback)return
+   raf=0
    if(!state.art&&newShapes.has(state.id)&&!specimenBook){
     status.textContent='仲間を読み込んでいます…'
     status.hidden=false
-    prepareShapes([state.id]).then(()=>{if(valid())draw(performance.now())},()=>{
+    pending=true
+    prepareShapes([state.id]).then(()=>{pending=false;if(valid())draw(performance.now())},()=>{
+     pending=false
      if(!valid())return
      if(newShapes.has(state.id)){
       state.art=true;renderControls()
@@ -143,18 +160,16 @@
     })
     return
    }
-   const key=state.pause?[state.id,state.action,state.angle,state.guard,state.art,canvas.clientWidth,canvas.clientHeight].join(':'):''
-   if(!state.art&&!document.hidden&&(!key||key!==still)){
+   if(!state.art&&!document.hidden){
     try{scene.frame(t,state)}catch(e){console.warn(e);fail();return}
    }
-   still=key
    status.hidden=true
-   raf=requestAnimationFrame(draw)
+   if(!state.pause)redraw()
   }
   try{
     const low=localStorage.getItem('atom.field.v1')==='low'
     const image=new Image();image.src='./assets/dawn.webp'
-    const [mod]=await Promise.all([import('./hill.js?v=460'),image.decode(),prepareShapes([state.id])])
+    const [mod]=await Promise.all([import('./hill.js?v=470'),image.decode(),prepareShapes([state.id])])
     if(!valid())return
     const gl=canvas.getContext('webgl2',{alpha:false,antialias:!low})
     if(!gl)return fail()
@@ -179,13 +194,14 @@
  lab.buttons.grove=id=>{lab.close();show(id)}
 
  function route(){
-  const section=routes[location.hash]
+  const section=routes[routeKey()]
   if(!section){if(root.open)root.close();return}
-  const id=section==='all'?'':collection(section)[2][0]
+  const requested=location.hash.split('/')[1],ids=collection(section)[2]
+  const id=ids.includes(requested)?requested:section==='all'?'':ids[0]
   if(!root.open)return show(id,section)
   change(section,id)
   if(!id){state.id='';renderControls()}
  }
  window.addEventListener('hashchange',route)
- if(routes[location.hash])window.addEventListener('load',route,{once:true})
+ if(routes[routeKey()])window.addEventListener('load',route,{once:true})
 })()

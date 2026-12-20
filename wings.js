@@ -1,7 +1,7 @@
 // Distinct primary and secondary feathers. The outer primaries follow the
 // shoulder a fraction of a beat late, folding backwards on landing.
-import {joint,Skin,tau,PI,sin,cos,max,min,sat,tint} from './sculpt.js?v=460'
-import {plume,two,mask,amber,cream,white,footShadow,fade} from './plumage.js?v=460'
+import {joint,Skin,tau,PI,sin,cos,max,min,sat,tint} from './sculpt.js?v=470'
+import {plume,two,haunch,mask,amber,cream,white,footShadow,fade} from './plumage.js?v=470'
 const coral=0xf55347,scarlet=0xa92132,gold=0xf5aa23,navy=0x253157
 function fan(body,B,d,eagle){
  const wing=joint(body,.286*d,.112,.012),tip=joint(wing,d*.34,.119,.039)
@@ -26,7 +26,8 @@ function fan(body,B,d,eagle){
  }
  return (cycle,spread,flap,turn)=>{
   wing.rotation.set(.062+.174*cos(cycle),d*(1.196*(1-spread)+.056),d*(-.346+spread*.478+flap*sin(cycle))-.161*turn)
-  tip.rotation.set(0,d*.11*(1-spread),d*(.227*spread+.259*flap*sin(cycle-.71)))
+  const fold=flap*max(0,cos(cycle-.31))
+  tip.rotation.set(.43*fold,d*(.11*(1-spread)+.747*fold),d*(.227*spread+.327*flap*sin(cycle-.71)))
  }
 }
 export function bird(B,id){
@@ -77,6 +78,7 @@ export function bird(B,id){
    }
    claw.put(leg,B.paint,B.fine);feet.push(leg)
  }
+ haunch(s,.354,.406,.414,base,eagle?gold:cream,'down')
  s.put(body,B.paint,B.fine)
  const flakes=[]
  if(eagle)for(let i=0;i<12;i++){
@@ -92,7 +94,8 @@ export function bird(B,id){
   neck.rotation.set(.063+.217*n-.17*j-.173*v+.043*sin(4*t)+.32*rest,look*.831+rest*.636,.148*sin(t*2.17)+turn*.067)
   lower.rotation.x=.045+.648*j+.09*max(0,sin(t*3))
   crest.rotation.x=-.051-.16*v+.056*wind*sin(3.73*t-.27)
-  rudder.rotation.x=-.22+.253*v+.081*sin(t*3.41)
+  rudder.rotation.set(-.22+.253*v+.081*sin(t*3.41)+.118*air*cos(cycle-.66),-.48*turn,.17*turn)
+  rudder.scale.x=1+.173*j+.106*air*(1+cos(cycle-.56))
   flakes.forEach((flake,i)=>{
     const q=(gesture-.067*i)/2.19,d=two[i%2]
     flake.visible=!calm&&q>0&&q<1
@@ -101,7 +104,7 @@ export function bird(B,id){
     flake.rotation.set(q*11+i,q*13,q*7+i)
     flake.scale.setScalar(sin(q*PI))
   })
-  eyes(t,j,rest)
+  eyes(t,j,rest,v,p,turn,calm?.16:1,n)
   wings.forEach((fn,i)=>{
    const inside=pairSide===-two[i]
    fn(cycle+i*.079,inside?.012:spread,(calm?.21:1)*(.068+air*(inside?.05:.673)),turn)

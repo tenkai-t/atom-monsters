@@ -1,4 +1,4 @@
-import {T,V,PI,tau,sin,cos,mix,max,min,floor,sat,abs,smooth,tint,seeded,plane,contact,Skin,joint,rgb} from './sculpt.js?v=460'
+import {T,V,PI,tau,sin,cos,mix,max,min,floor,sat,abs,smooth,tint,seeded,plane,contact,Skin,joint,rgb} from './sculpt.js?v=470'
 export const unit=24
 const R=seeded(42246),gold=0xffc856,navy=0x294060
 export const X=x=>(x-145)/unit,Z=y=>(y-710)/unit
@@ -20,6 +20,9 @@ export function path(x,z){
 }
 export const groundFS=`varying vec3 tint,world,ray;
  uniform float haze,mood;
+ #ifdef FIELD_GRAIN
+ uniform sampler2D grains;
+ #else
  float hash(vec2 p){
  vec3 p3=fract(vec3(p.xyx)*.1031);
  p3+=dot(p3,p3.yzx+33.33);
@@ -28,9 +31,14 @@ export const groundFS=`varying vec3 tint,world,ray;
  float noise(vec2 p){
  vec2 f=fract(p),i=floor(p);f=f*f*(3.-2.*f);
  return mix(mix(hash(i),hash(i+vec2(1,0)),f.x),mix(hash(i+vec2(0,1)),hash(i+1.),f.x),f.y);}
+ #endif
  void main(){
  vec2 p=world.xz*vec2(1.,1.36);
+ #ifdef FIELD_GRAIN
+ float g=texture2D(grains,fract(p/8.)*.99609375+.001953125).r*1.76;
+ #else
  float g=noise(p*2.)+.56*noise(p*7.)+.2*noise(p*26.);
+ #endif
  vec3 col=tint*(.86+g*.16)+vec3(.071,.058,.023)*smoothstep(.81,.99,g);
  col=mix(col,col*vec3(.77,.88,.94),mood);
  gl_FragColor=vec4(mix(col,vec3(.71,.8,.88),haze*smoothstep(8.,41.,length(ray))),1.);
@@ -91,7 +99,30 @@ function floorPaint(root,B,light,path,pal){
    let sand=tint(pal?.[2]??0xae8057,pal?0xffefbb:0xffdf9a,.29+.56*R())
    s.point(x,y-.009,z,tint(sand,grass,smooth(.535,.85,d+.15*R())))
  })
- const mat=B.paint.clone();mat.uniforms=B.paint.uniforms;mat.fragmentShader=groundFS
+ // Bake the three grain scales once. Keep the same modulation range
+ // and the same scale in world space irrespective of camera resolution.
+ const samples=new Uint8Array(256*256),random=seeded(728536)
+ for(let i=0;i<samples.length;i++)samples[i]=random()*256
+ function grain(x,y,period){
+  x*=period/255;y*=period/255
+  const i=floor(x)%period,j=floor(y)%period,a=(i+1)%period,b=(j+1)%period
+  const u=smooth(0,1,x-floor(x)),v=smooth(0,1,y-floor(y))
+  return mix(mix(samples[j*256+i],samples[j*256+a],u),mix(samples[b*256+i],samples[b*256+a],u),v)
+ }
+ const tile=document.createElement('canvas')
+ tile.width=tile.height=256
+ const ctx=tile.getContext('2d'),data=ctx.createImageData(256,256)
+ for(let y=0,i=0;y<256;y++)for(let x=0;x<256;x++,i+=4){
+  data.data[i]=(grain(x,y,16)+.56*grain(x,y,56)+.2*grain(x,y,208))/1.76
+  data.data[i+3]=255
+ }
+ ctx.putImageData(data,0,0)
+ const tex=new T.CanvasTexture(tile)
+ tex.flipY=tex.generateMipmaps=false
+ tex.magFilter=tex.minFilter=T.LinearFilter
+ const mat=B.paint.clone()
+ mat.uniforms={...B.paint.uniforms,grains:{value:tex}}
+ mat.defines={FIELD_GRAIN:1};mat.fragmentShader=groundFS
  return tiles(s.put(root,mat),4)
 }
 export function flower(s,x,y,z,h,shade,w=1){

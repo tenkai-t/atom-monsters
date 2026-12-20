@@ -1,6 +1,6 @@
-import {PI,tau,sin,cos,sat,smooth,joint,max,min,abs,tint,Skin,part,cream,white,fade,two,star,quill,visage,velvet,gem,whorl,gold,rose,coal,ink,frost,sky,leaf,fan,bead,fork,saturn,petalCrown} from './ornaments.js?v=460'
-import {pinna,toes} from './plumage.js?v=460'
-import {accents} from './regalia.js?v=460'
+import {PI,tau,sin,cos,sat,smooth,joint,max,min,abs,tint,Skin,part,cream,white,fade,two,star,quill,visage,velvet,gem,whorl,gold,rose,coal,ink,frost,sky,leaf,fan,bead,fork,saturn,petalCrown} from './ornaments.js?v=470'
+import {pinna,toes,plant,stance,flexor,haunch} from './plumage.js?v=470'
+import {accents} from './regalia.js?v=470'
 // Height at shoulder, breast width, rump length, head rise, reach, skull size and pad radius.
 const frames={
  mouse:[.46,.41,.53,.367,.46,1.08,.122],hamster:[.498,.478,.43,.415,.296,1.076,.126],
@@ -49,6 +49,9 @@ export function landAnimal(o){
   const f=-l*(.65-.175*(i%3)),y=r*(Math.floor(i/3)*.255-.078)
   s.oval(d*w*Math.sqrt(max(0,1-(f/l)**2-(y/r)**2)),.016+y,f,.023,.038,.052,id==='Se'?0x642033:cream)
  }
+ if(!is('hedgehog','frog','turtle','elephant','hippo','boar','tapir','wombat')){
+  haunch(s,w,r,l,c,hoof?q:cream,short?'plate':hoof?'hoof':is('fox','lynx','wolf','lion','bunny','panda')?'silk':'down')
+ }
  s.put(body,B.paint,B.fine)
  on(visage(o,head,is('hippo','frog','gecko','saurian','turtle')?'wide':round||is('bunny','jerboa','tamarin','otter')?'round':'fur',c,is('elephant','bison','hippo','boar','saurian','wombat')?tint(c,cream,.235):cream))
  const plain=is('gecko','frog','saurian','turtle','scales')
@@ -74,9 +77,10 @@ export function landAnimal(o){
      e.put(ear,B.paint)
     }
    }
-   on(({t,v,a,look,n,r,g,j,turn})=>{
-    ear.rotation.set(-.177-.383*v+.136*sin(a+.33*d)*v-.108*n+r*.501+.041*sin(3*t+d),.181*d+look*.28+turn*.234,
-      d*((hoof?-.441:tall?-.189:id==='Lu'?-.135:.113)-.608*r+(tall?.197: .106)*sin(3.58*t+d)*j+.222*n-.174*g)+(id==='Cs'?Math.floor(t*2)%4*.067:0))
+   on(({t,v,a,look,n,r,g,j,turn,soft})=>{
+    const flick=soft*(1-r)*max(0,cos(2.063*t+d*1.044))**21
+    ear.rotation.set(-.177-.383*v+.182*sin(a-.94+.33*d)*v-.163*flick-.108*n+r*.501+.041*sin(3*t+d),.181*d+look*.28+turn*.234,
+      d*((hoof?-.441:tall?-.189:id==='Lu'?-.135:.113)-.608*r+(tall?.197: .106)*sin(3.58*t+d)*j+.222*n-.174*g)+d*flick*.162+(id==='Cs'?.096*(1-cos(t*PI))*soft:0))
    })
   }
  }
@@ -115,11 +119,12 @@ export function landAnimal(o){
    for(let i=-1;i<=1;i++)gem(b,.099*i,-.03,.217-.041*abs(i),.048,gold,.056)
   }
   if(id==='Dy'&&!rear)for(const i of two)b.stroke([[i*.111,0,.051,.046],[i*.14,.103,.181,.05],[i*.081,.015,.284,.036]],i>0?0xd84343:frost,1)
-  s.put(leg,B.paint);b.put(foot,B.paint,B.fine)
-  joints.push({leg,foot,x,f,d,rear,arm,length,sw})
+  const flex=flexor(s.put(leg,B.paint),length,rear,armor?.32:arm?.59:spread?1.12:.822)
+  b.put(foot,B.paint,B.fine)
+  joints.push({leg,foot,x,f,d,rear,arm,length,sw,flex})
  }
  const bounding=hop||id==='Rb',flight=air?.31:0,front=is('horse','goat')||id==='Zr'
- return ({p,t,v,h:wave,b,a,j,r,g,span,n,look,turn,sway,soft})=>{
+ return ({p,t,v,h:wave,b,a,j,r,g,span,n,look,turn,sway,soft,o:motion})=>{
   const beat=bounding?sin(PI*sat((p-.038)/.803)):0
   const leap=bounding?.26*beat*v:.024*v*cos(a*2)
   const rise=flight+leap+(air?.065*soft*sin(t*3):0)+(id==='Rb'||id==='Li2O'||id==='K2SO4'?.301*g:0)
@@ -131,11 +136,12 @@ export function landAnimal(o){
   body.rotation.set(.055*v*b-.29*g*Number(front)+.117*n-.093*j,(short?.151:.049)*wave*v-turn*.107,.035*wave*v-.026*soft*sway)
   neck.position.y=dy+(id==='CuSO4'?.113+.128*g:0)
   neck.rotation.set((id==='CuSO4'?-.212*g:0)-.142*j+.204*r+.047*sin(3*t)*soft-.09*n+(id==='Ge'?-.167*g:0),look*.694+turn*.181+.062*soft*sin(t*1.645)+(id==='Be'?-1.37*g:id==='Se'?.66*g:0),.128*n+.053*sin(t*rateOf(o))*soft-.089*v*wave+(id==='Th'?.29*g*sin(11*t):0))
-  for(const {leg,foot,x,f,d,rear,arm,length,sw} of joints){
-   const phase=(p+(rear?.472:0)+(d>0?.5:0))%1,step=sin(PI*sat((phase-.48)/.52))
-   const stride=(hoof?.235:short?.117:.169)*v
-   let dz=stride*(phase<.48?1-phase/.24:-1+2*smooth(.48,1,phase)),dx=0,up=step*v*.114
-   if(bounding){dz=(rear?-1:1)*(.235*beat-.042)*v;up=beat*v*.307}
+  for(const {leg,foot,x,f,d,rear,arm,length,sw,flex} of joints){
+   const reach=bounding?.195:hoof?.235:short?.117:.169,dist=motion.strideLength
+   const phase=(p+(bounding?(rear?.092:.159):(rear?.472:0)+(d>0?.5:0)))%1
+   const contact=stance(dist,reach,bounding?.129:.48),swing=sat((phase-contact)/(1-contact)),step=sin(PI*swing)
+   let dz=plant(phase,contact,reach,dist)*v,dx=0,up=step*v*(hoof?.147:short?.079:.114)
+   if(bounding){dz+=(rear?-.132:.132)*beat*v;up=beat*v*.307+.047*step*v}
    if(!rear&&front){up+=.392*g;dz+=.206*g}
    if(arm){
     up=y*.767+.061*j+g*(id==='Ce'||id==='Cm'?.411:.214)+.061*sin(3.7*t+d)*soft
@@ -145,12 +151,13 @@ export function landAnimal(o){
     if(id==='Pm')dx=-.186*d*g
    }else if(air)up+=rise
    if(r>.01)dz+=r*(rear?-.077:.197)
+   flex(arm?.26+.31*g+.19*v*wave*d:min(1,.05+.85*v*step+.32*r+.17*g))
    const dh=y-pad*.732-up
    leg.position.y=y
    leg.rotation.set(-Math.atan2(dz,dh),0,Math.atan2(dx,Math.hypot(dz,dh)))
    leg.scale.y=max(.3,Math.hypot(dh,dz,dx)/length)
    foot.position.set(x+dx,pad*.746+up,f+dz)
-   foot.rotation.x=arm?-.256:.221*step*v
+   foot.rotation.x=arm?-.256:step*v*(.162+.317*cos(PI*swing))
   }
  }
 }

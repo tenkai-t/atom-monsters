@@ -1,9 +1,9 @@
 // Felines, the leaf weasel and the iron rhino have four separately planted
 // feet. Front and rear anchors and the stride follow the different builds.
-import {Skin,joint,tau,PI,sat,smooth,tint,sin,cos,abs,max,min,atan2} from './sculpt.js?v=460'
-import {face} from './portraits.js?v=460'
-import {lids} from './hakumo.js?v=460'
-import {two,cream,white,steel,amber,mask,pinna,plume,jewel,toes,footShadow,fade,bib} from './plumage.js?v=460'
+import {Skin,joint,tau,PI,sat,smooth,tint,sin,cos,abs,max,min,atan2} from './sculpt.js?v=470'
+import {face} from './portraits.js?v=470'
+import {lids} from './hakumo.js?v=470'
+import {two,cream,white,steel,amber,mask,stance,plant,fringe,flexor,haunch,pinna,plume,jewel,toes,footShadow,fade,bib} from './plumage.js?v=470'
 const honey=0xffbf37,tip=0xffeda3,copper=0xad5620,silver=0xc4bac8,night=0x4a4559
 function mane(parent,B,guardian){
  const layers=[]
@@ -83,7 +83,8 @@ function rhino(neck,B){
   S.line([[.009*d,-.312,.706],[.176*d,-.261,.623],[.228*d,-.246,.477]],.012,night)
  }
  S.put(neck,B.paint,B.fine)
- return t=>eyes(lids(t),false)
+ const move=fringe(neck,B,'Fe',steel,amber,'shield',.906)
+ return (t,j,r,...motion)=>{move(t,j,r,...motion);eyes(max(r,lids(t)),false)}
 }
 function armor(s,x,y,z,w,h,l){
  // Tapered back and shoulder plates with a brass inlay along the hem.
@@ -155,6 +156,7 @@ export function walker(B,id,guardian=false){
   }
  }
  if(head.count)head.put(neck,B.paint,B.fine)
+ if(!iron)haunch(coat,r,r,.64,base,lion?honey:cream,leaf?'down':'silk')
  coat.put(body,B.paint,B.fine)
  for(const d of two)for(const rear of [false,true]){
   const x=d*(iron?.321:leaf?.161:guardian?.303:.217),f=rear?(guardian?-.63:-.42):.373,leg=joint(root,x,y,f),foot=joint(root,x,.112,f+.053)
@@ -169,10 +171,11 @@ export function walker(B,id,guardian=false){
    if(salt)jewel(s,d*w*.98,-.164,.042,.082,white,.164)
    if(lion)for(let j=0;j<2;j++)s.stroke([[d*.067,-.275-j*.056,.089,.001],[d*w*1.12,-.14-j*.076,.005,.032],[d*w*1.01,-.039-j*.06,-.072,.001]],honey)
   }
-  s.put(leg,B.paint,B.fine);paw.put(foot,B.paint,B.fine)
-  feet.push({d,rear,leg,foot,f,w})
+  const flex=flexor(s.put(leg,B.paint,B.fine),h,rear,iron?0:.91)
+  paw.put(foot,B.paint,B.fine)
+  feet.push({d,rear,leg,foot,f,w,flex})
  }
- function animate({time:t,phase:p=0,run:v=0,joy:j=0,notice:n=0,turn=0,look=0,wind=1,calm=false,rest=0,gesture=-1}){
+ function animate({time:t,phase:p=0,run:v=0,joy:j=0,notice:n=0,turn=0,look=0,wind=1,calm=false,rest=0,strideLength=0,gesture=-1}){
   const bop=sin(tau*p*2),stride=iron?.167:guardian?.294:.217
   const dy=.016*sin(3.43*t)-(calm?.014:iron?.033:.05)*v*bop+.043*j-rest*y*.483
   body.position.y=y+dy
@@ -194,17 +197,18 @@ export function walker(B,id,guardian=false){
    c.scale.setScalar(smooth(0,.226,gesture)*smooth(3.21,2.78,gesture))
   }
   if(salt)neck.rotation.x+=peek*.281
-  eyes(t,j,rest);wave(t,v,wind,turn);tail(t,p,v,turn,j,wind)
-  for(let i=0;i<ears.length;i++)ears[i].rotation.z=two[i]*(.182*n-.148*v+.061*sin(3*t+i))
-  for(const {d,rear,leg,foot,f,w} of feet){
-   const q=(p+(rear?.473:0)+(d>0?.5:0))%1,rise=sat((q-.441)/.559)
-   const z=v*stride*(q<.441?1-2*q/.441:-1+2*smooth(0,1,rise))
+  eyes(t,j,rest,v,p,turn,calm?.16:1,n);wave(t,v,wind,turn);tail(t,p,v,turn,j,wind)
+  for(let i=0;i<ears.length;i++)ears[i].rotation.z=two[i]*(.182*n-.148*v+.061*sin(3*t+i)+.094*v*sin(tau*p-.56*i)+.18*max(0,sin(2.53*t+i*2))**15*(calm?0:1))
+  for(const {d,rear,leg,foot,f,w,flex} of feet){
+   const q=(p+(rear?.473:0)+(d>0?.5:0))%1,contact=stance(strideLength,stride,.441),rise=sat((q-contact)/(1-contact))
+   const z=v*plant(q,contact,stride,strideLength)
    const align=gesture-(d<0?.35:1.15)
    const reach=salt&&!rear?.217*smooth(0,.32,align)*smooth(.977,.637,align):0
    const stamp=iron&&d<0&&!rear?.241*smooth(.13,.662,gesture)*smooth(.846,.699,gesture):0
    const up=.142*v*sin(PI*rise)+stamp
+   flex(.07+.75*v*sin(PI*rise)+.29*rest+.466*reach)
    foot.position.set(leg.position.x+d*reach*.305,(iron?.112:w*.75)+up+reach*.33,f+.053+z+stamp*.54+reach+(rear?-.059:.196)*rest)
-   foot.rotation.x=.27*v*sin(PI*rise)-.413*stamp
+   foot.rotation.x=v*sin(PI*rise)*(.17+.295*cos(PI*rise))-.413*stamp
    leg.position.y=body.position.y
    const dh=leg.position.y-foot.position.y,dz=foot.position.z-f-.041
    leg.rotation.x=-atan2(dz,dh)

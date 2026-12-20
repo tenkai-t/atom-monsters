@@ -1,4 +1,4 @@
-import {PI,tau,sin,cos,sat,smooth,joint,max,min,abs,tint,Skin,part,cream,white,fade,two,star,quill,visage,velvet,gem,whorl,gold,rose,coal,ink,frost,sky,leaf,fan,bead,fork,saturn,petalCrown} from './ornaments.js?v=460'
+import {PI,tau,sin,cos,sat,smooth,joint,max,min,abs,tint,Skin,part,cream,white,fade,two,star,quill,visage,velvet,gem,whorl,gold,rose,coal,ink,frost,sky,leaf,fan,bead,fork,saturn,petalCrown} from './ornaments.js?v=470'
 const rainbow=[0xff4935,0xff991d,0xf4ef69,0x8dc679,0x70ddf8,0x8b80d2,0xf9a3ef]
 export function avian(o){
  const {id,rig,body,pivot,c,q,add,on,air}=o
@@ -89,7 +89,7 @@ export function avian(o){
  },(p,{t,g,v,a})=>p.rotation.z=(id==='Y'?.27:.065)*g*sin(t*4)+.028*v*sin(a))
  for(const d of two){
   const spread=air||id==='Tm'||id==='No'||id==='Po'
-  add(body,d*.302,.126,.031,s=>{
+  const shoulder=add(body,d*.302,.126,.031,s=>{
    if(penguin){
     s.stroke([[0,0,0,.122,.084],[.238*d,-.063,0,.153,.082],[.525*d,-.129,-.038,.109,.061],[.789*d,-.113,-.113,.003,.003]],fade(c,0x3869cc),0)
     quill(s,.142*d,-.113,.056,.54*d,-.159,-.027,.05,cream,white)
@@ -107,6 +107,23 @@ export function avian(o){
    const flap=sin(t*(hummer?22:6.69)+.28*d+v*sin(a))
    const f=air?(.568+.188*v)*flap*soft+.133*j:-.536+.054*sway+.11*v*cos(a)*d+g*(penguin?1.508+.543*sin(t*6+d):.996+.318*flap)
    wing.rotation.set(.166+.196*g,.271*d+(air?.203*v:.871*(1-.89*g))*d,d*(f-.405*r)+.145*turn)
+  })
+  // The primaries fold towards the body on recovery. The leading
+  // edge moves first, then the flexible distal fan catches up.
+  const length=penguin?.42:spread?.619:.468
+  add(shoulder,d*length,penguin?-.092:.045,-.073,s=>{
+   const count=penguin?3:5
+   for(let i=0;i<count;i++){
+    const u=i/(count-1),size=penguin?.354:spread?.579:.407
+    const y=penguin?.027-u*.121:.223-u*.474
+    const x=d*size*(1-.246*u),z=-.082-u*.246
+    s.stroke([[0,0,0,.035,.038],[x*.328,y*.162,z*.48,.097,.049],[x*.8,y*.663,z,.063,.036],[x,y,z-.127,.001,.001]],fade(c,i===0||i===3?white:q),0,[0,0,1],8,3)
+    if(!penguin)s.line([[x*.28,.146*y,z*.41+.053],[x*.6,y*.432,z*.87+.044],[x*.79,y*.65,z+.036]],.008,cream,0,5)
+   }
+  },(tip,{t,a,v,j,g,r,turn,soft})=>{
+   const cycle=t*(hummer?22:6.69)+.28*d+v*sin(a)-.58,stroke=soft*(air?.79+.19*v:.15+.21*v+.55*g)
+   const fold=stroke*max(0,cos(cycle))
+   tip.rotation.set(.33*fold-.125*j,d*(.15+.66*fold+.19*r),d*(.31*stroke*sin(cycle)-.116*r)+.16*turn)
   })
   if(!air)add(body,d*.144,-.186,0,s=>{
    const h=high-.228

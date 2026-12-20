@@ -1,4 +1,4 @@
-import {PI,tau,sin,cos,sat,smooth,joint,max,min,abs,tint,Skin,part,cream,white,fade,two,star,quill,visage,velvet,gem,whorl,gold,rose,coal,ink,frost,sky,leaf,fan,bead,fork,saturn,petalCrown} from './ornaments.js?v=460'
+import {PI,tau,sin,cos,sat,smooth,joint,max,min,abs,tint,Skin,part,cream,white,fade,two,star,quill,visage,velvet,gem,whorl,gold,rose,coal,ink,frost,sky,leaf,fan,bead,fork,saturn,petalCrown} from './ornaments.js?v=470'
 export function invertebrate(o){
  const {id,rig,c,q,air,body,pivot,add,on}=o
  const has=(...ids)=>ids.includes(id),wing=rig==='butterfly'||rig==='moth',bug=rig==='beetle'
@@ -65,9 +65,9 @@ export function invertebrate(o){
    if(skater)gem(s,d*reach,-h,.152,.042,cream,.036,2)
    else s.oval(d*reach*.612,.113,.043,.076,.074,.078,q,1)
   },(p,{a,v,g,r})=>{
-   const step=sin(a+PI*j)*d
+   const stride=a+(claw||flat?j*1.57:PI*j),step=sin(stride)*d
    p.rotation.y=d*(j-1)*.412+step*v*.36
-   p.position.y=-.011+v*.107*max(0,cos(a+PI*j)*d)+r*.087
+   p.position.y=-.011+v*.107*max(0,cos(stride)*d)+r*.087
    if(id==='ZnS')p.rotation.z=d*.932*g
   })
  }
@@ -129,6 +129,16 @@ export function invertebrate(o){
    const clear=id==='Kr'||id==='Fr'||id==='ZnSO4'
    const fill=id==='Mt'?0x323e97:clear?tint(q,frost,.352):q
    s.stroke([[0,0,0,.077,.038],[r*.447*d,.34*dir,-.117,dragon?.124:.234,.053],[r*.793*d,.71*dir,-.194,dragon?.131:.319,.041],[r*d,dir,-.283,.008,.008]],v=>tint(fill,id==='Kr'?c:id==='Mt'?gold:white,smooth(.477,.976,v)),clear?12:1,[0,0,1],16,6)
+   // A curved leading spar and a forked network inside the membrane.
+   for(const side of two){
+    const vein=(x,y,z)=>[d*r*x,dir*x*.86+y*side,z]
+    const w=dragon?.081:.179
+    s.stroke([[0,0,.031,.012],[...vein(.398,w*.68,-.061),.018],[...vein(.727,w,-.144),.014],[d*r*.965,dir*.949,-.248,.002]],fade(c,cream),1,[0,0,1],7,3)
+    for(let i=0;i<3;i++){
+     const x=.27+i*.165
+     s.line([vein(x,0,-.034-i*.026),vein(x+.089,w*.416,-.056-i*.031),vein(x+.16,w*.927,-.074-i*.034)],.007,tint(fill,white,.5),1,5)
+    }
+   }
    if(!dragon)for(let j=-2;j<=2;j++){
     const y=dir*(.725+.162*j)
     s.line([[0,0,.024],[r*d*.417,.395*y,-.056],[r*d*.774,y,-.142]],.011,id==='Mt'?gold:c,1)
@@ -142,9 +152,11 @@ export function invertebrate(o){
     }
    }
   },(p,{v,t,g,soft,turn})=>{
-   const beat=sin(t*(id==='Fr'?19:wing?5.13:8.241)-l*.323)
+   const phase=t*(id==='Fr'?19:wing?5.13:8.241)-l*.576
+   const beat=sin(phase-.224*cos(phase))
    p.rotation.set(-.187-l*.13,d*((rig==='butterfly'?.193:.367)+(.342+.192*v)*beat*soft+(.842-.247*beat)*g),d*(.183+.085*beat)+.18*turn)
    if(!wing)p.rotation.x=skater?-.19:-.7
+   p.rotation.x+=.209*soft*cos(phase-.355)*(.771+.25*v)-.23*g
   })
  }
  if(id==='AlCl3')add(body,0,.728,0,s=>{

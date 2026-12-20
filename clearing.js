@@ -1,10 +1,10 @@
 // Rendering adapter. All gameplay, collisions, party and survey state remain in engine.js.
-import {T,V,PI,detail,tau,mix,sat,ease,smooth,abs,sin,cos,atan2,max,min,angle,seeded,plane,contact,Skin,joint,brushes,release,releaseInk} from './sculpt.js?v=460'
-import {world,X,Z,elevation,spot,path,unit} from './meadow.js?v=460'
-import {animal,scaleFor,flying} from './creatures.js?v=460'
-import {wildlife} from './wildlife.js?v=460'
-import {mio} from './mio.js?v=460'
-import {nemu} from './nemu.js?v=460'
+import {T,V,PI,detail,tau,mix,sat,ease,smooth,abs,sin,cos,atan2,max,min,angle,seeded,plane,contact,Skin,joint,brushes,release,releaseInk} from './sculpt.js?v=470'
+import {world,X,Z,elevation,spot,path,unit} from './meadow.js?v=470'
+import {animal,scaleFor,flying} from './creatures.js?v=470'
+import {wildlife} from './wildlife.js?v=470'
+import {mio} from './mio.js?v=470'
+import {nemu} from './nemu.js?v=470'
 
 export function sky(root,B,img){
  const tex=new T.Texture(img);tex.needsUpdate=true
@@ -93,16 +93,21 @@ export function create(canvas,gl,img,light,zone=null,rg=0){
    gateAction.innerHTML='<span class="gateEquation">'+chips+'<i>＝</i><strong>'+zsum()+'</strong></span><b>'+(open?'開通！':'あと '+(needed-zsum()))+'<small>編成を確認　›</small></b>'
  }
  const marks=document.createElement('div');marks.className='trailMarkers'
+ const grade=new T.Quaternion(),surface=V(),up=V(0,1,0),towards=V(0,0,1)
+ const guideLines=[],heroLines=[]
+ for(const g of [guide.root,bot.root])g.traverse(m=>{if(m.material===B.fine||m.material===B.pen)guideLines.push(m)})
  const vec=V(),pt=V(),look=V(),facing=V(),dest=V(),aim=V(),last=V(),tip=V(),turnTo=V()
  // Use measured intervals rather than guessing the GPU from the device name.
  // Thin distant foliage and motes first. Never reduce the main character's
  // mesh, expression textures or the resolution of a research close-up.
- let pressure=0,slow=0,fast=0,ratio=0
+ let pressure=light?1:0,slow=0,fast=0,ratio=0
  function sample(elapsed){
   if(!prev||elapsed<=0||elapsed>1200||active||inspect>.05)return
-  slow=elapsed>38?slow+1:max(0,slow-1)
-  fast=elapsed<25?fast+1:0
-  if(slow>=8&&pressure<2){pressure++;slow=fast=0}
+  // Accumulate the cost of stalls, not just their count. At 10 fps
+  // waiting 24 frames would leave the first steps sluggish for 2.4 s.
+  slow=elapsed>(pressure<2?38:44)?slow+min(3,(elapsed-27)/12):max(0,slow-1)
+  fast=elapsed<(pressure>2?31:25)?fast+1:0
+  if(slow>=6&&pressure<3){pressure++;slow=fast=0}
   if(fast>=90&&pressure){pressure--;fast=slow=0}
  }
  let lensX=0,lensZ=0,run=0,brake=0,phase=0,idle=0,heading=0,passed=false
@@ -114,6 +119,10 @@ export function create(canvas,gl,img,light,zone=null,rg=0){
      if(hero){scene.remove(hero.root);release(hero.root,B)}
      detail(light?.516:.755)
      leader=id;hero=animal(B,id);scene.add(hero.root)
+     heroLines.length=0
+     hero.root.traverse(m=>{
+      if(m.material===B.fine&&m.geometry.attributes.position.count<650)heroLines.push(m)
+     })
    }
    wild.reset()
    const exact=host&&Math.hypot(last.x-X(G.px),last.z-Z(G.py))<.12
@@ -171,10 +180,10 @@ export function create(canvas,gl,img,light,zone=null,rg=0){
   const w=host.clientWidth,h=host.clientHeight;if(w<2||h<2)return
   const calm=music.reduce,found=!!researchState().found[first.id]
   sample(t-prev)
-  const reduce=pressure===2&&!active&&inspect<.05
+  const reduce=pressure>=2&&!active&&inspect<.05
   // Cap the offscreen pixels on sustained slow frames. Restore the
   // full budget immediately when the camera moves in for a close-up.
-  const budget=reduce?(light?190000:452000):(light?382000:1160000)
+  const budget=reduce?(pressure===3?(light?168000:348000):light?190000:452000):(light?382000:1160000)
   const pixelRatio=min(window.devicePixelRatio||1,light?1.16:2,Math.sqrt(budget/(w*h)))
   if(w!==width||h!==height||ratio!==pixelRatio){
     width=w;height=h;camera.aspect=w/h
@@ -218,8 +227,10 @@ export function create(canvas,gl,img,light,zone=null,rg=0){
     run=ease(run,moving?1:0,moving?17:phase>.147&&phase<.74?6.6:18,dt)
     if(!moving&&run<.012){phase=0;run=0}
   }else{
-    run=ease(run,idle<.04?1:0,20,dt)
-    if(idle>.05)phase=mix(phase,1,min(1,dt*12))
+    // Complete the airborne fraction without cycling through another step.
+    if(!moving&&run>.025)phase=(phase+min(.124,dt*1.83)*run)%1
+    run=ease(run,moving?1:0,moving?17:14,dt)
+    if(!moving&&run<.012){run=0;phase=0}
   }
   let desired=idle<.22?atan2(turnTo.x,turnTo.z):d<3.36?atan2(sx-x,sz-z):idle>1.53?yaw-.42:heading
   if(active)desired=leader==='H2'?-.564:atan2(-1,.79)
@@ -240,7 +251,7 @@ export function create(canvas,gl,img,light,zone=null,rg=0){
   pt.copy(spot(x,z))
   const safe=active?smooth(.01,.77,st):inspect
   const blend=calm?inspect:safe
-  if(d<1.226)pt.addScaledVector(V(x-sx||.001,0,z-sz).normalize(),1.226-d)
+  if(d<1.226)pt.addScaledVector(surface.set(x-sx||.001,0,z-sz).normalize(),1.226-d)
   pt.lerp(dest.set(sx+(rg?leader==='H2'?1.336:1.44:leader==='H'?1.116:1.297),sy,sz+(leader==='H2'?.422:.033)),blend)
   if(active&&!calm&&blend<1)pt.y+=.135*sin(blend*PI)
   hero.root.position.copy(pt);hero.root.rotation.y=heading
@@ -249,14 +260,13 @@ export function create(canvas,gl,img,light,zone=null,rg=0){
   hero.root.scale.setScalar(hscale)
   hero.animate({time,phase,run,wind,calm,brake,strideLength:stride/hscale,study:rg?0:smile,back:smooth(.04,-.92,cos(heading-yaw)),offer:smile,turn:max(-1,min(1,delta))*.36,notice:lean*(1-smile*.7),look:active?-.16:min(.47,max(-.47,delta)),joy:max(smile,idle>1.68&&d>4?.69:0)})
   // Personal shadows are oriented along the grade at the point of contact.
-  const normal=V(elevation(pt.x-.21,pt.z)-elevation(pt.x+.21,pt.z),.42,elevation(pt.x,pt.z-.21)-elevation(pt.x,pt.z+.21)).normalize()
-  const up=V(0,1,0)
+  const normal=surface.set(elevation(pt.x-.21,pt.z)-elevation(pt.x+.21,pt.z),.42,elevation(pt.x,pt.z-.21)-elevation(pt.x,pt.z+.21)).normalize()
   if(!flying(leader)){
    hero.root.rotation.set(0,heading,0)
-   hero.root.quaternion.premultiply(new T.Quaternion().setFromUnitVectors(up,normal))
+   hero.root.quaternion.premultiply(grade.setFromUnitVectors(up,normal))
   }else{
    const shadow=hero.root.children.find(v=>v.isMesh)
-   if(shadow)shadow.quaternion.setFromUnitVectors(V(0,0,1),normal.applyAxisAngle(up,-heading))
+   if(shadow)shadow.quaternion.setFromUnitVectors(towards,normal.applyAxisAngle(up,-heading))
   }
   u.foot.value.copy(pt);u.trail.value.lerp(pt,1-Math.exp(-dt*7))
   guide.root.position.set(sx-(rg?1.322:1.24),sy,sz+(rg?.073:-.317))
@@ -312,10 +322,14 @@ export function create(canvas,gl,img,light,zone=null,rg=0){
   }else{land.mine.visible=true;land.gate.visible=true}
   land.objects[1].g.visible=!behind(X(points[1].x),Z(points[1].y),1.17)
   for(const {mesh,x:tx,z:tz,r} of land.occluders)mesh.visible=!behind(tx,tz,r)&&!(rg&&Math.hypot(tx-dest.x,tz-dest.z)<r+2.182)
-  wild.update(camera,x,z,time,dt,wind,calm,inspect>.05,label)
+  wild.update(camera,x,z,time,dt,wind,calm,inspect>.05,label,faceTime?0:pressure)
   if(inspect<.06){marks.hidden=false;signs()}else marks.hidden=true
   land.prune(camera,faceTime?0:pressure,dt)
   fire.visible=faceTime||(!calm&&pressure<2)
+  // One less pass over fine seams while the guide is far away.
+  // Preserve the main silhouette and bring every line back for research.
+  for(const line of guideLines)line.visible=faceTime||pressure<2||d<3
+  for(const line of heroLines)line.visible=faceTime||pressure<3
   renderer.render(scene,camera)
  }
  return {start,stop,reset,frameAt,canvas,get yaw(){return yaw},get active(){return active},

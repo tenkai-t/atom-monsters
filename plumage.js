@@ -1,8 +1,8 @@
 // Common anatomical details. Separate surface profiles for the two cheeks,
 // the backs of ears and the plate of the iris, with variable coat markings.
-import {Skin,PI,tau,joint,sin,cos,abs,max,min,sat,tint,smooth,contact} from './sculpt.js?v=460'
-import {face} from './portraits.js?v=460'
-import {lids} from './hakumo.js?v=460'
+import {Skin,PI,tau,joint,sin,cos,abs,max,min,sat,tint,smooth,contact,density} from './sculpt.js?v=470'
+import {face} from './portraits.js?v=470'
+import {lids} from './hakumo.js?v=470'
 export const cream=0xfff5de,white=0xfff9f2,steel=0xb5a7b7,amber=0xffba31,red=0xe3403b,umber=0x4a2433
 export const two=[-1,1]
 export const fade=(a,b)=>v=>tint(a,b,v)
@@ -29,14 +29,20 @@ export function mask(root,B,id,base,cheek=cream){
   s.oval(-.008,-.083,.513,.014,.005,.004,0xffbc9d,2)
  }
  s.put(root,B.paint,B.fine)
- return (t,j,b=0)=>set(max(b,lids(t,.72)),j>.42)
+ const move=fringe(root,B,id,base,cheek)
+ return (t,j,b=0,v,p,turn,soft,n)=>{
+  move(t,j,b,v,p,turn,soft,n)
+  const watch=(soft??1)*(1-(v||0))*.46*Math.tanh(4*sin(t*1.437+.31))
+  set(max(b,lids(t,.72)),j>.42,watch+(turn||0),.451*j-.715*(n||0))
+ }
 }
 // A shaped rim curves forward. Pink pinnae are recessed along the midline.
 export function pinna(parent,B,d,id,coat,inner,length=1){
  const ear=joint(parent,.287*d,.212,-.067),flap=new Skin()
  const round=id==='Na'||id==='Cl',tall=id==='K',tip=id==='NaCl'
  const h=length*(round?.388:tall?.748:.526),span=round?.173:tall?.164:.188
- flap.grid(30,22,(u,v)=>{
+ const quality=density()
+ flap.grid(quality>.65?26:quality>.44?20:14,quality>.65?18:quality>.44?14:9,(u,v)=>{
   const q=sin(tau*u),z=cos(tau*u),a=v*PI
   const w=span*(round?Math.pow(max(0,sin(a*.81+.59)),.48):sin(a*.75+.78)*(.93+.08*sin(4*a)))
   const x=v*(round?.14:tall?.214:.373)
@@ -45,6 +51,16 @@ export function pinna(parent,B,d,id,coat,inner,length=1){
    tip&&v>.62?amber:tint(coat,white,.15+v*.54)
   flap.point(d*(x+q*w),v*h-.58*q*w,z*w*.514-.063*v-(inside?.039*(z-.25):0),color)
  },true,d<0)
+ // curl the leading edge back around the recessed ear
+ if(quality>.44){
+  const lip=[]
+  for(let j=0;j<7;j++){
+   const v=.135+j*.122,a=v*PI,w=span*(round?Math.pow(max(0,sin(a*.81+.59)),.48):sin(a*.75+.78)*(.93+.08*sin(4*a)))
+   const x=v*(round?.14:tall?.214:.373)
+   lip.push([d*(x-.719*w),h*v+.417*w,w*.351-.063*v,.006+.019*sin(PI*j/6)])
+  }
+  flap.stroke(lip,fade(tint(coat,inner,.26),cream),0,[0,0,1],7,2)
+ }
  for(let j=0;j<3;j++){
   const x=d*(.018+j*.042),y=.019+j*.025
   flap.stroke([[x,y,.036,.053],[x+d*.032,y+.072,.081,.044],[x+d*(.01+j*.022),y+.139,.099,.001]],white)
@@ -77,3 +93,137 @@ export function bib(s,y,z,r,coat){
  }
 }
 export function footShadow(parent,w=.7,h=.65){return contact(parent,0,.013,0,w,h,.47)}
+
+// A pair of lobes under the eye line. The pivot sits inside the jaw so
+// opening the fan never pulls the roots out of the skull.
+const forms={
+ feather:'O Au N NH3 O3 P PH3 NO NO2 swift penguin crane rail finch peacock puffin crow owl hummer falcon toucan dove rooster',
+ fin:'H2O H2CO3 H2SO4 C2H5OH manatee whale angel dolphin eel marlin seal seahorse fish dragon sunfish ray rover octopus',
+ shield:'Fe stag hermit crab beetle trilobite ant pill turtle scales saurian gecko',
+ feeler:'He SO3 butterfly moth snail slug strider bagworm leaf dragonfly clam',
+ whisker:'Li K Cl Cl2 C CH3OH CH4 CaO mouse hamster squirrel jerboa bunny coati otter ferret mole glider panda',
+ mane:'Na NaCl lion lynx fox wolf horse goat bison sheep lamb Mg MgO'
+}
+const types=new Map(Object.entries(forms).flatMap(([type,keys])=>keys.split(' ').map(k=>[k,type])))
+export function fringe(head,B,id,c,accent,defaultType='ruff',width=1){
+ const type=types.get(id)||defaultType,near=density()>=.47
+ // At distance these details would be smaller than a pixel.
+ if(!near)return ()=>{}
+ const s=new Skin(),pivot=joint(head,0,-.128,.154)
+ pivot.name='fringe/'+type
+ const snow=tint(c,white,.8),rim=tint(accent,white,.32),shadow=tint(c,0x532341,.17)
+ const shell=type==='shield',aquatic=type==='fin',avian=type==='feather',soft=type==='whisker'
+ const long=type==='mane',sensitive=type==='feeler'
+ const broad=long||id==='wolf'||id==='lynx'
+ const sleek=['H2O','seal','manatee','whale','dolphin','otter'].includes(id)
+ const spread=width*(shell?.982:avian?.916:sleek?.935:soft?.956:1)
+ for(const d of two){
+  const stroke=(p,start,end,kind=0,segments=8)=>s.stroke(p.map(([x,...pt])=>[d*x,...pt]),fade(start,end),kind,[d*.36,0,1],segments,3)
+  if(sensitive){
+   // Curled labial palps carry light dots at their tips.
+   for(let i=0;i<2;i++){
+    const x=.54-i*.095,y=-.035-i*.126
+    stroke([[.245,-.054,.108,.037],[.379,-.087,.185,.037],[x,y,.114,.014],[x+.025,y+.071,.082,.008]],shadow,rim,1)
+    s.oval(d*(x+.022),y+.071,.082,.035,.046,.036,i?rim:snow,1,9,6)
+   }
+  }else if(shell){
+   for(let i=0;i<3;i++){
+    const x=.533-.036*i,y=.093-i*.102,z=.026-.025*i
+    stroke([[.289,y,.073,.046,.031],[.402,y-.02,.098,.084,.088],[x,y+.035,z,.049,.05],[x+.029,y+.073,z-.136,.001,.002]],shadow,i===1?accent:c,1,7)
+    stroke([[.366,y-.074,.142,.012],[.449,y-.051,.135,.018],[x,y+.015,z+.05,.002]],rim,snow,1,6)
+   }
+  }else if(aquatic||avian){
+   const count=avian?4:3
+   for(let i=0;i<count;i++){
+    const y=(avian?.028:.038)-i*.064,x=(avian?.607:sleek?.594:.644)-i*.032,lift=(avian?.153:sleek?.131:.243)-i*(avian?.067:sleek?.111:.182)
+    stroke([[.287,y,.081,.035,.032],[.433,y-.024,.099,.065,.054],[x-.052,y+lift*.44,.015,.047,.031],[x,y+lift,-.171,.001,.001]],i?c:shadow,i===1?accent:snow,avian?0:11)
+    if(!avian||!i)stroke([[.391,y-.018,.137,.008],[.472,y+lift*.14,.094,.011],[x-.016,y+lift*.72,-.057,.002]],rim,white,1,5)
+   }
+  }else{
+   const n=long?4:3
+   for(let i=0;i<n;i++){
+    const y=(broad?-.014:.018)-i*.064,x=(long?.628:soft?.558:.56)-i*.031,v=.082-.091*i
+    stroke([[.276,y,.068,.061,.058],[.384,y-.034,.108,.087,.064],[x-.076,y+v*.33,.028,.056,.046],[x,y+v,-.053,.001,.001]],i===0?shadow:i===1?c:snow,i===0?rim:white)
+   }
+   if(soft)for(let i=0;i<2;i++){
+    const y=-.065-.04*i
+    stroke([[.199,y,.289,.006],[.359,y+.019,.244,.008],[.498,y+.036-i*.063,.17,.006],[.607-i*.046,y+.084-i*.151,.08,.001]],tint(c,0x724752,.33),cream,0,5)
+   }
+   if(long)for(let i=0;i<3;i++){
+    const x=.051+.109*i
+    stroke([[x,-.106,.086,.059,.039],[x*1.19,-.197,.131,.097,.086],[x*1.53,-.291,.073,.073,.049],[x*1.77,-.46+i*.062,.011,.002,.002]],rim,i===1?c:snow)
+   }
+  }
+ }
+ s.put(pivot,B.paint)
+ const rate=aquatic?4.3:sensitive?5.6:avian?3.6:2.7
+ return (t,j,r,v=0,p=0,turn=0,softness=1,n=0)=>{
+  const beat=sin(rate*t-.37)*softness,lag=sin(tau*p-.76)*v,alert=(.15*n+.24*j-.14*r)
+  const flex=shell?.33:aquatic?1.36:sensitive?1.17:1
+  pivot.rotation.set(flex*(.075*beat+.146*lag-.169*v+alert),-.072*turn*flex,.024*beat*flex)
+  pivot.scale.set(spread*(1+flex*(.016*beat+.032*lag+.38*alert)),1+.08*j-.061*r,1)
+ }
+}
+
+// Linear contact in world space and an eased return in the air. Keep the
+// contact interval inside each animal's range instead of stretching a leg.
+export function stance(distance,reach,limit=.46){
+ return distance>0?min(limit,2*reach/distance):limit
+}
+export function plant(q,contact,reach,distance){
+ const span=distance>0?distance*contact:2*reach
+ return span*(q<contact?.5-q/contact:smooth(contact,1,q)-.5)
+}
+
+
+// Local arcs for the stifle and the elbow. Apply these only to a nearby
+// animal's soft limb, never to armour or the separate pad on the floor.
+// Precompute the arc and slope in bind space. Reuse the vertex buffers,
+// with inverse-transpose normals for the shear along Z.
+export function flexor(mesh,length,rear,extent=1){
+ if(density()<.47||!extent)return ()=>{}
+ const {position:p,normal:n}=mesh.geometry.attributes
+ const xyz=p.array,ns=n.array,rows=[],scale=n.normalized?32767:1
+ const bend=length*(rear?.315:-.259)*extent
+ for(let k=0;k<xyz.length;k+=3){
+  const q=-xyz[k+1]/length
+  if(q<=0||q>=1)continue
+  const a=PI*q,h=sin(a),bias=1+.5*cos(a)
+  const delta=bend*h*h*bias,slope=-PI*bend*h*(2*cos(a)*bias-.5*h*h)/length
+  rows.push(k,xyz[k+2],delta,slope,ns[k]/scale,ns[k+1]/scale,ns[k+2]/scale)
+ }
+ const data=new Float32Array(rows)
+ let last=-1
+ return lift=>{
+  if(abs(last-lift)<.002)return
+  last=lift
+  for(let i=0;i<data.length;i+=7){
+   const k=data[i],x=data[i+4],z=data[i+6],y=data[i+5]-z*data[i+3]*lift
+   const f=scale/Math.sqrt(x*x+y*y+z*z||1)
+   xyz[k+2]=data[i+1]+data[i+2]*lift
+   ns[k]=Math.round(f*x);ns[k+1]=Math.round(f*y);ns[k+2]=Math.round(f*z)
+  }
+  p.needsUpdate=n.needsUpdate=true
+ }
+}
+
+// Lock roots lie just below the torso. The light catches the narrow
+// raised tips, with the longest locks swept towards the rump.
+export function haunch(s,w,h,l,c,tip,style){
+ if(density()<.47)return
+ const hoof=style==='hoof',light=style==='silk',down=style==='down',plate=style==='plate'
+ const count=plate?3:hoof?2:down?5:4
+ for(const d of two)for(let i=0;i<count;i++){
+  const v=i/(count-1),y=h*(.55-.81*v),z=l*(.21-.24*v),span=1.033-.34*(y/h)**2
+  const curl=light?.34:down?.23:hoof?.172:.268
+  const pt=(X,Y,Z,R,D)=>[d*X*w,y+Y*h,z+Z*l,R*h,D*w]
+  const path=[pt(.728,.044,.157,.116,.054),pt(span,-.076,-.117,.19,.106),
+   pt(span+curl*.264,-.137,-.394,.132,.088),pt(span+curl*.42,plate?-.083:-.295+.115*cos(2*i),-.634-.128*v,.002,.001)]
+  const base=tint(c,tip,.137+.17*v)
+  s.stroke(path,fade(base,tint(c,tip,plate&&i===1?.85:light?.624:.382)),plate?1:0,[d,0,0],8,3)
+  if(plate||hoof||down&&i%2===0){
+   s.stroke([pt(.911,-.037,-.039,.014,.014),pt(span+.112,-.084,-.176,.026,.018),
+    pt(span+.17,-.134,-.42,.012,.011),pt(span+.135,-.144,-.55,.001,.001)],fade(tip,cream),plate?1:0,[d,0,0],6,2)
+  }
+ }
+}

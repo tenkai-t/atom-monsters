@@ -1,25 +1,33 @@
 // The field owns encounters. The pool holds meshes only, indexed by each
 // live spawn's position in E, plus two guardian slots.
-import {T,V,angle,detail,sin,cos,abs,min,max,ease,smooth,release} from './sculpt.js?v=460'
-import {X,Z,elevation} from './meadow.js?v=460'
-import {animal,scaleFor} from './creatures.js?v=460'
+import {T,V,angle,detail,sin,cos,abs,min,max,ease,smooth,release} from './sculpt.js?v=470'
+import {X,Z,elevation} from './meadow.js?v=470'
+import {animal,scaleFor} from './creatures.js?v=470'
 
 export function wildlife(scene,B,low){
- const slots=[],vp=V(),v=V(),forward=V(0,1,0)
+ const slots=[],vp=V(),v=V(),forward=V(0,1,0),grade=new T.Quaternion()
  const showRadius=low?13.8:18.2
  let count=0
  function reset(){
   for(const s of slots)if(s)s.model.root.visible=false
  }
- function update(camera,x,z,time,dt,wind,calm,cut,label){
+ function update(camera,x,z,time,dt,wind,calm,cut,label,pressure=0){
   count=0
   const N=E.length
+  // Evict one long-invisible rig per tick, including retired spawn slots.
+  for(let i=0;i<slots.length;i++){
+   const s=slots[i]
+   if(s&&(i>=N+2||!s.model.root.visible&&time-s.seen>(low?4:8))){
+    scene.remove(s.model.root);release(s.model.root,B);slots[i]=null
+    break
+   }
+  }
   let budget=1
   for(let i=0;i<N+2;i++){
    const guard=i>=N,k=i===N?'m':'b',e=E[i]
    const id=guard?BOSS[region()][i-N]:e.id
    const px=X(guard?BOSSP[k][0]:e.x),pz=Z(guard?BOSSP[k][1]:e.y),py=elevation(px,pz)
-   const d=Math.hypot(x-px,z-pz),dist=guard?28.5:showRadius
+   const d=Math.hypot(x-px,z-pz),dist=guard?28.5:showRadius-(pressure>=3?3.1:pressure>=2?1.4:0)
    v.set(px,py+.78,pz);vp.copy(v).project(camera)
    let s=slots[i]
    // Never let a guardian's back (or an enemy approaching from
@@ -47,6 +55,7 @@ export function wildlife(scene,B,low){
     if(low||!guard)model.root.traverse(m=>{if(m.material===B.fine||m.material===B.pen)m.visible=false})
     s=slots[i]={id,model,x:px,z:pz,heading:guard?-.78:0,phase:i*.124,guard,run:0,approach:0}
    }
+   s.seen=time
    const obj=s.model.root
    const dx=px-s.x,dz=pz-s.z,step=Math.hypot(dx,dz)
    s.x=px;s.z=pz
@@ -63,14 +72,14 @@ export function wildlife(scene,B,low){
    {
     v.set(elevation(px-.23,pz)-elevation(px+.23,pz),.46,elevation(px,pz-.23)-elevation(px,pz+.23)).normalize()
     v.lerp(forward,guard?.48:.13).normalize()
-    obj.quaternion.premultiply(new T.Quaternion().setFromUnitVectors(forward,v))
+    obj.quaternion.premultiply(grade.setFromUnitVectors(forward,v))
    }
    // The breeze reaches the guardian before the animal lifts its head.
    s.approach=ease(s.approach,attention,guard?2.61:5.48,dt)
    const respond=guard?smooth(.34,.88,s.approach):0
    if(!guard&&d>8&&i%2===0&&Math.floor(time*24)%2===1&&obj.userData.posed)continue
    obj.userData.posed=true
-   s.model.animate({time:time+.713*i,phase:s.phase,run:s.run,wind:wind*(1+attention*.772),calm,
+   s.model.animate({time:time+.713*i,phase:s.phase,strideLength:(id==='K'?1.441:1.091)/obj.scale.x,run:s.run,wind:wind*(1+attention*.772),calm,
     turn:angle(s.heading,target)*.255,look:min(.55,max(-.55,angle(s.heading,lookAtHero)))*attention,
     notice:guard?.44*(1-respond):attention*.493,joy:respond,rest:guard&&k==='b'?.72*(1-respond):0})
   }

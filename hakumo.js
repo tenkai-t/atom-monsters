@@ -1,5 +1,5 @@
-import {Skin,T,PI,tau,V,joint,spline,mix,tint,sat,smooth,abs,sin,cos,min,max,contact,density} from './sculpt.js?v=460'
-import {face} from './portraits.js?v=460'
+import {Skin,T,PI,tau,V,joint,spline,mix,tint,sat,smooth,abs,sin,cos,min,max,contact,density} from './sculpt.js?v=470'
+import {face} from './portraits.js?v=470'
 const pearl=0xfff4e5,ivory=0xfff8ed,shade=0xe7cabe,tuft=0xfffaf0
 export function lids(t,shift=0){
  const p=(t+shift)%4.9
@@ -39,7 +39,7 @@ export function longEar(root,side,B){
    e.stroke([[side*(x-.063),y+.062,z-.047,.009],[side*x,y,z,.041,.023],[side*(x+.017),y-.081,z+.041,.029,.016],[side*(x-.03),y-.158+.012*j,z+.074,.001]],j===1?pearl:ivory,0,[0,0,1],8,3)
   }
  }
- const mesh=e.put(s,B.paint,B.fine),geo=mesh.geometry,pt=geo.attributes.position,base=pt.array.slice()
+ const mesh=e.put(s,B.paint,B.fine,true),geo=mesh.geometry,pt=geo.attributes.position,base=pt.array.slice()
  const normal=geo.attributes.normal,restNormal=normal.array.slice()
  const skin=new Float32Array(pt.count)
  for(let i=0;i<pt.count;i++)skin[i]=smooth(.35,.66,abs(pt.getX(i)))*(.38+.62*smooth(.36,-.15,pt.getY(i)))

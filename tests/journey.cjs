@@ -36,7 +36,7 @@ const server=http.createServer((req,res)=>{
   },+(process.argv[2]||2026))
   await page.goto(url,{timeout:70000})
   await page.waitForFunction(()=>typeof starMap!=='undefined')
-  assert.equal(await page.locator('.app-version').textContent(),'LAB 4.6.0')
+  assert.equal(await page.locator('.app-version').textContent(),'LAB 4.7.0')
   if(process.env.SHOTS)fs.mkdirSync(process.env.SHOTS,{recursive:true})
   for(let ch=0;ch<(all?8:1);ch++){
   const result=await page.evaluate(async({ch,all})=>{

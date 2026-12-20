@@ -1,4 +1,4 @@
-import {PI,tau,sin,cos,sat,smooth,joint,max,min,abs,tint,Skin,part,cream,white,fade,two,star,quill,visage,velvet,gem,whorl,gold,rose,coal,ink,frost,sky,leaf,fan,bead,fork,saturn,petalCrown} from './ornaments.js?v=460'
+import {PI,tau,sin,cos,sat,smooth,joint,max,min,abs,tint,Skin,part,cream,white,fade,two,star,quill,visage,velvet,gem,whorl,gold,rose,coal,ink,frost,sky,leaf,fan,bead,fork,saturn,petalCrown} from './ornaments.js?v=470'
 const spectrum=[0xff6a50,0xffc038,0xffdf57,0x79e694,0x77c8ff,0x9078eb,0xf08adc]
 export function swimmer(o){
  const {id,rig,body,pivot,add,on,c,q}=o
@@ -112,6 +112,7 @@ export function swimmer(o){
   // An articulated tail: the wave travels from the pelvis towards the flukes.
   const count=long?6:3,distance=long?.202:.194,dorsal=seal||whale||id==='Eu'
   let parent=body
+  const split=!['At','Np','Rg','Sg'].includes(id)
   for(let i=0;i<count;i++){
    const base=(long?.232:id==='Rg'?.043:.266)*(1-.71*i/count)
    parent=add(parent,0,i===0&&upright?-.223:0,i? -distance:upright?-.082:-.429,s=>{
@@ -120,7 +121,7 @@ export function swimmer(o){
     if(i===count-1){
      if(id==='At')whorl(s,0,0,-.16,.336,1,q,.052)
      else if(id==='Np')for(let j=-1;j<=1;j++)quill(s,0,0,-.186,.321*j,.397,-.385+.201*abs(j),.126,c,q,11)
-     else if(!is('Rg','Sg'))for(const d of two)quill(s,0,0,-.124,dorsal?.454*d:0,dorsal?.184:.398*d,-.448,.197,c,id==='Ir'?0xcf9cee:id==='FeCO3'?gold:id==='Li2S'?gold:q,11,dorsal?[0,1,0]:[1,0,0],true)
+     else if(split)s.oval(0,0,-.129,.082,.071,.118,q,11)
     }
    },(p,{a,v,t,g,r,turn,soft})=>{
     const wave=(.137*sin(3.667*t-.674*i)*soft+v*.19*sin(a-.53*i)+.163*g*sin(5*t-.656*i))
@@ -129,6 +130,19 @@ export function swimmer(o){
     if(id==='At')p.scale.setScalar(1-.173*g)
    })
   }
+  if(split)add(parent,0,0,-.135,s=>{
+   const tip=id==='Ir'?0xcf9cee:id==='FeCO3'||id==='Li2S'?gold:q
+   const front=dorsal?[0,1,0]:[1,0,0]
+   for(const d of two){
+    const pt=(x,y,z,...rest)=>dorsal?[d*x,y,z,...rest]:[y,d*x,z,...rest]
+    s.stroke([pt(.012,0,0,.072,.051),pt(.173,.021,-.135,.138,.046),pt(.358,.071,-.232,.096,.023),pt(.496,.16,-.459,.003,.003)],fade(c,tip),11,front,13,4)
+    for(let i=-1;i<=1;i++)s.stroke([pt(.025,.045,-.034,.011),pt(.164+i*.042,.069,-.141+i*.04,.012),pt(.325+i*.037,.091,-.24+i*.037,.009),pt(.461,.139,-.402,.001)],fade(tip,cream),1,front,6,2)
+   }
+  },(fin,{t,a,v,turn,g,soft})=>{
+   const lag=.307*soft*sin(3.667*t-.674*count)+.426*v*sin(a-.53*count)+.227*g*sin(t*5-.656*count)
+   fin.rotation.set(dorsal?lag:0,dorsal?.141*turn:lag,.142*turn)
+   fin.scale.setScalar(1+.107*g-.096*abs(lag))
+  })
  }
  return ({t,a,v,g,j,n,r,span,turn,look,sway,soft})=>{
   body.position.y=(upright?1.082:id==='Sg'?1.219:.968)+.084*sway*soft-.229*r+.075*j+.091*v*sin(a)+(id==='Li2S'?.364*abs(sin(span*tau)):0)

@@ -1,10 +1,10 @@
 // Small curved surfaces shared by the observational models. The silhouette is
 // made with actual geometry. Only the iris, mouth and eyelids use face decals.
-import {PI,tau,cos,sin,sat,smooth,min,max,abs,tint,Skin,joint} from './sculpt.js?v=460'
-import {white,cream,plume,fade,two} from './plumage.js?v=460'
-import {face} from './portraits.js?v=460'
-import {lids} from './hakumo.js?v=460'
-export {PI,tau,cos,sin,sat,smooth,min,max,abs,tint,Skin,joint,white,cream,plume,fade,two}
+import {PI,tau,cos,sin,sat,smooth,min,max,abs,tint,Skin,joint} from './sculpt.js?v=470'
+import {white,cream,plume,fade,two,fringe} from './plumage.js?v=470'
+import {face} from './portraits.js?v=470'
+import {lids} from './hakumo.js?v=470'
+export {PI,tau,cos,sin,sat,smooth,min,max,abs,tint,Skin,joint,white,cream,plume,fade,two,fringe}
 export const gold=0xffc44f,ink=0x392331,sky=0x70ddfa,rose=0xff8d9b,frost=0xd4e5ff,leaf=0x84c942,coal=0x393452
 export function part(B,parent,x,y,z,draw,edge=true){
  const g=joint(parent,x,y,z),s=new Skin()
@@ -101,7 +101,12 @@ export function visage(ctx,g,form='fur',shade=ctx.c,patch=cream){
   s.oval(-.014,-.088,.514,.011,.006,.005,white,2)
  }
  if(s.count)s.put(g,B.paint,B.fine)
- return ({t,j,r,pace,g:show,o})=>set(max(r,lids(t*pace,.37+pace)),j>.32||show>.63)
+ const move=fringe(g,B,rig,shade,q,wide?'shield':'ruff',hx)
+ return ({t,j,r,pace,g:show,v,p,turn,soft,n,look})=>{
+  move(t*pace,max(j,.7*show),r,v,p,turn,soft,n)
+  const watch=soft*(1-v)*.46*Math.tanh(4*sin(t*pace*1.684+.71))
+  set(max(r,lids(t*pace,.21+pace*.694)),j>.32||show>.63,watch+turn+look,.413*j-.71*n+.18*soft*sin(3*t))
+ }
 }
 export function fork(s,d,h,w,c,q,split=true){
  const k=[[0,0,0,.078],[d*w*.35,.21*h,0,.066],[d*w*.894,h*.47,-.068,.051],[d*w,h*.753,-.085,.035],[d*w*.85,h,-.043,.004]]

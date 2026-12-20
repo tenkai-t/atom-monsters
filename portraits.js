@@ -1,6 +1,6 @@
 // Ink and iris layers are painted directly in a curved face's parameter space.
 // The three eyelid states share the same skin and markings.
-import {T,PI,tau,sin,cos,abs,max,min,sat,cloth,Skin} from './sculpt.js?v=460'
+import {T,PI,tau,sin,cos,abs,max,min,sat,cloth,Skin} from './sculpt.js?v=470'
 function irisArt(style,closed,mouth,size=768){
  const bill=style.startsWith('bill-'),smoothFace=style.startsWith('fin-')
  if(smoothFace)style=style.slice(4)
@@ -56,11 +56,19 @@ function irisArt(style,closed,mouth,size=768){
   let cx=bun?-11:-12,cy=bun?-2:-6
   oval(cx,cy,bun?88:76,bun?144:125,'#261729')
   oval(cx,cy+3,bun?80:70,bun?139:118,cv)
-  oval(cx,cy+5,38,bun?79:75,palettes[style]?'#221527':bun?'#052539':'#361626')
+  const animal=bun&&style!=='H'
+  oval(cx,cy+5,animal?(fierce||cat?30:smoothFace?42:37):38,animal&&smoothFace?72:bun?79:75,palettes[style]?'#221527':bun?'#052539':'#361626')
   for(let i=0;i<=10;i++){
    let a=i*.25+.35;oval(cx+cos(a)*58,cy+sin(a)*94,3,12,palettes[style]?'#fff1ba70':bun?'#b8ffdc6b':'#ffdc766c',PI/2-a)
   }
   oval(cx,cy+82,30,22,palettes[style]?'#ffecc775':bun?'#aeffd09f':'#ffed9b99')
+  if(animal){
+   // An iris rim, upper reflected sky and a warm lower caustic.
+   pen('M-75 -4 Q-61 106 -9 113 Q40 110 58 35','#fff7c37d',7)
+   fill('M-91 -90 Q-27 -140 68 -104 L61 -62 Q-14 -89 -85 -34 Z','#888aec4d')
+   oval(cx-side*48,-41,27,10,'#d1f9ff80',-.31*side)
+   oval(cx+side*37,67,6,9,'#fff8c6',.38)
+  }
   oval(cx-side*33,-62,24,26,'#fffefb');oval(cx+side*39,26,8,9,'white')
   oval(cx+46,-43,11,16,'#fff5df8a');oval(cx+17,89,11,7,'#fffdea')
   g.restore()
@@ -125,7 +133,9 @@ export function face(parent,B,shape,id,top,bottom,col,n=56){
  })
  S.put(parent,mat,B.fine)
  let prev=-1
- function set(blink,smile){
+ function set(blink,smile,side=0,up=0){
+   const awake=blink>.16?0:1
+   mat.uniforms.gaze.value.set(.011*awake*max(-1,min(1,side)),.013*awake*max(-1,min(1,up)))
    const key=(blink>0.75?2:blink>.16?1:0)+(Number(smile)||0)*3
    if(key===prev)return
    prev=key

@@ -1,6 +1,6 @@
 // Geometry for the clearing. Y is up, local +Z looks towards the viewer.
 // Static surfaces sharing a joint are welded into one indexed draw batch.
-import * as T from './lens.js?v=460'
+import * as T from './lens.js?v=470'
 export {T}
 export const {sin,cos,PI,abs,max,min,sqrt,pow,floor,atan2}=Math, tau=2*PI
 export const V=(...v)=>new T.Vector3(...v),sat=x=>min(1,max(0,x)),mix=(a,b,t)=>a+(b-a)*t
@@ -104,13 +104,36 @@ export class Skin{
   }
   return this
  }
- geometry(){
+ geometry(dynamic=false){
   const g=new T.BufferGeometry()
-  for(const [key,x,n] of [['position',this.p,3],['ink',this.col,3],['uv',this.uv,2],['fx',this.fx,2]])g.setAttribute(key,new T.Float32BufferAttribute(x,n))
-  g.setIndex(this.ind);g.computeVertexNormals();return g
+  g.setAttribute('position',new T.Float32BufferAttribute(this.p,3))
+  // Keep decal coordinates outside [0,1] and fractional wind weights.
+  // The bendable pinna normals and particle colours are written at runtime.
+  function pack(name,src,n,ArrayType,unit,normalize){
+   let out
+   if(!dynamic){
+    out=new ArrayType(src.length)
+    for(let i=0;i<src.length;i++){
+     const v=src[i]
+     if(!(v>=0&&v<=(normalize?1:255))||(!normalize&&!Number.isInteger(v))){out=null;break}
+     out[i]=Math.round(v*unit)
+    }
+   }
+   g.setAttribute(name,out?new T.BufferAttribute(out,n,normalize):new T.Float32BufferAttribute(src,n))
+  }
+  pack('ink',this.col,3,Uint8Array,255,true)
+  pack('uv',this.uv,2,Uint16Array,65535,true)
+  pack('fx',this.fx,2,Uint8Array,1,false)
+  g.setIndex(this.ind);g.computeVertexNormals()
+  if(!dynamic){
+   const src=g.attributes.normal.array,out=new Int16Array(src.length)
+   for(let i=0;i<src.length;i++)out[i]=Math.round(src[i]*32767)
+   g.setAttribute('normal',new T.BufferAttribute(out,3,true))
+  }
+  return g
  }
- put(parent,mat,edge){
-  const g=this.geometry(),mesh=new T.Mesh(g,mat);parent.add(mesh)
+ put(parent,mat,edge,dynamic=false){
+  const g=this.geometry(dynamic),mesh=new T.Mesh(g,mat);parent.add(mesh)
   if(edge){const line=new T.Mesh(g,edge);line.renderOrder=-1;parent.add(line)}
   return mesh
  }
@@ -152,6 +175,7 @@ varying vec2 st,mode;
 uniform float clock, outline, haze, mood;
 uniform vec3 sun;
 uniform sampler2D decal;
+uniform vec2 gaze;
 void main(){
  vec3 n=normalize(norm), v=normalize(ray);
  if(!gl_FrontFacing&&outline<.001)n=-n;
@@ -161,7 +185,11 @@ void main(){
  float f=.22+.34*smoothstep(-.42,-.32,L)+.24*smoothstep(-.02,.04,L)+.18*smoothstep(.56,.75,L)+L*.09;
  vec3 s=tint;
  if(kind>2.5&&kind<3.5){
-    vec4 art=texture2D(decal,st);
+    // Constrain eye tracking to the iris. Lashes, closed eyelids
+    // and coat markings stay in their original surface coordinates.
+    vec2 eye=(abs(st-vec2(.5,.516))-vec2(.164,0.))*vec2(14.6,8.75);
+    float iris=1.-smoothstep(.38,1.,dot(eye,eye));
+    vec4 art=texture2D(decal,st-gaze*iris);
     s=mix(s,art.rgb,art.a);
     f=max(f,.62);
  }
@@ -244,7 +272,7 @@ const outlineFragment=`
    gl_FragColor=vec4(mix(mix(c,c*vec3(.8,.89,.98),mood),vec3(.73,.78,.88),smoothstep(9.,47.,length(ray))*haze),1.);
  }`
 export function cloth(uniforms,texture=null,border=0){
- return new T.ShaderMaterial({uniforms:{...uniforms,outline:{value:border},decal:{value:texture}},vertexShader:vertex,fragmentShader:border?outlineFragment:fragment,side:border?T.BackSide:T.DoubleSide})
+ return new T.ShaderMaterial({uniforms:{...uniforms,outline:{value:border},decal:{value:texture},gaze:{value:new T.Vector2()}},vertexShader:vertex,fragmentShader:border?outlineFragment:fragment,side:border?T.BackSide:T.DoubleSide})
 }
 export function brushes(){
  const u={sun:{value:V(-.49,.76,-.38).normalize()},wind:{value:1},clock:{value:0},foot:{value:V()},trail:{value:V()},haze:{value:.78},mood:{value:0}}
