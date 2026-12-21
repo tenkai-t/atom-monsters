@@ -52,7 +52,7 @@ const studio={
     i=Number(i);pose=Number(pose);const c=CAST[i];if(!c)return;
     const list=Object.keys(CAST).map(Number).sort((a,b)=>a-b),index=list.indexOf(i);
     const next=step=>list[(index+list.length+step)%list.length];
-    lab.dialog('旅の仲間',`<div class="artWindow actorWindow">${this.face(i,pose)}<span>${c.role}　${c.name}</span></div><div class="moodStrip">${this.moods.map((m,n)=>btn('meet.'+i+'.'+n,m,n===pose?'major':'')).join('')}</div><p class="voice">${c.line}</p><small>${c.move}</small><div class="labtools">${btn('meet.'+next(-1),'‹ '+CAST[next(-1)].name)}${btn('meet.'+next(1),CAST[next(1)].name+' ›')}</div>`,true);
+    lab.dialog('旅の仲間',`<div class="artWindow actorWindow">${this.face(i,pose)}<span>${c.role}　${c.name}</span></div>${i>=0?btn("humans."+i,"3Dで動きを見る　›","link3d"):""}<div class="moodStrip">${this.moods.map((m,n)=>btn('meet.'+i+'.'+n,m,n===pose?'major':'')).join('')}</div><p class="voice">${c.line}</p><small>${c.move}</small><div class="labtools">${btn('meet.'+next(-1),'‹ '+CAST[next(-1)].name)}${btn('meet.'+next(1),CAST[next(1)].name+' ›')}</div>`,true);
   },
   // Show the same frame from the offline pack until its large sheet is decoded.
   refine(root){
@@ -155,3 +155,32 @@ if('serviceWorker' in navigator&&navigator.serviceWorker.controller){
     }
   });
 }
+
+;(()=>{
+ const dlg=document.createElement('dialog')
+ dlg.className='humanView'
+ dlg.setAttribute('aria-labelledby','humanTitle')
+ document.body.append(dlg)
+ let cleanup,serial=0
+ const stop=()=>{serial++;cleanup?.();cleanup=null}
+ dlg.addEventListener('close',()=>{
+  stop();dlg.replaceChildren()
+  if(location.hash==='#humans')history.replaceState(null,'',location.pathname+location.search)
+ })
+ lab.buttons.humans=async(i=0)=>{
+  if(dlg.open)return
+  const key=++serial
+  dlg.innerHTML=`<header><div><small>旅の仲間　／　動きの図鑑</small><h2 id="humanTitle"></h2></div><button aria-label="閉じる">×</button></header>
+   <nav aria-label="人物を選ぶ">${Array.from({length:8},(_,k)=>'<button>'+CAST[k].name+'</button>').join('')}</nav>
+   <div class="humanStage"><canvas aria-label="左右にドラッグして回転"></canvas><output>読み込み中…</output></div>
+   <div class="humanTools"><button>正面</button><button>拡大</button><button>一時停止</button></div>
+   <div class="humanMoves"></div>`
+  dlg.querySelector('header button').onclick=()=>dlg.close()
+  dlg.showModal()
+  try{
+   const {viewer}=await import('./humans.js?v=480')
+   if(key===serial&&dlg.open)cleanup=viewer(dlg,+i,CAST,music.reduce)
+  }catch(e){dlg.querySelector('output').textContent='3Dを開けません。通信環境とWebGLの設定をご確認ください。'}
+ }
+ if(location.hash==='#humans')lab.buttons.humans()
+})()

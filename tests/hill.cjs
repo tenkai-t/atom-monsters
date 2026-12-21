@@ -47,7 +47,7 @@ const server=http.createServer((req,res)=>{
    await click('begin');await click('skip');await on()
    await read(()=>{G.r[0].nick='わた雲';save()})
    const oldCache=(await read(()=>caches.keys())).find(k=>k.startsWith('atom-monsters-shell-'))
-   assert.ok(oldCache&&oldCache!=='atom-monsters-shell-470')
+   assert.ok(oldCache&&oldCache!=='atom-monsters-shell-480')
    root=live
    await read(async()=>{
      const reg=await navigator.serviceWorker.ready
@@ -57,7 +57,7 @@ const server=http.createServer((req,res)=>{
    })
    await page.waitForFunction(async key=>!(await caches.keys()).includes(key),oldCache)
    await page.reload()
-   assert.equal(await read(()=>document.querySelector('.app-version').textContent),'LAB 4.7.0')
+   assert.equal(await read(()=>document.querySelector('.app-version').textContent),'LAB 4.8.0')
    assert.equal(await read(()=>G.r[0].nick),'わた雲')
    console.log(oldCache,'retired, save survived')
   }
@@ -129,7 +129,7 @@ const server=http.createServer((req,res)=>{
   console.log('All 208 selectable and mobile on original coordinates')
   await read(()=>{installSave(initial);G.av=party()[2].u;G.inv=Date.now()+50000;save();draw();step()})
   await page.waitForFunction(async()=>{
-    const keys=await caches.keys(),a=await caches.open(keys.find(k=>k.includes('shell-470')))
+    const keys=await caches.keys(),a=await caches.open(keys.find(k=>k.includes('shell-480')))
     return (await a.keys()).some(k=>k.url.includes('/hill.js?'))&&(await a.keys()).some(k=>k.url.includes('/wildlife.js?'))
   })
   await page.context().setOffline(true);await page.reload()

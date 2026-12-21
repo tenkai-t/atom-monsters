@@ -4,6 +4,16 @@
 
 元素を仲間にして、配合や地域調査に挑む日本語の一人用RPGです。ログインやビルドは不要です。
 
+## 旅の仲間の3Dモデル　LAB 4.8.0
+
+[8人の動きの図鑑を開く](https://tenkai-t.github.io/atom-monsters/#humans)　・　[結晶の草原でミオを見る](https://tenkai-t.github.io/atom-monsters/#grove)
+
+タイトルの「旅の仲間」か、人物紹介の「3Dで動きを見る」から開けます。名前と動作を選び、左右にドラッグして回転。「拡大」で表情や衣装を確認できます。モクとテツの待機は、お辞儀の最初の姿勢に呼吸を加えています。
+
+探索、草原の集合シーン、第2〜8章の見学では、各章の人物を必要なときだけ読み込みます。モデルは1人約5.5〜8.6MBです。保存できたモデルは同じバージョンでオフラインでも使えます。初回の読み込み中や取得失敗時には従来の人物を表示します。動きの図鑑はWebGL 2を使用します。
+
+人物とファイルの対応は `humans.js` にあります。モデルは提供されたGLBを使用し、描画時にベースカラーとスキニング後の法線で陰影を付けています。`lens.js` は three.js r187 と同版の GLTFLoader を含むローカルバンドルです。回帰テストは `node tests/humans.cjs` で実行できます（Playwright と Chromium が必要）。
+
 ## 仲間の動きと見くらべ図鑑　LAB 4.7.0
 
 [208種の改良前後を見くらべる](https://tenkai-t.github.io/atom-monsters/docs/companions.html#Li)　・　[ミナモを3Dで動かす](https://tenkai-t.github.io/atom-monsters/#grove/H2O)　・　[造形と動き、スマホ向けの計測結果](docs/companions.md)

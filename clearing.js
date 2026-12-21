@@ -1,10 +1,11 @@
+import {human} from './humans.js?v=480'
 // Rendering adapter. All gameplay, collisions, party and survey state remain in engine.js.
-import {T,V,PI,detail,tau,mix,sat,ease,smooth,abs,sin,cos,atan2,max,min,angle,seeded,plane,contact,Skin,joint,brushes,release,releaseInk} from './sculpt.js?v=470'
-import {world,X,Z,elevation,spot,path,unit} from './meadow.js?v=470'
-import {animal,scaleFor,flying} from './creatures.js?v=470'
-import {wildlife} from './wildlife.js?v=470'
-import {mio} from './mio.js?v=470'
-import {nemu} from './nemu.js?v=470'
+import {T,V,PI,detail,tau,mix,sat,ease,smooth,abs,sin,cos,atan2,max,min,angle,seeded,plane,contact,Skin,joint,brushes,release,releaseInk} from './sculpt.js?v=480'
+import {world,X,Z,elevation,spot,path,unit} from './meadow.js?v=480'
+import {animal,scaleFor,flying} from './creatures.js?v=480'
+import {wildlife} from './wildlife.js?v=480'
+import {mio} from './mio.js?v=480'
+import {nemu} from './nemu.js?v=480'
 
 export function sky(root,B,img){
  const tex=new T.Texture(img);tex.needsUpdate=true
@@ -69,7 +70,7 @@ export function create(canvas,gl,img,light,zone=null,rg=0){
  B.faceSize=light?384:640
  let hero,leader
  zone?.atmosphere(atmos,rg)
- const guide=zone?zone.guide(B,rg):mio(B),bot=nemu(B),wild=wildlife(scene,B,light)
+ const guide=human(rg,zone?zone.guide(B,rg):mio(B)),bot=nemu(B),wild=wildlife(scene,B,light)
  scene.add(guide.root,bot.root)
  detail(light?.51:.67)
  const land=world(scene,B,CT,light,zone,rg)
@@ -274,7 +275,7 @@ export function create(canvas,gl,img,light,zone=null,rg=0){
   guide.root.visible=d<18&&(active||Math.hypot(x-sx+1.24,z-sz+.32)>.56)
   bot.root.visible=d<19
   if(guide.root.visible)guide.animate({time,stage:active?st:-1,wind,calm,lean:kneel,notice:active?smooth(.12,1.7,st):.24*lean,joy:smile})
-  bot.root.position.set(sx-1.914+.048*sin(time*2)+(rg?1.629:.469)*kneel,sy+3.683+(rg&&[1,4,6,7].includes(rg)?.839:0)-.631*kneel+.031*wind*sin(time*2.14),sz+.201+.026*kneel)
+  bot.root.position.set(sx-1.914+.048*sin(time*2)+(rg?1.629:.469)*kneel,sy+3.99+(rg&&[1,4,6,7].includes(rg)?.839:0)-.216*kneel+.031*wind*sin(time*2.14),sz+.201+.026*kneel)
   bot.root.scale.setScalar(1.045-.174*inspect)
   bot.root.rotation.y=.751-.091*smile
   if(bot.root.visible)bot.animate({time,notice:lean,calm,joy:smile})

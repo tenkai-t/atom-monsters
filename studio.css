@@ -201,3 +201,19 @@ body.lowArt .spriteArt{--paint:var(--small)!important}
 .proof .moodStrip button[aria-pressed=true]{border-color:#abfee1}
 .proof .portraitGrid button{scroll-margin-top:122px}
 .pet:focus-visible{outline:2px solid #ffe69b}
+
+.humanView{width:min(94vw,520px);max-height:94dvh;padding:0;background:#102e40;color:#ffefd2;border:1px solid #598894;border-radius:20px;overscroll-behavior:contain}
+.humanView::backdrop{background:#04121fdb}
+.humanView header,.humanView nav,.humanTools,.humanMoves{display:flex;gap:6px;padding:10px 14px;align-items:center}
+.humanView header{justify-content:space-between;padding-bottom:2px}
+.humanView h2{font-size:19px;margin:3px 0}.humanView small{color:#8edbd0}
+.humanView button{flex:1;background:#1e4356;color:#e7f6f7;border:1px solid #376174;min-height:38px;font-size:13px;padding:5px;border-radius:10px}
+.humanView header button{flex:0 0 40px;border-radius:50%;font-size:21px}
+.humanView nav,.humanMoves{display:grid;grid-template-columns:repeat(4,1fr)}
+.humanView button[aria-pressed=true]:not(:disabled){background:#97efdb;color:#103948;border-color:#ccfff3}
+.humanStage{position:relative;background:radial-gradient(ellipse at 50% 94%,#e2c79188,transparent 32%),linear-gradient(#7ebbc6,#e7f6ec 62%,#ffefd0)}
+.humanStage canvas{display:block;width:100%;height:clamp(250px,46dvh,470px);touch-action:none;cursor:grab}
+.humanStage output{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:85%;text-align:center;color:#194050;font-weight:bold}
+.humanTools{padding-bottom:0}.humanTools button{color:#ffe1a2}.humanMoves{padding-bottom:16px}
+@media(max-width:400px){.humanMoves{grid-template-columns:repeat(3,1fr)}}
+.humanMoves button{font-size:12px;letter-spacing:0;padding-inline:2px;white-space:nowrap}

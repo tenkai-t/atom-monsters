@@ -1,4 +1,4 @@
-import {PI,tau,sin,cos,sat,smooth,joint,max,min,abs,tint,Skin,part,cream,white,fade,two,star,quill,visage,velvet,gem,whorl,gold,rose,coal,ink,frost,sky,leaf,fan,bead,fork,saturn,petalCrown} from './ornaments.js?v=470'
+import {PI,tau,sin,cos,sat,smooth,joint,max,min,abs,tint,Skin,part,cream,white,fade,two,star,quill,visage,velvet,gem,whorl,gold,rose,coal,ink,frost,sky,leaf,fan,bead,fork,saturn,petalCrown} from './ornaments.js?v=480'
 export function invertebrate(o){
  const {id,rig,c,q,air,body,pivot,add,on}=o
  const has=(...ids)=>ids.includes(id),wing=rig==='butterfly'||rig==='moth',bug=rig==='beetle'

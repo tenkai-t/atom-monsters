@@ -1,6 +1,6 @@
 // Geometry for the clearing. Y is up, local +Z looks towards the viewer.
 // Static surfaces sharing a joint are welded into one indexed draw batch.
-import * as T from './lens.js?v=470'
+import * as T from './lens.js?v=480'
 export {T}
 export const {sin,cos,PI,abs,max,min,sqrt,pow,floor,atan2}=Math, tau=2*PI
 export const V=(...v)=>new T.Vector3(...v),sat=x=>min(1,max(0,x)),mix=(a,b,t)=>a+(b-a)*t
@@ -291,6 +291,8 @@ export function contact(parent,x,y,z,rx,rz,a=.5){
  mesh.position.set(x,y,z);mesh.rotation.x=-PI/2;return mesh
 }
 export function release(root,shared){
+ const drops=[];root.traverse(x=>{if(x.userData.dropHuman)drops.push(x.userData.dropHuman)})
+ drops.forEach(drop=>drop())
  const bag=new Set()
  root.traverse(x=>{
   if(x.material){

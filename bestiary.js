@@ -1,9 +1,9 @@
 // Field species 13–62. Local rest lengths are measured from a planted foot.
 // Each mount is a poseable piece of the skeleton, not a projected portrait.
-import {Skin,PI,tau,joint,sin,cos,abs,max,min,sat,tint,smooth,atan2} from './sculpt.js?v=470'
-import {two,fade,white,cream,amber,red,mask,pinna,plant,stance,fringe,flexor,haunch,plume,toes,jewel,footShadow} from './plumage.js?v=470'
-import {face} from './portraits.js?v=470'
-import {lids} from './hakumo.js?v=470'
+import {Skin,PI,tau,joint,sin,cos,abs,max,min,sat,tint,smooth,atan2} from './sculpt.js?v=480'
+import {two,fade,white,cream,amber,red,mask,pinna,plant,stance,fringe,flexor,haunch,plume,toes,jewel,footShadow} from './plumage.js?v=480'
+import {face} from './portraits.js?v=480'
+import {lids} from './hakumo.js?v=480'
 const navy=0x353453,jet=0x302939,sky=0x8fd5f5,leaf=0x94ce4a,rose=0xff7769,ice=0xd9f6ff,honey=0xf1a42e,pearl=0xfffaf2,steel=0x536589
 // Coat, markings, shoulder height, half-width, nose root, length, cranial scale, paw width.
 const forms={

@@ -1,4 +1,4 @@
-import {Skin,V,joint,sin,cos,tau,PI,tint} from './sculpt.js?v=470'
+import {Skin,V,joint,sin,cos,tau,PI,tint} from './sculpt.js?v=480'
 const brass=0xd18a35,gold=0xffd684,dark=0x422837,enamel=0xfff5ed,glow=0x64ffe2
 export function nemu(B){
  const root=joint(),head=joint(root),gyro=joint(head,0,.201,0),eyes=[],arms=[]
