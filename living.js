@@ -1,12 +1,12 @@
 // Loaded only for an expedition, composition model, or individual preview.
 // Limbs and secondary joints are local to an individual, even for identical IDs.
-import {sheets,birds,tide,small,airborne} from './specimens.js?v=490'
-import {joint,two,PI,tau,sin,cos,smooth,max,min,part} from './ornaments.js?v=490'
-import {footShadow} from './plumage.js?v=490'
-import {landAnimal} from './paws.js?v=490'
-import {avian} from './flight.js?v=490'
-import {swimmer} from './lagoon.js?v=490'
-import {invertebrate} from './shells.js?v=490'
+import {sheets,birds,tide,small,airborne} from './specimens.js?v=500'
+import {joint,two,PI,tau,sin,cos,smooth,max,min,part} from './ornaments.js?v=500'
+import {footShadow} from './plumage.js?v=500'
+import {landAnimal} from './paws.js?v=500'
+import {avian} from './flight.js?v=500'
+import {swimmer} from './lagoon.js?v=500'
+import {invertebrate} from './shells.js?v=500'
 export {sheets}
 export const glides=id=>airborne.has(sheets.get(id)?.rig)||['Pu','AlCl3','ZnSO4','CuF2'].includes(id)
 export function creature(B,id){

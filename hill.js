@@ -1,15 +1,15 @@
-import {human} from './humans.js?v=490'
+import {human} from './humans.js?v=500'
 // The overlook is staged independently from the playable map. No discovery,
 // encounter or party state is touched when opening the illustrated cover.
-import {T,V,PI,tau,joint,Skin,seeded,contact,plane,detail,brushes,sat,smooth,tint,sin,cos,abs,max,min,mix,ease,release,releaseInk} from './sculpt.js?v=490'
-import {sky,glint} from './clearing.js?v=490'
-import {mio} from './mio.js?v=490'
-import {nemu} from './nemu.js?v=490'
-import {animal,scaleFor} from './creatures.js?v=490'
-import {stones,tower,flower,groundFS} from './meadow.js?v=490'
+import {T,V,PI,tau,joint,Skin,seeded,contact,plane,detail,brushes,sat,smooth,tint,sin,cos,abs,max,min,mix,ease,release,releaseInk} from './sculpt.js?v=500'
+import {sky,glint} from './clearing.js?v=500'
+import {mio} from './mio.js?v=500'
+import {nemu} from './nemu.js?v=500'
+import {animal,scaleFor} from './creatures.js?v=500'
+import {stones,tower,flower,groundFS} from './meadow.js?v=500'
 const rise=(x,z)=>Math.exp(-x*x-z*z)
 function summit(x,z){
- const height=2.47*rise((x-3.95)/3.91,(z+7.42)/3.73)+2.64*rise((x+5.47)/3.53,(z+8.42)/4.51)
+ const height=2.47*rise((x-3.95)/3.91,(z+7.42)/3.73)+2.93*rise((x+5.47)/3.53,(z+8.42)/4.51)
  const noise=.132*sin(x*3.9+z*1.3)*cos(z*3.07)+.24*sin(z*2.37+x*1.11)
  return smooth(2.35,4.83,Math.hypot(x,z))*(height+noise*.46-.196)
 }
@@ -28,13 +28,13 @@ export function glade(root,B,low){
  const watch=tower(root,B,-6.326,-8.16,.347);watch.position.y=summit(-6.326,-8.16)+.389
  for(let j=0;j<(low?3450:8010);j++){
   const x=R()*14-7,z=R()*14-10,y=summit(x,z)
-  if(z<-.13&&road(x,z)<.205)continue
+  if(z<-.13&&road(x,z)<.25)continue
   const near=z>-1.4&&abs(x)<3.5,space=Math.hypot(x,z)
   if((near&&space<.927)||(!near&&z>2.78))continue
   const h=near?R()*.138+.059:.148+R()*.186
   let q=R(),l=sin(x*4+z*2.1)+sin(x*1.35-z*3.423)
-  if(q<(near?.331:.102)&&l>-.98&&!(x>-.2&&x<1.86&&z<1.03&&z>-.48)){
-    const color=l>1.09?0xffde42:l>.443?0xe3c7ff:q>.055?0xfff9db:0xfaa0ba
+  if(q<(near?.317:.152)&&l>-.98&&!(x>-.2&&x<1.86&&z<1.03&&z>-.48)){
+    const color=l>1.09?0xffca32:l>.443?0xcaabff:q>.065?0xfff9e6:0xff94ae
     flower(s,x,y,z,h*1.34,color,near?.597+R()*.832:.521+R()*.37)
   }
   const green=tint(0x179881,0xf4e345,sat(.34+.137*l+R()*.468))
@@ -49,12 +49,12 @@ export function glade(root,B,low){
  for(let j=0;j<112;j++){
   const x=R()*12-6,z=-2-R()*9,y=summit(x,z)
   if(road(x,z)<.23||Math.hypot(x-3,z+7)<1.971)continue
-  const r=.105+.475*R()
+  const r=.087+.384*R()
   stones(rocks,x,y-.06,z,r,.68*r)
   if(j%3===0)rocks.cube(x,y+.8*r,z,.27*r,.616*r,.297*r,0xfbe7fc,5,R(),.46*R(),.432*R())
  }
  // Framing crystals sit at different depths, in front of the cast.
- for(const [x,z,r] of [[-2.88,.4,.39],[-.546,1.43,.208],[.135,1.477,.261],[2.523,.443,.34],[2.209,1.285,.213],[-2.478,-.702,.267],[2.733,-1.22,.496]]){
+ for(const [x,z,r] of [[-2.88,.4,.39],[-.846,1.64,.178],[.134,1.673,.228],[2.523,.443,.34],[2.209,1.285,.213],[-2.478,-.702,.267],[2.733,-1.22,.496]]){
   const y=summit(x,z)
   stones(close,x,y,z,r*1.644,r*.684,1)
   for(let j=-1;j<=1;j++){
@@ -62,13 +62,36 @@ export function glade(root,B,low){
     close.cube(x+.875*r*j,y+w*1.52,z+R()*.206,w,w*1.133,w,0xfff8f5,5,.416+R()*.36,R()*.41,-j*.36+.191)
   }
  }
+ // Small drifts of buttercups and lilac flowers along the near bank.
+ for(let j=0;j<39;j++){
+  const x=R()*6-3,z=1.62+R()*.88
+  const colour=[0xffcb45,0xc495f3,0xfff6de,0xff987c][j%4]
+  for(let i=0;i<4;i++)flower(close,x+.24*R(),0,z+.16*R(),.094+R()*.15,colour,.54+R()*.65)
+ }
+ // Soft shrubs break up the skyline without filling the valley.
+ for(let i=0;i<38;i++){
+  const d=i%2?1:-1,x=d*(1.7+R()*5.4),z=-6.7-4.7*R()
+  if((d>0&&z>-8.4)||(d<0&&z>-8&&x< -3))continue
+  const y=summit(x,z),r=.18+R()*.37
+  for(let j=0;j<3;j++)rocks.oval(x+.23*j,y+.074,z+.22*sin(j*4),r,r*(.69+.16*j),r,0x397660,9,10,6)
+ }
  s.put(root,B.paint);rocks.put(root,B.paint)
- const perch=joint(root,0,0,-.18),slab=new Skin()
- stones(slab,0,.017,0,.782,.432)
- for(let j=0;j<36;j++){
-  const a=tau*j/36,x=sin(a),z=cos(a)
-  stones(slab,x*.711,.105,z*.625,.146,.135+R()*.17)
-  if(j%2)flower(slab,x*.747,.233,z*.644,.102,j%4===1?0xffdc3d:0xfff5dd,.737)
+ const perch=joint(root,0,0,0),slab=new Skin()
+ // Taper the grassy bank into the surrounding meadow. The centre supports
+ // all four paws, with the small flowers kept below the silhouette.
+ const bank=(r,a)=>.414*(1-smooth(.47,1.13+.074*sin(4*a),r))-.009
+ slab.grid(39,9,(u,v)=>{
+  const r=1.21*(1-v)+.001,a=u*tau
+  slab.point(sin(a)*r,bank(r,a),cos(a)*r*.88,tint(0x2a7056,0xc1ce55,.49+.28*sin(3*a+v*7)+v*.2),7)
+ },true)
+ for(let j=0;j<178;j++){
+  const a=R()*tau,r=.52+.61*R(),x=sin(a)*r,z=cos(a)*r*.88,y=bank(r,a)
+  if(j%5===0)flower(slab,x,y,z,.05+.098*R(),[0xffefb0,0xffca52,0xfff4ef,0xe1b3ff][j%4],.46+.4*R())
+  const q=slab.count
+  slab.point(x-.025,y-.032,z,0x297256,7)
+  slab.point(x+.025,y-.032,z,0x568639,7)
+  slab.point(x+.067,y+.062+.071*R(),z+.035,0xe2dc67,7,0,0,.39)
+  slab.ind.push(q,q+1,q+2)
  }
  slab.put(perch,B.paint)
  return {perch,front:close.put(root,B.paint),watch}
@@ -84,10 +107,10 @@ export function portrait(canvas,gl,img,low){
  function prepareCover(){
   if(m)return
   detail(low?.49:.78)
-  m=human(0,mio(B),B.u);n=nemu(B);h=animal(B,'H');l=animal(B,'Li');g=animal(B,'Na',true)
+  m=human(0,mio(B),B.u,B);n=nemu(B);h=animal(B,'H');l=animal(B,'Li');g=animal(B,'Na',true)
   team.add(m.root,n.root,h.root,l.root,g.root)
  }
- const twinkle=glint(team,0,0,0,.597)
+ const twinkle=glint(team,0,0,0,.68)
  u.foot.value.set(-800,0,100);u.trail.value.copy(u.foot.value)
  const ring=joint(solo),circle=new Skin()
  for(const r of [1.184,1.238])circle.hoop(0,0,0,r,r,.008,0xf4df85,2,86,5)
@@ -114,7 +137,10 @@ export function portrait(canvas,gl,img,low){
     renderer.setDrawingBufferSize(w,b,min(devicePixelRatio||1,low?1.23:2.3,Math.sqrt((low?475000:1540000)/(w*b))))
    }
    const W=w/b,k=smooth(1.42,.702,W),id=state.id
-   land.watch.visible=k<.37
+   land.watch.visible=!id
+   land.watch.position.x=-5.935+2.07*k
+   land.watch.position.y=summit(land.watch.position.x,-8.16)+.106
+   land.watch.scale.setScalar(.39+.086*k)
    if(prevMode!==state.action){prevMode=state.action;elapsed=0}
    const time=elapsed,o={time,calm,wind}
    u.clock.value=time;u.wind.value=wind
@@ -132,30 +158,30 @@ export function portrait(canvas,gl,img,low){
     const raise=calm?.7:smooth(2.287,3.876,rhythm)*(1-smooth(5.231,7.218,rhythm))
     slide=.181*speed*sin(time*.581)+state.angle*.53
     targetY=1.601+.101*k;eyeY=2.729+k*.38
-    m.root.position.set(-2.041+.36*k,0,-.064-.68*k)
-    m.root.rotation.y=.759-.082*k
-    m.root.scale.setScalar(1.134-.076*k)
+    m.root.position.set(-2.12+.36*k,0,-.15-.55*k)
+    m.root.rotation.y=.91-.106*k
+    m.root.scale.setScalar(1.114-.073*k)
     m.animate({...o,stage:rhythm,lean:1,study:.552+.448*notice,notice:.691+.201*notice,joy:.681+.207*notice})
-    n.root.position.set(-2.61+.275*k,3.91+.166*k+.039*wind*sin(time*3),.873-1.758*k)
-    n.root.rotation.y=.676;n.root.scale.setScalar(.627+.104*k)
+    n.root.position.set(-2.796+1.534*k,2.291+1.036*k+.039*wind*sin(time*3),-.51-.528*k)
+    n.root.rotation.y=.676;n.root.scale.setScalar(.538+.111*k)
     n.animate({...o,notice:.706,joy:.844})
     h.root.position.set(-.024,.414,-.185-.056*k)
     h.root.rotation.y=.493+.11*notice
     h.root.scale.setScalar(.893-.022*k)
-    h.animate({...o,notice:.541+.179*notice,joy:.77,look:.027-.264*raise})
-    l.root.position.set(1.647-.333*k,0,.342+.516*k)
+    h.animate({...o,notice:.541+.179*notice,joy:.77,look:.09+.452*raise,study:.48*raise})
+    l.root.position.set(1.603-.338*k,0,.342+.516*k)
     l.root.rotation.y=-1.177+.033*offer
-    l.root.scale.setScalar(.948-.044*k)
-    l.animate({...o,notice:.114,joy:.817,offer,look:-.11})
-    let x=3.257-1.267*k,z=-7.133
+    l.root.scale.setScalar(.948-.064*k)
+    l.animate({...o,notice:.114,joy:.61+.22*raise,offer,look:-.11+.119*offer})
+    let x=3.19-1.337*k,z=-7.133
     g.root.position.set(x,summit(x,z)-.047,z);g.root.rotation.z=-.219-.089*k
     g.root.rotation.y=-1.31
-    g.root.scale.setScalar(1.114-.067*k)
+    g.root.scale.setScalar(1.065-.059*k)
     g.animate({...o,wind:wind*(1.02+raise*.9),notice:.253*(1-raise),joy:raise*.416,look:.092})
     g.neck.rotation.x-=.313+.104*raise
     l.stone.getWorldPosition(twinkle.position)
-    twinkle.position.z+=.212;twinkle.position.x+=.024;twinkle.position.y+=.074
-    twinkle.material.uniforms.op.value=calm?.27:.23+.67*max(0,cos(3.33*time))
+    twinkle.position.z+=.226;twinkle.position.x+=.059;twinkle.position.y+=.118
+    twinkle.material.uniforms.op.value=calm?.27:.21+.69*max(0,cos(3.33*time))**4
    }else{
     const key=id+String(state.guard)
     if(key!==lastKey){

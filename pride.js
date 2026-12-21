@@ -1,9 +1,9 @@
 // Felines, the leaf weasel and the iron rhino have four separately planted
 // feet. Front and rear anchors and the stride follow the different builds.
-import {Skin,joint,tau,PI,sat,smooth,tint,sin,cos,abs,max,min,atan2} from './sculpt.js?v=490'
-import {face} from './portraits.js?v=490'
-import {lids} from './hakumo.js?v=490'
-import {two,cream,white,steel,amber,mask,stance,plant,fringe,flexor,haunch,pinna,plume,jewel,toes,footShadow,fade,bib} from './plumage.js?v=490'
+import {Skin,joint,tau,PI,sat,smooth,tint,sin,cos,abs,max,min,atan2} from './sculpt.js?v=500'
+import {face} from './portraits.js?v=500'
+import {lids} from './hakumo.js?v=500'
+import {two,cream,white,steel,amber,mask,stance,plant,fringe,flexor,haunch,pinna,plume,jewel,toes,footShadow,fade,bib} from './plumage.js?v=500'
 const honey=0xffbf37,tip=0xffeda3,copper=0xad5620,silver=0xc4bac8,night=0x4a4559
 function mane(parent,B,guardian){
  const layers=[]
@@ -18,12 +18,17 @@ function mane(parent,B,guardian){
     const reach=guardian?(1.43+.4*bias+.39*y+.29*k):(.52+.14*bias+.17*k)
     const r=.606+.057*k-.061*bias
     const lock=(r0,z,w,u,lift=0)=>[x*r0+y*u,y*r0-x*u+lift,z,w,w*.61]
-    const front=[x,y,.14],start=k===1?0xc67720:k===0?0xffd366:0xf09e22
+    const front=[x,y,.14],start=k===1?0xb25a16:k===0?0xffd976:0xf69a17
     plume(s,[lock(.24,.121,.11,0),lock(.468,.031,.176,.022),lock(.562,-.178,.174,.033),
       lock(r,-reach*.446,.124,.112,-.05*k),
       lock(r*.976,-reach*.714,.077,.18,-.15+.084*bias),
       lock(r*1.024,-reach*.895,.044,.13,-.103+.156*bias),
-      lock(r*1.136,-reach,.0001,.052,(guardian?-.11:-.021)+.108*bias)],start,i%3===0?tip:i%3===1?0xfaa32d:0xffcf6a,front,0,k===0)
+      lock(r*1.136,-reach,.0001,.052,(guardian?-.11:-.021)+.108*bias)],start,i%3===0?tip:i%3===1?0xffa81d:0xffcf6a,front,0,k===0)
+   }
+   if(guardian&&k===1)for(let i=0;i<9;i++){
+    const a=(i-4)*.423,x=sin(a),y=cos(a),r=.65+.065*cos(7*a)
+    const curve=(u,w)=>[x*(r+.099*u)+.06*sin(6*u+i),y*r+.086*sin(5*u+i)-.071*u,-.12-u*(1.66+.52*y+.13*sin(i*5)),w]
+    s.stroke([curve(0,.003),curve(.28,.031),curve(.65,.022),curve(.88,.013),curve(1,.0001)],fade(0xe88815,0xffed9c),1,[x,y,0],6,3)
    }
    s.put(axis,B.paint,B.fine)
  }

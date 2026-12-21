@@ -1,9 +1,9 @@
 // Small curved surfaces shared by the observational models. The silhouette is
 // made with actual geometry. Only the iris, mouth and eyelids use face decals.
-import {PI,tau,cos,sin,sat,smooth,min,max,abs,tint,Skin,joint} from './sculpt.js?v=490'
-import {white,cream,plume,fade,two,fringe} from './plumage.js?v=490'
-import {face} from './portraits.js?v=490'
-import {lids} from './hakumo.js?v=490'
+import {PI,tau,cos,sin,sat,smooth,min,max,abs,tint,Skin,joint} from './sculpt.js?v=500'
+import {white,cream,plume,fade,two,fringe} from './plumage.js?v=500'
+import {face} from './portraits.js?v=500'
+import {lids} from './hakumo.js?v=500'
 export {PI,tau,cos,sin,sat,smooth,min,max,abs,tint,Skin,joint,white,cream,plume,fade,two,fringe}
 export const gold=0xffc44f,ink=0x392331,sky=0x70ddfa,rose=0xff8d9b,frost=0xd4e5ff,leaf=0x84c942,coal=0x393452
 export function part(B,parent,x,y,z,draw,edge=true){

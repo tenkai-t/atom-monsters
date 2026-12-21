@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="ja"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>結晶の草原を見くらべる｜アトムモンスターズ</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;color:#fcf3dc;background:radial-gradient(ellipse at 80% 0,#204859,transparent 60%),#091c2a;font:16px/1.75 system-ui,sans-serif}
+main{width:min(100%,1048px);margin:auto;padding:clamp(16px,3vw,30px) clamp(12px,3vw,24px) 60px}
+h1,h2,p{margin:0 0 .65em}h1{font-size:clamp(21px,4vw,36px);letter-spacing:.02em}h2{font-size:21px;margin-top:26px}
+p{color:#d4e4e8;font-size:15px}
+header,nav,.controls{display:flex;align-items:center;justify-content:space-between;gap:6px}
+small{display:block;font-weight:bold;color:#a7e9d9;letter-spacing:.16em;font-size:11px}
+button,a.play{font:inherit;font-size:14px;color:inherit;cursor:pointer;background:#183d50;border:1px solid #527582;border-radius:12px;min-height:42px;padding:8px 14px;text-decoration:none}
+a.play,button[aria-pressed=true]{color:#0e3541;background:#a6f0df;font-weight:bold;border-color:#b7f5e7}
+a{color:#a6f0df}button:hover{border-color:#f2cb80}
+#stage{overflow:hidden;border-radius:16px;background:#152f3a;margin:12px auto;position:relative;aspect-ratio:1000/666}
+#stage.portrait{aspect-ratio:410/535;max-width:410px}
+img{display:block;width:100%;border-radius:16px}
+#stage img{position:absolute;inset:0;height:100%;object-fit:cover}
+#after{clip-path:inset(0 0 0 var(--split))}
+#rule{position:absolute;left:var(--split);width:2px;top:0;bottom:0;background:#fff7d9;transform:translateX(-50%);box-shadow:0 0 7px #30333c;pointer-events:none}
+#rule:after{content:'‹ ›';position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);border-radius:24px;background:#fff7d9;color:#163547;font-weight:bold;width:38px;text-align:center;line-height:38px}
+input{cursor:ew-resize;position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;touch-action:pan-y}
+#stage:focus-within{outline:2px solid #ffda93;outline-offset:3px}
+nav{margin:14px 0}nav button{flex:1;padding-inline:3px}
+.controls span{font-size:13px;color:#ffe0a0}.controls button{font-size:13px;min-height:34px;padding:4px 10px}
+section{margin-top:22px;border-top:1px solid #436070}
+footer{margin-top:24px;text-align:center}
+@media(max-width:480px){p{font-size:14px}nav button{font-size:13px}a.play{font-size:13px;padding:8px 10px}}
+</style></head>
+<body><main>
+<header><div><small>ATOM LAB　/　5.0.0</small><h1>結晶の草原を見くらべる</h1></div><a class="play" href="../#grove">草原へ ›</a></header>
+<p>同じ時刻の3D画面です。境目を左右に動かして、ミオの姿勢や丘の上の天文台、足元の花を見くらべてください。</p>
+<nav aria-label="比較する画面"><button aria-pressed="true">横画面</button><button aria-pressed="false">縦画面</button><button aria-pressed="false">原画と新版</button></nav>
+<div class="controls"><button id="left">旧版だけ</button><span id="legend">左 4.9.0　右 5.0.0</span><button id="right">新版だけ</button></div>
+<div id="stage" style="--split:50%">
+<img id="before" src="meadow490.jpg" alt="4.9.0の結晶の草原">
+<img id="after" src="meadow500.jpg" alt="5.0.0の結晶の草原">
+<div id="rule"></div><input type="range" min="0" max="100" value="50" aria-label="左側に表示する画像の割合">
+</div>
+<p>ミオが片膝をついてルーペを傾けると、リチルが両手の結晶を差し出します。ハクモの耳先やナトレオのたてがみには、草原に吹く風と同じ強さを使っています。</p>
+<section><h2>8つの地域の目印</h2>
+<p>ゲームの3Dモデルを同じ光で並べました。上段は天文台、ランタンの木、灯台、鉱山の設備。下段は気球、氷晶、化合物の都の塔、星の遺跡です。</p>
+<img loading="lazy" src="landmarks500.jpg" alt="8地域の建物や樹木、乗り物の比較">
+</section>
+<section><h2>デザインの基準にした原画</h2>
+<img loading="lazy" src="../assets/crystal-clearing.webp" alt="夕日の差す草原で結晶を調べるミオたち">
+</section>
+<footer><a href="../#journey">第2〜8章を見学する</a>　・　<a href="../#humans">8人の動きの図鑑</a></footer>
+</main>
+<script>
+const get=id=>document.getElementById(id),slider=document.querySelector('input'),modes=[...document.querySelectorAll('nav button')]
+function setSplit(value){
+ slider.value=value
+ get('stage').style.setProperty('--split',value+'%')
+ get('rule').hidden=value==0||value==100
+}
+slider.oninput=()=>setSplit(slider.value)
+get('left').onclick=()=>setSplit(100)
+get('right').onclick=()=>setSplit(0)
+modes.forEach((button,i)=>button.onclick=()=>{
+ modes.forEach((b,j)=>b.setAttribute('aria-pressed',i===j))
+ const tail=i===1?'-phone.jpg':'.jpg'
+ get('before').src=i===2?'../assets/crystal-clearing.webp':'meadow490'+tail
+ get('before').alt=i===2?'結晶の草原の原画':'4.9.0の結晶の草原'
+ get('after').src='meadow500'+tail
+ get('stage').classList.toggle('portrait',i===1)
+ get('legend').textContent=i===2?'左 原画　右 5.0.0':'左 4.9.0　右 5.0.0'
+ get('left').textContent=i===2?'原画だけ':'旧版だけ'
+ setSplit(50)
+})
+</script></body></html>

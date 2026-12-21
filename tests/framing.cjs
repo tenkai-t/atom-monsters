@@ -26,7 +26,7 @@ const server=http.createServer((req,res)=>{
  await p.goto('http://127.0.0.1:'+server.address().port+'/atom-monsters/')
  const data=await p.evaluate(async low=>{
  await prepareShapes(['Be'])
- const {T,Skin}=await import('./sculpt.js?v=490'),{portrait}=await import('./hill.js?v=490')
+ const {T,Skin}=await import('./sculpt.js?v=500'),{portrait}=await import('./hill.js?v=500')
  const c=document.createElement('canvas');c.style='height:300px;width:263px';document.body.append(c)
  let img=new Image();img.src='./assets/dawn.webp';await img.decode()
  const gl=c.getContext('webgl2')

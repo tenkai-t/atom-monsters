@@ -4,6 +4,14 @@
 
 元素を仲間にして、配合や地域調査に挑む日本語の一人用RPGです。ログインやビルドは不要です。
 
+## 結晶の草原と8地域の目印　LAB 5.0.0
+
+[原画・旧版・新版の比較](https://tenkai-t.github.io/atom-monsters/docs/meadow.html)　・　[草原でルーペを使うミオ](https://tenkai-t.github.io/atom-monsters/#grove)　・　[各章の見学](https://tenkai-t.github.io/atom-monsters/#journey)
+
+草原の集合場面では、ミオの骨格に片膝をつく専用姿勢を付けました。右手に追従する真鍮のルーペ、結晶を傾けるリチル、耳を動かすハクモ、丘の風を受けるナトレオを同じ時間軸で描画します。スマートフォンの縦画面でも天文台が見えます。
+
+各地域で空の色を人物・仲間・地形・建物の陰影に反映しました。天文台の回廊や望遠鏡、灯台の手すり、鉱山の計器、遺跡の軌道環などは立体モデルです。比較ページの建物一覧は同じ照明で撮影しています。
+
 ## 結晶の草原で仲間と交流　LAB 4.9.0
 
 [ゲーム画面の比較と原画](https://tenkai-t.github.io/atom-monsters/docs/guide-art.html)　・　[8人と相棒の交流を見る](https://tenkai-t.github.io/atom-monsters/#humans)

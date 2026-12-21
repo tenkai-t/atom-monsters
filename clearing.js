@@ -1,15 +1,15 @@
-import {human} from './humans.js?v=490'
+import {human} from './humans.js?v=500'
 // Rendering adapter. All gameplay, collisions, party and survey state remain in engine.js.
-import {T,V,PI,detail,tau,mix,sat,ease,smooth,abs,sin,cos,atan2,max,min,angle,seeded,plane,contact,Skin,joint,brushes,release,releaseInk} from './sculpt.js?v=490'
-import {world,X,Z,elevation,spot,path,unit} from './meadow.js?v=490'
-import {animal,scaleFor,flying} from './creatures.js?v=490'
-import {wildlife} from './wildlife.js?v=490'
-import {mio} from './mio.js?v=490'
-import {nemu} from './nemu.js?v=490'
+import {T,V,PI,detail,tau,mix,sat,ease,smooth,abs,sin,cos,atan2,max,min,angle,seeded,plane,contact,Skin,joint,brushes,release,releaseInk} from './sculpt.js?v=500'
+import {world,X,Z,elevation,spot,path,unit} from './meadow.js?v=500'
+import {animal,scaleFor,flying} from './creatures.js?v=500'
+import {wildlife} from './wildlife.js?v=500'
+import {mio} from './mio.js?v=500'
+import {nemu} from './nemu.js?v=500'
 
 export function sky(root,B,img){
  const tex=new T.Texture(img);tex.needsUpdate=true
- const u={...B.u,sky:{value:tex},skyWash:{value:V(1,1,1)},horizon:{value:.7},aspect:{value:1},yaw:{value:0}}
+ const u={...B.u,sky:{value:tex},horizon:{value:.7},aspect:{value:1},yaw:{value:0}}
  const m=plane(root,2,2,u,`varying vec2 st;
  uniform vec3 skyWash;uniform sampler2D sky;uniform float horizon,aspect,yaw,mood;
  void main(){

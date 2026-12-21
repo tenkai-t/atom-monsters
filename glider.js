@@ -1,9 +1,9 @@
 // A flying squirrel, a kangaroo and an otter. The forearms and the object
 // they carry are on the same shoulder axis so palms stay against the cube.
-import {Skin,joint,tau,PI,sat,smooth,mix,tint,sin,cos,abs,max} from './sculpt.js?v=490'
-import {gem} from './meadow.js?v=490'
-import {longEar} from './hakumo.js?v=490'
-import {two,cream,white,steel,amber,red,stance,plant,flexor,haunch,mask,pinna,plume,jewel,toes,footShadow,fade} from './plumage.js?v=490'
+import {Skin,joint,tau,PI,sat,smooth,mix,tint,sin,cos,abs,max} from './sculpt.js?v=500'
+import {gem} from './meadow.js?v=500'
+import {longEar} from './hakumo.js?v=500'
+import {two,cream,white,steel,amber,red,stance,plant,flexor,haunch,mask,pinna,plume,jewel,toes,footShadow,fade} from './plumage.js?v=500'
 function flameTail(parent,B){
  const tail=joint(parent,0,-.175,-.328),tufts=[]
  const stem=new Skin()
@@ -15,16 +15,16 @@ function flameTail(parent,B){
   for(let j=-2;j<=2;j++){
    const k=abs(j),x=j*.121,side=j<0?-1:1
    const h=1.517-row*.328-.095*k,z=1.14-row*.092+.066*k
-   const f=[0x9b1f35,0xc12935,0xe44639][row]
+   const f=[0x791831,0xb82539,0xec4930][row]
    plume(s,[[0,0,0,.062,.041],[.54*x,h*.157,-z*.51,.151,.096],
     [x,h*.447,-z*.794,.204,.139],[x*1.09,h*.769,-z*.867,.19,.121],
     [x*1.04,h*.933,-z*.873,.147,.123],[x*.91,h*.949,-z*1.076,.083,.069],
-    [x*.806+.021*side,h*(.828+.132*sin(3*j+row)),-z*1.241,.0001,.001]],f,k===2?0xff6743:0xeb3931,[side,0,0],0,k===2)
+    [x*.806+.021*side,h*(.828+.132*sin(3*j+row)),-z*1.241,.0001,.001]],f,k===2?0xff8741:0xee323d,[side,0,0],0,k===2)
   }
   for(const side of two)for(let n=0;n<3;n++){
    const y=1.22-row*.254-n*.255,off=.895-n*.13
    const x=side*(.304-n*.021)
-   plume(s,[[x*.5,y-.457,-off+.228,.024,.021],[x*.88,y-.25,-off+.091,.131,.054],[x,y-.026,-off,.133,.057],[x*1.06,y+.136,-off-.16,.085,.042],[x*1.14,y+.162,-off-.317,.001,.001]],0xab1932,0xff6541,[side,0,0],0,true)
+   plume(s,[[x*.5,y-.457,-off+.228,.024,.021],[x*.88,y-.25,-off+.091,.131,.054],[x,y-.026,-off,.133,.057],[x*1.06,y+.136,-off-.16,.085,.042],[x*1.14,y+.162,-off-.317,.001,.001]],0x911734,0xff7345,[side,0,0],0,true)
   }
   s.put(r,B.paint,B.fine)
  }
@@ -149,7 +149,7 @@ export function upright(B,id,guardian=false){
   if(otter)for(let j=0;j<3;j++)head.stroke([[d*.148,-.132,.478,.004],[d*.35,-.139+j*.037,.443,.004],[d*.543,-.22+j*.082,.374,.001]],0x916856,2)
  }
  body.put(spine,B.paint,B.fine);head.put(neck,B.paint,B.fine);paws.put(hands,B.paint,B.fine)
- const stone=li?gem(hands,B,.133):null
+ const stone=li?gem(hands,B,.147):null
  if(stone){stone.position.set(0,.141,.522);stone.rotation.set(.136,.568,-.097)}
  function animate({time:t,phase:p=0,run:v=0,joy:j=0,notice:n=0,turn=0,look=0,wind=1,calm=false,offer=0,rest=0,back=0,strideLength=0}){
    const jump=sin(PI*sat((p-.127)/.658))*v,rate=calm?.23:1,hop=(k?.432:otter?.184:.246)*jump*rate
@@ -168,7 +168,11 @@ export function upright(B,id,guardian=false){
    }
    hands.rotation.z=turn*.083+.133*jump*sin(tau*p-.42)+.061*land
    hands.rotation.x+=.219*land-.121*jump
-   if(stone)stone.visible=v<.48||offer>.3
+   if(stone){
+    stone.visible=v<.48||offer>.3
+    stone.rotation.y=.568+.133*offer+.044*rate*sin(2.9*t)
+    stone.rotation.z=-.097+.047*rate*sin(2.41*t)
+   }
    tail(t,p,v,turn,j,wind,back)
    eyes(t,j,rest,v,p,turn,rate,n)
    for(let i=0;i<ears.length;i++){

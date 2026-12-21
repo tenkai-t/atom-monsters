@@ -1,6 +1,6 @@
 // Geometry for the clearing. Y is up, local +Z looks towards the viewer.
 // Static surfaces sharing a joint are welded into one indexed draw batch.
-import * as T from './lens.js?v=490'
+import * as T from './lens.js?v=500'
 export {T}
 export const {sin,cos,PI,abs,max,min,sqrt,pow,floor,atan2}=Math, tau=2*PI
 export const V=(...v)=>new T.Vector3(...v),sat=x=>min(1,max(0,x)),mix=(a,b,t)=>a+(b-a)*t
@@ -173,13 +173,15 @@ export const fragment=`
 varying vec3 tint,norm,ray,world;
 varying vec2 st,mode;
 uniform float clock, outline, haze, mood;
-uniform vec3 sun;
+uniform vec3 sun,skyWash;
 uniform sampler2D decal;
 uniform vec2 gaze;
 void main(){
  vec3 n=normalize(norm), v=normalize(ray);
  if(!gl_FrontFacing&&outline<.001)n=-n;
- float L=dot(n,sun);
+ // The same world-space sunset lights architecture, creatures and guides.
+ vec3 light=normalize(mat3(viewMatrix)*sun);
+ float L=dot(n,light);
  float edge=1.-max(0.,dot(n,v));
  float kind=mode.x;
  float f=.22+.34*smoothstep(-.42,-.32,L)+.24*smoothstep(-.02,.04,L)+.18*smoothstep(.56,.75,L)+L*.09;
@@ -194,31 +196,41 @@ void main(){
     f=max(f,.62);
  }
  vec3 col=mix(s*vec3(.73,.65,.72)+vec3(.031,.042,.078),s*vec3(1.057,1.016,1.)+vec3(.019,.007,0.),f);
- float rim=smoothstep(.5,.93,edge)*smoothstep(-.6,.55,L);
+ float rim=smoothstep(.43,.94,edge)*smoothstep(-.54,.55,L);
+ // Sky fill under the chin and a thin honey-coloured edge on backlit fur.
+ float soft=1.-smoothstep(.0,.5,kind);
+ col+=soft*(vec3(.032,.022,.062)*(1.-f)+vec3(.17,.096,.031)*smoothstep(.64,.93,edge)*smoothstep(-.37,.37,n.y));
+ col=mix(col,mix(col*vec3(1.,.97,.96),s,.18),soft);
  col+=vec3(1.,.74,.39)*(.48*rim+.37*smoothstep(.84,.9,edge)*smoothstep(-.26,.8,L));
  if(kind>.5&&kind<1.5){
-   float shine=pow(max(0.,dot(n,normalize(sun+v))),14.);
+   float shine=pow(max(0.,dot(n,normalize(light+v))),14.);
    col=col*(.8+.2*sin(n.y*13.))+vec3(1.,.89,.6)*(shine+.42*smoothstep(.77,.81,n.y)+.32*rim);
  } else if(kind>1.5&&kind<2.5)col=tint;
  else if(kind>3.5&&kind<4.5){
    float a=dot(reflect(-v,n),vec3(.22,.8,.66));
    col=mix(vec3(.11,.10,.20),tint,smoothstep(-.56,.55,a));
-   col+=smoothstep(.7,.95,a)*vec3(.76,.83,.97)+pow(max(0.,dot(n,normalize(sun+v))),32.)*.78;
+   col+=smoothstep(.7,.95,a)*vec3(.76,.83,.97)+pow(max(0.,dot(n,normalize(light+v))),32.)*.78;
    col+=vec3(.93,.92,1.)*(.23*smoothstep(-.07,-.015,a)*(1.-smoothstep(.04,.09,a))+.32*edge);
  }else if(kind>4.5&&kind<5.5){
    vec2 b=min(st,1.-st);
    float a=.5+.5*sin(dot(world,vec3(2.,4.,6.))+dot(n,v)*9.);
-   float fleck=fract(st.x*3.+st.y*2.);
+   vec3 r=reflect(-v,n);
+   float fleck=fract(st.x*2.12+st.y*1.16+.09*r.x);
+   float prismatic=smoothstep(.38,.86,r.y+.43*r.x);
+   float bevel=1.-smoothstep(.012,.046,min(b.x,b.y));
    float d=step(st.y,st.x*.7+.14)+step(.8,st.x+.29*st.y);
-   float shine=step(.88,fleck)*(1.-st.y)*.23;
-   col=mix(vec3(.38,.50,.91),vec3(.97,.67,.72),a);
+   float shine=smoothstep(.78,.99,fleck)*(1.-st.y)*.176;
+   col=mix(vec3(.35,.55,.87),vec3(.98,.7,.67),a);
    col=mix(col,vec3(.57,.92,.93),.34*d*(1.-a));
    col=mix(col,s,.219)+.091*d+.165*st.y*st.y+.107*max(.0,n.y)+shine;
-   col+=(1.-smoothstep(.0,.032,min(b.x,b.y)))*.66+smoothstep(.85,.88,a)*vec3(.17,.075,.026);
+   col=mix(col,vec3(.73,.92,1.),.35*prismatic);
+   col+=bevel*vec3(.56,.49,.34)+smoothstep(.81,.93,a)*vec3(.14,.073,.03);
+   col+=vec3(.29,.23,.14)*(1.-smoothstep(.01,.048,abs(st.x-.68*st.y-.16-.11*r.x)));
  }else if(kind>5.5&&kind<6.5){
    col=s*(.84+.16*f)+.06*rim;
  }else if(kind>6.5&&kind<7.5){
-   col=tint*(.9+.1*f)+rim*.05;
+   float swath=.5+.5*sin(world.x*2.47+world.z*1.22+.66*sin(world.z*3.8)-clock*.56);
+   col=tint*(.81+.11*f+.129*swath)+vec3(.067,.047,.017)*smoothstep(.32,.89,mode.y)*swath+rim*.048;
  }else if(kind>7.5&&kind<8.5){
    float stripe=abs(n.y-.47+.09*sin(n.x*7.));
    col+=vec3(.22,.125,.084)*(1.-smoothstep(.02,.09,stripe))*(.4+.6*max(0.,n.z));
@@ -233,7 +245,7 @@ void main(){
  if(kind>11.5&&kind<12.5){
    vec3 R=reflect(-v,n);
    float band=sin(R.y*9.+R.x*3.5);
-   float gleam=pow(max(0.,dot(R,sun)),24.);
+   float gleam=pow(max(0.,dot(R,light)),24.);
    col=mix(s*vec3(.63,.64,.84),s*.9+vec3(.14,.17,.2),.5+.5*R.y);
    col+=vec3(.094,.138,.165)*smoothstep(.76,1.,band)+vec3(.79,.72,.64)*gleam;
    col+=mix(vec3(.25,.22,.5),vec3(.57,.23,.21),.5+.5*sin(R.x*5.))*smoothstep(.47,.98,edge);
@@ -258,7 +270,9 @@ void main(){
    col=mix(col,vec3(.57,.70,.22),smoothstep(.45,.9,p));
    col+=vec3(.22,.176,.06)*smoothstep(.7,1.,p);
  }
- float fog=smoothstep(9.,47.,length(ray))*haze;
+ float fog=smoothstep(8.,39.,length(ray))*haze;
+ col+=vec3(.054,.032,.009)*smoothstep(5.,18.,length(ray))*smoothstep(.12,.67,n.y);
+ col*=mix(vec3(1.),skyWash,kind>1.5&&kind<2.5?.16:.48);
  col=mix(col,col*vec3(.8,.89,.98),mood);
  gl_FragColor=vec4(mix(col,vec3(.73,.78,.88),fog),1.);
 }`
@@ -275,7 +289,7 @@ export function cloth(uniforms,texture=null,border=0){
  return new T.ShaderMaterial({uniforms:{...uniforms,outline:{value:border},decal:{value:texture},gaze:{value:new T.Vector2()}},vertexShader:vertex,fragmentShader:border?outlineFragment:fragment,side:border?T.BackSide:T.DoubleSide})
 }
 export function brushes(){
- const u={sun:{value:V(-.49,.76,-.38).normalize()},wind:{value:1},clock:{value:0},foot:{value:V()},trail:{value:V()},haze:{value:.78},mood:{value:0}}
+ const u={skyWash:{value:V(1,1,1)},sun:{value:V(-.49,.76,-.38).normalize()},wind:{value:1},clock:{value:0},foot:{value:V()},trail:{value:V()},haze:{value:.78},mood:{value:0}}
  return {u,paint:cloth(u),pen:cloth(u,null,.0062),fine:cloth(u,null,.0051)}
 }
 export function plane(parent,w,h,uniforms,fs,vs,transparent=true){

@@ -1,4 +1,4 @@
-import {T,joint,contact,brushes,release,releaseInk,smooth,detail,V} from './sculpt.js?v=490'
+import {T,joint,Skin,contact,brushes,release,releaseInk,smooth,detail,V} from './sculpt.js?v=500'
 
 // Chapter order, matched by costume. Load one GLB at a time.
 const files=['explorer','elder','captain','mechanic','pilot','wave','researcher','astrologer']
@@ -21,7 +21,7 @@ const eyes=[
 function sunlight(material,id,u,motion){
  const [cx,dx,cy,w,h]=eyes[id]
  material.onBeforeCompile=s=>{
-  Object.assign(s.uniforms,{breeze:motion.wind,expression:motion.face,skySun:u.sun,skyMood:u.mood,skyHaze:u.haze})
+  Object.assign(s.uniforms,{breeze:motion.wind,expression:motion.face,skyWash:u.skyWash,skySun:u.sun,skyMood:u.mood,skyHaze:u.haze})
   s.vertexShader='varying vec3 bindPoint,vGuideNormal; uniform vec3 breeze;\n'+s.vertexShader
    .replace('#include <defaultnormal_vertex>',`
     #include <defaultnormal_vertex>
@@ -38,7 +38,7 @@ function sunlight(material,id,u,motion){
     float flap=sin(position.x*15.+position.y*7.+breeze.z);
     transformed.x+=breeze.x*strand+breeze.y*fabric*(.78+.22*flap);
     transformed.z-=abs(breeze.y)*fabric*(.68+.32*flap)+.42*strand*abs(breeze.x);`)
-  s.fragmentShader='varying vec3 bindPoint,vGuideNormal; uniform vec3 expression,skySun; uniform float skyMood,skyHaze;\n'+s.fragmentShader
+  s.fragmentShader='varying vec3 bindPoint,vGuideNormal; uniform vec3 expression,skySun,skyWash; uniform float skyMood,skyHaze;\n'+s.fragmentShader
    .replace('#include <colorspace_fragment>','')
    .replace('#include <opaque_fragment>',`
     vec3 n=normalize(vGuideNormal)*(gl_FrontFacing?1.:-1.);
@@ -65,6 +65,7 @@ function sunlight(material,id,u,motion){
     c=mix(c*vec3(.74,.65,.74)+vec3(.031,.042,.078),c*vec3(1.057,1.016,1.)+vec3(.019,.007,0.),f);
     float rim=smoothstep(.46,.93,edge)*smoothstep(-.59,.59,L);
     c+=vec3(1.,.74,.39)*(.46*rim+.31*smoothstep(.83,.92,edge)*smoothstep(-.26,.8,L));
+    c*=mix(vec3(1.),skyWash,.48-.16*face);
     c=mix(c,c*vec3(.8,.89,.98),skyMood);
     outgoingLight=mix(c,vec3(.73,.78,.88),smoothstep(9.,47.,gl_FragCoord.w>0.?1./gl_FragCoord.w:0.)*skyHaze);
     #include <opaque_fragment>`)
@@ -81,7 +82,74 @@ function free(scene){
   o.material.dispose()
  })
 }
-export async function loadHuman(id,signal,u){
+// The cover has no walk cycle. Pose Mio in bind space so that the planted
+// boot and the folded knee remain still while the upper body follows Li.
+function fieldStudy(scene,B){
+ const get=name=>scene.getObjectByName('mixamorig'+name)
+ const world=o=>o.getWorldQuaternion(new T.Quaternion())
+ const pos=o=>o.getWorldPosition(V())
+ const rest=new Map()
+ scene.updateMatrixWorld(true)
+ scene.traverse(n=>{if(n.isBone)rest.set(n,{p:pos(n),q:world(n)})})
+ function orient(name,q){
+  const bone=get(name)
+  bone.quaternion.copy(world(bone.parent).invert()).multiply(q).multiply(rest.get(bone).q)
+  return bone
+ }
+ function aim(name,child,x,y,z){
+  const dir=rest.get(get(child)).p.clone().sub(rest.get(get(name)).p).normalize()
+  return orient(name,new T.Quaternion().setFromUnitVectors(dir,V(x,y,z).normalize()))
+ }
+ const pitch=a=>new T.Quaternion().setFromAxisAngle(V(1,0,0),a)
+ const hips=get('Hips')
+ hips.position.y-=.512;hips.position.z-=.142
+ aim('RightUpLeg','RightLeg',-.086,.089,.41)
+ aim('RightLeg','RightFoot',-.014,-.486,.058)
+ aim('RightFoot','RightToeBase',-.025,-.133,.13)
+ aim('LeftUpLeg','LeftLeg',.051,-.414,.079)
+ aim('LeftLeg','LeftFoot',.013,.057,-.485)
+ aim('LeftFoot','LeftToeBase',.015,-.16,-.066)
+ const body=orient('Spine',pitch(.74))
+ const head=orient('Head',pitch(.235))
+ head.scale.set(1.27,1.21,1.27)
+ aim('RightArm','RightForeArm',-.145,-.16,.06)
+ const wrist=aim('RightForeArm','RightHand',.127,-.044,.231)
+ orient('RightHand',pitch(-1.54))
+ aim('LeftArm','LeftForeArm',.04,-.197,.115)
+ const reach=aim('LeftForeArm','LeftHand',.011,-.181,.167)
+ orient('LeftHand',pitch(-1.12))
+ const lens=joint(scene),brass=new Skin()
+ brass.hoop(0,.213,0,.123,.123,.013,0xebad49,1,60,12)
+ brass.hoop(0,.213,.011,.11,.11,.005,0xffdb86,1,56,9)
+ lens.scale.setScalar(.82)
+ const glass=new Skin()
+ glass.oval(0,.213,0,.112,.112,.014,0x96dce9,13,42,21)
+ const optic=B.paint.clone()
+ optic.uniforms=B.paint.uniforms
+ optic.transparent=true;optic.depthWrite=false;optic.side=0
+ optic.fragmentShader=optic.fragmentShader.replace('col=glass+',`col=mix(vec3(.24,.74,.85),vec3(.94,.78,.41),smoothstep(.0,.93,edge))
+   +.55*(1.-smoothstep(.028,.133,abs(r.x+r.y-.61)))+`).replace('fog),1.);','fog),.45+.4*edge);')
+ glass.put(lens,optic)
+ brass.stroke([[0,-.112,0,.009],[0,-.095,0,.022],[0,.051,0,.016],[0,.094,0,.021]],0x71372c)
+ for(const h of [-.091,.063,.087])brass.oval(0,h,0,.024,.01,.024,0xffcc73,1)
+ const metal=B.paint.clone()
+ metal.uniforms=B.paint.uniforms
+ brass.put(lens,metal)
+ const spineQ=body.quaternion.clone(),headQ=head.quaternion.clone(),armQ=wrist.quaternion.clone()
+ const grip=get('RightHand'),pt=V(),reachQ=reach.quaternion.clone()
+ return (t,notice,joy)=>{
+  const breath=Math.sin(2.64*t)
+  body.quaternion.copy(spineQ);body.rotateX(.028*breath+.086*notice)
+  head.quaternion.copy(headQ);head.rotateY(-.119+.097*notice);head.rotateX(.055*notice-.098*joy)
+  head.rotateZ(.052*Math.sin(1.66*t))
+  wrist.quaternion.copy(armQ);wrist.rotateX(.159*notice+.037*breath)
+  reach.quaternion.copy(reachQ);reach.rotateX(.155*joy-.122*notice+.065*breath)
+  grip.getWorldPosition(pt);scene.worldToLocal(pt)
+  lens.position.copy(pt);lens.position.z+=.078;lens.position.x+=.021
+  lens.rotation.set(.64-.11*notice,.161,-.33+.09*notice)
+ }
+}
+export async function loadHuman(id,signal,u,cover){
  const motion={wind:{value:V()},face:{value:V()}}
  const url=new URL('./assets/atom-'+files[id]+'.glb',import.meta.url)
  const res=await fetch(url,{signal})
@@ -99,6 +167,18 @@ export async function loadHuman(id,signal,u){
   m.dispose();o.frustumCulled=false
  })
  if(signal.aborted){free(scene);signal.throwIfAborted()}
+ if(cover){
+  const pose=fieldStudy(scene,cover)
+  const root=joint();root.add(scene);scene.scale.setScalar(2.12)
+  contact(root,0,.019,0,1.18,.94,.53)
+  return {root,pose(o){
+   const t=o.calm?0:o.time
+   pose(t,o.notice,o.joy)
+   const b=(t+1.6)%4.7
+   motion.face.value.set(smooth(0,.084,b)*(1-smooth(.11,.202,b)),o.joy,0)
+   motion.wind.value.set(.016*Math.sin(t*2.3),.036*Math.sin(t*2.3-.7),t*3.2)
+  },dispose(){free(root)}}
+ }
  const clips=new Map(animations.map(a=>[a.name,a]))
  const byName=new Map()
  for(const [key,names] of Object.entries(motions)){
@@ -158,11 +238,11 @@ export async function loadHuman(id,signal,u){
 }
 
 // Keep the original rig available offline and while the model is in transit.
-export function human(id,fallback,u){
+export function human(id,fallback,u,cover){
  const root=joint(),controller=new AbortController()
  root.add(fallback.root)
  let rig,last,mode='',start=0
- loadHuman(id,controller.signal,u).then(model=>{
+ loadHuman(id,controller.signal,u,cover).then(model=>{
   if(controller.signal.aborted)return model.dispose()
   rig=model;root.add(rig.root);fallback.root.visible=false
  }).catch(e=>{if(!controller.signal.aborted)console.warn('案内役は軽量表示です',e)})
@@ -172,6 +252,7 @@ export function human(id,fallback,u){
  }
  return {root,animate(o){
   if(!rig)return fallback.animate(o)
+  if(rig.pose)return rig.pose(o)
   const t=o.time,dt=Math.min(.1,Math.max(0,t-(last??t)))
   last=t
   const stage=o.stage??-1
@@ -193,6 +274,7 @@ export function viewer(dialog,index,cast,reduced,{img,glade,sky,creatures}){
  detail(.53)
  const land=glade(scene,B,true)
  land.perch.visible=land.front.visible=false
+ land.watch.position.set(-3.31,2.17,-8.16);land.watch.scale.setScalar(.31)
  const species=['H','C','F','Fe','He','H2O','CH4','Ne']
  let friend,elapsed=0,bond=0,action='',chapter=0
  function solo(){

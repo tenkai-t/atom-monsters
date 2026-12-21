@@ -1,5 +1,5 @@
-import {Skin,joint,tau,PI,sin,cos,abs,tint,seeded,smooth,sat,max} from './sculpt.js?v=490'
-import {plume,white,cream,amber,red,fade} from './plumage.js?v=490'
+import {Skin,joint,tau,PI,sin,cos,abs,tint,seeded,smooth,sat,max} from './sculpt.js?v=500'
+import {plume,white,cream,amber,red,fade} from './plumage.js?v=500'
 const blue=0x70f7ff,gold=0xffcb58,night=0x243251,brass=0xb77033
 function part(B,root,x,y,z,fn){
  const g=joint(root,x,y,z),s=new Skin()

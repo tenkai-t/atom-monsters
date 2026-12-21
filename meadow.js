@@ -1,4 +1,4 @@
-import {T,V,PI,tau,sin,cos,mix,max,min,floor,sat,abs,smooth,tint,seeded,plane,contact,Skin,joint,rgb} from './sculpt.js?v=490'
+import {T,V,PI,tau,sin,cos,mix,max,min,floor,sat,abs,smooth,tint,seeded,plane,contact,Skin,joint,rgb} from './sculpt.js?v=500'
 export const unit=24
 const R=seeded(42246),gold=0xffc856,navy=0x294060
 export const X=x=>(x-145)/unit,Z=y=>(y-710)/unit
@@ -20,6 +20,7 @@ export function path(x,z){
 }
 export const groundFS=`varying vec3 tint,world,ray;
  uniform float haze,mood;
+ uniform vec3 skyWash;
  #ifdef FIELD_GRAIN
  uniform sampler2D grains;
  #else
@@ -39,7 +40,10 @@ export const groundFS=`varying vec3 tint,world,ray;
  #else
  float g=noise(p*2.)+.56*noise(p*7.)+.2*noise(p*26.);
  #endif
- vec3 col=tint*(.86+g*.16)+vec3(.071,.058,.023)*smoothstep(.81,.99,g);
+ float pool=.5+.5*sin(p.x*1.81+.85*p.y+sin(2.1*p.y));
+ vec3 col=tint*(.77+g*.154+.162*pool)+vec3(.081,.061,.023)*smoothstep(.81,1.08,g);
+ col=mix(col,col*vec3(.67,.85,.96)+vec3(.018,.037,.087),.49*(1.-pool));
+ col*=mix(vec3(1.),skyWash,.42);
  col=mix(col,col*vec3(.77,.88,.94),mood);
  gl_FragColor=vec4(mix(col,vec3(.71,.8,.88),haze*smoothstep(8.,41.,length(ray))),1.);
  }`
@@ -126,24 +130,24 @@ function floorPaint(root,B,light,path,pal){
  return tiles(s.put(root,mat),4)
 }
 export function flower(s,x,y,z,h,shade,w=1){
- const r=.071*w,X=x+R()*.136-.068,Z=z+.088*R(),Y=y+h
+ const r=.062*w,X=x+R()*.136-.068,Z=z+.088*R(),Y=y+h
  let a=R()*tau
  let j=s.count
  s.point(x-.008,y,z,0x426633,7)
  s.point(x+.009,y,z,0x86b94c,7)
  s.point(X,Y,Z,shade,7,0,0,h*2)
  s.ind.push(j,j+1,j+2)
- const f=h*2,roll=.38+.71*R(),petals=R()>.3?7:6
+ const f=h*2,roll=.38+.71*R(),petals=R()>.43?6:5
  for(let i=0;i<petals;i++){
   a+=tau/petals
   const tx=sin(a)*r,tz=cos(a)*r,cr=cos(roll),sr=sin(roll)
   j=s.count
   s.point(X,Y,Z,0xffce50,7,0,0,f)
-  for(let [u,v] of [[.66,-.305],[1.16,0],[.66,.305]]){
+  for(let [u,v] of [[.66,-.363],[1.065,-.18],[1.036,.21],[.61,.334]]){
    const b=tz*u-tx*v
-   s.point(X+tx*u+tz*v,Y+.023*u-b*sr,Z+b*cr,shade,7,0,0,f)
+   s.point(X+tx*u+tz*v,Y+.029*u-b*sr,Z+b*cr,u>1?tint(shade,0xfff9d7,.23):shade,7,0,0,f)
   }
-  s.ind.push(j,j+1,j+2,j,j+2,j+3)
+  s.ind.push(j,j+1,j+2,j,j+2,j+3,j,j+3,j+4)
  }
  j=s.count
  for(let i=0;i<6;i++)s.point(X+cos(i*tau/6)*r*.291,Y+.021+sin(i*tau/6)*r*.266,Z+.015,0xffbd32,7,0,0,f)
@@ -185,7 +189,7 @@ function plots(root,B,light,path,pal){
  vertexShader:`
  attribute vec4 leaf;
  uniform float clock,wind,haze,mood,reach;
- uniform vec3 foot,trail;
+ uniform vec3 foot,trail,skyWash;
  varying vec3 paint;
  void main(){
   vec3 p=position;
@@ -199,7 +203,9 @@ function plots(root,B,light,path,pal){
   p.y-=press*.12;
   float dist=distance(cameraPosition,p);
   p.y-=.84*smoothstep(reach-6.,reach-1.5,dist);
-  vec3 c=leaf.rgb*(.938+.042*min(1.,weight))+.025*max(0.,wave)*weight;
+  float sunPatch=.5+.5*sin(p.x*2.47+p.z*1.22+.66*sin(p.z*3.8)-clock*.56);
+  vec3 c=leaf.rgb*(.848+.041*min(1.,weight)+.14*sunPatch)+vec3(.047,.032,.009)*max(0.,wave)*weight;
+  c*=mix(vec3(1.),skyWash,.42);
   paint=mix(mix(c,c*vec3(.8,.89,.98),mood),vec3(.73,.78,.88),smoothstep(9.,47.,dist)*haze);
   gl_Position=projectionMatrix*modelViewMatrix*vec4(p,1.);
  }`,
@@ -299,19 +305,47 @@ export function gem(parent,B,r=1){
 export function tower(parent,B,x,z,scale=1){
  const S=new Skin(),g=joint(parent,x,elevation(x,z),z)
  g.scale.setScalar(scale)
- S.profile([[-.56,1.3,1.3,0],[.218,1.32,1.32,0],[.361,1.173,1.173,0],[1.967,1.14,1.14,0],[2.06,1.247,1.247,0],[2.171,1.255,1.255,0]],(v)=>v>.63?navy:0xffe0b0,0,26,1)
- S.oval(0,2.162,0,1.217,1.083,1.217,0xc66537,1,30,16)
+ const stone=0xc28b63,porcelain=0xffe6bd,copper=0xb55032
+ const band=(y,r,h,color,k=1)=>S.profile([[y-h,r-.036,r-.036],[y-h*.63,r,r],[y+h*.54,r,r],[y+h,r-.036,r-.036]],color,k,42,1)
+ S.profile([[-.56,1.3,1.3],[.218,1.32,1.32],[.361,1.173,1.173],[1.97,1.14,1.14],[2.11,1.247,1.247]],v=>tint(stone,porcelain,smooth(.12,.56,v)),0,48,2)
+ band(.32,1.31,.065,navy,0);band(.43,1.22,.023,brass)
+ band(1.77,1.24,.083,navy,0);band(1.85,1.32,.039,gold)
+ band(2.137,1.26,.068,navy,0);band(2.197,1.27,.028,brass)
+ // Radial arches cut into a warm stucco drum, ringed by a viewing gallery.
  for(let i=0;i<12;i++){
   const a=tau*i/12,d=cos(a),f=sin(a)
-  S.line([[d*1.235,2.13,f*1.235],[d*1.126,2.622,f*1.126],[d*.762,3.047,f*.762],[d*.24,3.244,f*.24]],.026,brass,1,6,[0,1,0])
-  S.cube(d*1.14,1.04,f*1.14,.155,.42,.05,navy,0,PI/2-a)
-  S.cube(d*1.16,1.05,f*1.16,.105,.354,.049,0xffcc6c,2,PI/2-a)
+  const at=(r,y,t=0)=>[d*r-f*t,y,f*r+d*t]
+  const panel=(r,y,w,h,color,mode=0)=>S.cube(...at(r,y),w,h,.032,color,mode,PI/2-a)
+  const door=i===3
+  panel(1.151,door?.81:1.028,door?.285:.165,door?.675:.314,navy)
+  S.oval(...at(1.151,1.34),door?.283:.17,door?.254:.18,door?.283:.17,navy,0,12,7)
+  panel(1.171,door?.804:1.032,door?.226:.113,door?.624:.289,door?0x68382c:0xffc164,door?0:2)
+  if(!door){
+   panel(1.204,1.036,.014,.304,brass)
+   panel(1.205,1.156,.139,.018,navy)
+   panel(1.196,.708,.211,.044,stone)
+  }else{
+   panel(1.224,.768,.012,.578,gold,1)
+   S.cube(...at(1.237,1.16),.071,.071,.029,0xffeca6,2,PI/2-a,0,PI*.25)
+   for(let j=0;j<3;j++)S.cube(0,.24-j*.092,1.294+j*.133,.47+.087*j,.066,.137,j===2?stone:porcelain)
+  }
+  S.line([at(1.13,.495,.309),at(1.11,1.72,.301)],.044,stone,0,6)
+  S.line([at(1.29,1.85),at(1.29,2.084)],.022,navy)
+  S.oval(...at(1.29,2.091),.04,.043,.04,gold,1,8,5)
+  const arc=Array.from({length:7},(_,j)=>at(1.22*cos(j*PI/12),2.18+1.069*sin(j*PI/12)))
+  S.line(arc,.024,brass,1,6,[0,1,0])
  }
- S.oval(0,3.24,0,.42,.28,.42,navy)
- S.stroke([[0,3.24,0,.081],[0,4.1,0,.014]],gold,1)
- S.oval(0,4.014,0,.093,.093,.093,gold,1)
- S.stroke([[.54,2.81,0,.19],[2.321,3.731,0,.261]],brass,1)
- S.oval(2.318,3.732,0,.132,.274,.282,navy,4,14,8,.462)
+ band(2.062,1.32,.018,brass)
+ S.oval(0,2.162,0,1.217,1.083,1.217,(v,a)=>tint(copper,0xe8924a,.34+.2*cos(a*12)+.12*sin(v*22)),1,46,24)
+ S.oval(0,3.24,0,.34,.175,.34,navy)
+ S.stroke([[0,3.31,0,.076],[0,3.94,0,.018]],gold,1)
+ S.oval(0,3.92,0,.089,.089,.089,gold,1)
+ // Brass telescope with a sliding inner barrel and dark blue objective.
+ const barrel=(a,b,r,c)=>S.stroke([[a,2.512+a*.508,0,r],[b,2.512+b*.508,0,r]],c,1,[0,0,1],20)
+ barrel(.6,1.39,.239,navy);barrel(1.27,2.442,.196,brass)
+ for(const t of [1.12,1.33,1.96,2.32])barrel(t,t+.075,.268,gold)
+ barrel(2.375,2.53,.279,navy);barrel(2.51,2.57,.296,gold)
+ S.oval(2.567,3.816,0,.084,.253,.255,0x345473,4,20,12,.47)
  S.put(g,B.paint)
  return g
 }

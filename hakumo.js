@@ -1,5 +1,5 @@
-import {Skin,T,PI,tau,V,joint,spline,mix,tint,sat,smooth,abs,sin,cos,min,max,contact,density} from './sculpt.js?v=490'
-import {face} from './portraits.js?v=490'
+import {Skin,T,PI,tau,V,joint,spline,mix,tint,sat,smooth,abs,sin,cos,min,max,contact,density} from './sculpt.js?v=500'
+import {face} from './portraits.js?v=500'
 const pearl=0xfff4e5,ivory=0xfff8ed,shade=0xe7cabe,tuft=0xfffaf0
 export function lids(t,shift=0){
  const p=(t+shift)%4.9
@@ -23,14 +23,14 @@ export function longEar(root,side,B){
   }
   const q=sin(u*tau),z=cos(u*tau),w=r[3]*q,inside=v<.445&&v>.045&&z>.58+.13*sin(v*17)-.2*q
   let f=v+.058*cos(u*tau*6)+.025*sin(u*tau*3)
-  const c=inside?tint(0xc96b67,0xffb9a8,.6*z+.12):f<.579?ivory:tint(0x91ecc9,0x3db5a4,sat((v-.51)*1.63))
+  const c=inside?tint(0xc96b67,0xffb9a8,.6*z+.12):f<.579?ivory:tint(0x9cffe1,0x239485,sat((v-.51)*1.63))
   e.point(side*(r[0]+ty*w),r[1]-tx*w,r[2]+r[4]*z-(inside?.024:0),c)
  },true,side<0)
  // Sculpted overlapping tips keep the saw-tooth outline intact in silhouette.
  for(let j=0;j<4;j++){
   const x=.55+j*.079, y=.121+.027*sin(2*j), z=.09+.047*sin(j)
   const drop=[.235,.36,.274,.184][j],flick=[-.089,-.057,.004,.038][j]
-  e.stroke([[side*x,y+.102,z,.062,.049],[side*x,y-.051,z+.021,.083,.066],[side*(x+.52*flick),y-drop*.76,z+.047,.047,.049],[side*(x+flick),y-drop,z+.061,.001,.001]],v=>tint(0x98ebcb,0x46b29c,v),0,[0,0,1],10,4)
+  e.stroke([[side*x,y+.102,z,.062,.049],[side*x,y-.051,z+.021,.083,.066],[side*(x+.52*flick),y-drop*.76,z+.047,.047,.049],[side*(x+flick),y-drop,z+.061,.001,.001]],v=>tint(0x9cf8dd,0x319f8e,v),0,[0,0,1],10,4)
  }
  if(!far){
   // Narrow tufts at the transition to mint, with ivory guard hairs.
@@ -38,6 +38,10 @@ export function longEar(root,side,B){
    const x=.591+.113*j,y=.317-.044*j,z=.114-.014*abs(j-1)
    e.stroke([[side*(x-.063),y+.062,z-.047,.009],[side*x,y,z,.041,.023],[side*(x+.017),y-.081,z+.041,.029,.016],[side*(x-.03),y-.158+.012*j,z+.074,.001]],j===1?pearl:ivory,0,[0,0,1],8,3)
   }
+ }
+ if(!far)for(let i=0;i<3;i++){
+  const x=.54+.082*i,y=.175+.03*sin(i*3)
+  e.stroke([[side*x,y,.137,.002],[side*(x+.015),y-.09,.176,.015],[side*(x-.013),y-.167,.172,.01],[side*(x-.046),y-.226,.141,.0002]],v=>tint(0xc0ffe6,0x55b1a3,v),0,[0,0,1],7,2)
  }
  const mesh=e.put(s,B.paint,B.fine,true),geo=mesh.geometry,pt=geo.attributes.position,base=pt.array.slice()
  const normal=geo.attributes.normal,restNormal=normal.array.slice()
@@ -154,7 +158,7 @@ export function hakumo(B){
    for(let i=0;i<2;i++){
     const d=i*2-1,{s,bend}=ears[i]
     const flick=calm?0:tap*sin(11.88*t-i*.92)
-    const perk=(i===0?.577:.107)*max(notice,.906*tap)+.085*flick-.113*recoil
+    const perk=(i===0?.655:.081)*max(notice,.906*tap)+.085*flick-.113*recoil+.11*study*sin(4.13*t-i*.74)
     const lag=sin(tau*(p-.21-i*.016))*run*bounce
     s.rotation.z=d*(.026*wind*sin(t*3+i)-.076+perk+.309*lag-.14*run-.565*rest)
     s.rotation.y=d*(.1+.24*run+.062*sin(t*2.2+i))

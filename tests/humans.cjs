@@ -42,7 +42,7 @@ const server=http.createServer((req,res)=>{
    assert.ok(await p.evaluate(()=>document.querySelector('.humanView').scrollWidth<=document.querySelector('.humanView').clientWidth))
   }
   await p.click('.humanView header button')
-  await p.waitForFunction(async()=> (await (await caches.open('atom-monsters-shell-490')).keys()).filter(r=>r.url.endsWith('.glb')).length===8)
+  await p.waitForFunction(async()=> (await (await caches.open('atom-monsters-shell-500')).keys()).filter(r=>r.url.endsWith('.glb')).length===8)
   await p.context().setOffline(true)
   await p.goto(url+'?offline#humans')
   await moves.first().waitFor()

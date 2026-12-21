@@ -1,4 +1,4 @@
-import {PI,tau,sin,cos,smooth,max,min,tint,cream,white,fade,two,star,quill,velvet,gem,whorl,gold,rose,coal,ink,frost,sky,leaf,fan,bead,fork,saturn,petalCrown} from './ornaments.js?v=490'
+import {PI,tau,sin,cos,smooth,max,min,tint,cream,white,fade,two,star,quill,velvet,gem,whorl,gold,rose,coal,ink,frost,sky,leaf,fan,bead,fork,saturn,petalCrown} from './ornaments.js?v=500'
 const rainbow=[0xf26761,0xffb837,0xffda49,0x6bda83,0x38cbd4,0x7070d1,0xca82db]
 export function accents(o){
  const {add,id,body,head,is,c,q,w,h,l,dy}=o

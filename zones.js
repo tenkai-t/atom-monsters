@@ -1,8 +1,8 @@
-import {human} from './humans.js?v=490'
-import {Skin,joint,seeded,PI,tau,tint,sin,cos,abs,min,max,smooth,contact} from './sculpt.js?v=490'
-import {X,Z,unit,elevation,stones} from './meadow.js?v=490'
-import {oak,balloon,instrument} from './moments.js?v=490'
-import {guide} from './guides.js?v=490'
+import {human} from './humans.js?v=500'
+import {Skin,joint,seeded,PI,tau,tint,sin,cos,abs,min,max,smooth,contact} from './sculpt.js?v=500'
+import {X,Z,unit,elevation,stones} from './meadow.js?v=500'
+import {oak,balloon,instrument} from './moments.js?v=500'
+import {guide} from './guides.js?v=500'
 export {guide,instrument}
 const cream=0xfff1c9,gold=0xffbe49,navy=0x223652,lamp=0x8ffdf1
 // Shade, sun, trail, petal and sky. Keep the original sky's luminance.
@@ -39,13 +39,13 @@ function style(s,id,far){
  }else if(id===3||id===6){
   for(let i=-1;i<=1;i++){
    const x=.722*i,h=(i?2.617:4.032)+i*.47,r=i?.333:.497
-   s.stroke([[x,-.082,0,r],[x,h-.27,0,r],[x,h,0,r*.511]],i?0x315563:0xb36038,1,[0,0,1],12,2)
+   s.stroke([[x,-.082,0,r],[x,h-.27,0,r],[x,h,0,r*.511]],id===6?(i?0x457786:0x25627a):(i?0x315563:0xb36038),1,[0,0,1],12,2)
    for(let j=0;j<5;j++)s.oval(x,.63+j*h*.172,0,r*1.106,.041,r*1.106,j%2?gold:navy,1)
    s.oval(x,h,0,r*.521,.111,r*.521,id===3?0xff6e30:lamp,2)
    for(let j=0;j<4;j++)s.cube(x,.412+.574*j,r,.051,.118,.026,cream,2)
   }
   for(let d of [-1,1])s.stroke([[0,2.422,.469,.088],[d*.428,2.496,.552,.09],[d*.896,2.095,.569,.09],[d*.937,.123,.39,.096]],gold,1)
-  if(id===3)for(let d of [-1,1])s.line([[-.85,1.3+d*.603,.685],[.868,1.3-d*.603,.685]],.071,navy)
+  if(id===3&&!far)for(let d of [-1,1])s.line([[-.85,1.3+d*.603,.685],[.868,1.3-d*.603,.685]],.071,navy)
  }else if(id===4){
   balloon(s,0xc95540)
  }else if(id===5){
@@ -64,8 +64,97 @@ function style(s,id,far){
   s.oval(0,2.837,0,.514,.514,.514,0xe1befd,11)
  }
 }
-export function spire(B,parent,id){
- const s=new Skin();style(s,id,true);s.put(parent,B.paint)
+// Carry the brass fittings and four-point compass from the observatory
+// onto the chapter landmarks. Distant repeat props keep the simpler mesh.
+function trim(s,id){
+ const copper=0xb56737
+ const rim=(y,r,h,c)=>s.profile([[y-h,r-.018,r-.018],[y,r,r],[y+h,r-.018,r-.018]],c,1,30,1)
+ const dial=(x,y,z,r)=>{
+  s.hoop(x,y,z,r,r,.055*r,gold,1,32,6)
+  s.oval(x,y,z-.022,r*.96,r*.96,.026,navy,0,20,10)
+  for(let i=0;i<12;i++){
+   const a=tau*i/12
+   s.cube(x+.79*r*sin(a),y+.79*r*cos(a),z+.011,.025*r,r*(i%3?.054:.14),.011,cream,2,0,0,-a)
+  }
+  s.cube(x,y,z+.032,.058*r,.648*r,.018,gold,1,0,0,-.56)
+  s.oval(x,y,z+.061,r*.13,r*.13,.031,lamp,2)
+ }
+ if(id===1){
+  // Hanging field lanterns between the trunk and the lower branches.
+  for(const d of [-1,1]){
+   const y=1.68+.28*d
+   s.line([[d*.38,2.21,0],[d*.84,2.56,.26],[d*1.08,2.56,.37],[d*1.08,y,.37]],.028,copper,1)
+   s.oval(d*1.08,y,.37,.154,.072,.154,navy)
+   s.cube(d*1.08,y-.16,.37,.081,.128,.081,0xffd977,2,.62)
+   s.oval(d*1.08,y-.31,.37,.123,.053,.123,gold,1)
+  }
+ }else if(id===2){
+  rim(.27,.79,.049,navy);rim(3.268,.88,.053,gold);rim(3.59,.839,.024,navy)
+  for(let j=0;j<16;j++){
+   const a=j*tau/16
+   s.line([[.819*sin(a),3.26,.819*cos(a)],[.819*sin(a),3.598,.819*cos(a)]],.017,navy)
+  }
+  s.cube(0,.52,.727,.205,.363,.046,navy)
+  s.oval(0,.876,.729,.205,.19,.048,navy)
+  s.cube(0,.481,.76,.144,.305,.025,0x76412d)
+  dial(0,2.29,.609,.235)
+ }else if(id===3||id===6){
+  for(const d of [-1,1]){
+   s.line([[d*1.12,.12,0],[d*1.12,1.49,.29],[d*.83,1.76,.56],[d*.32,1.76,.57]],.061,copper,1)
+   for(let j=0;j<4;j++)s.oval(d*.729,.61+j*.47,.379,.071,.071,.045,0xffd382,1)
+  }
+  if(id===3){
+   // Exposed brass teeth around the furnace gauge.
+   for(let i=0;i<14;i++){
+    const a=tau*i/14
+    s.cube(.456*sin(a),1.842+.456*cos(a),.716,.046,.061,.054,copper,1,0,0,-a)
+   }
+   dial(0,1.842,.761,.42)
+   for(let d of [-1,1])s.line([[.016,.68,.71],[.726*d,1.365,.627]],.054,navy)
+  }else{
+   for(let j=-1;j<=1;j++){
+    const x=j*.722,y=(j?2.617:4.032)+j*.47
+    s.oval(x,y+.105,0,.27,.27,.27,0x80fff6,12)
+    s.hoop(x,y+.105,0,.39,.392,.029,gold,1)
+    s.cube(x,y+.513,0,.071,.071,.071,lamp,5,0,0,.785)
+   }
+   s.cube(0,1.981,.67,.231,.233,.098,0x96fcea,5,.14,.31,.785)
+   s.hoop(0,1.981,.67,.418,.418,.033,gold,1)
+   for(let j=0;j<5;j++)s.cube(0,2.676+j*.214,.457,.108,.046,.038,lamp,2)
+  }
+ }else if(id===4){
+  rim(.23,.34,.031,gold)
+  for(const d of [-1,1]){
+   s.line([[d*.157,-.36,.179],[d*.267,.225,.161],[d*.392,.424,.254]],.014,copper,1)
+   s.oval(d*.21,-.478,.141,.054,.092,.055,cream)
+  }
+  dial(0,.78,.591,.139)
+ }else if(id===5){
+  rim(.146,1.12,.079,navy);rim(.262,1.06,.03,gold)
+  for(let j=0;j<8;j++){
+   const a=j*tau/8
+   s.cube(.982*sin(a),.421,.982*cos(a),.086,.089,.086,0xaffaff,5,a,.38,.63)
+  }
+ }else{
+  for(let j=0;j<2;j++){
+   const d=j?1:-1,pts=[]
+   for(let i=0;i<=36;i++){
+    const a=i*tau/36
+    pts.push([1.33*sin(a),2.837+d*.54*sin(a)+.26*cos(a),1.33*cos(a)])
+   }
+   s.line(pts,.023,gold,1,6,[0,1,0],1)
+   s.oval(...pts[j?4:23],.12,.12,.12,lamp,12)
+  }
+  rim(.145,1.89,.064,copper);rim(.263,1.81,.026,gold)
+  for(let i=0;i<5;i++){
+   const a=tau*i/5,x=1.47*sin(a),z=1.46*cos(a),h=1.911+.974*sin(7*a)
+   for(let j=0;j<3;j++)s.cube(x+.224*sin(a),h*(.37+j*.158),z+.224*cos(a),.064,.064,.014,j===1?lamp:gold,2,a,0,PI*.25)
+  }
+ }
+}
+
+export function spire(B,parent,id,ornate=true){
+ const s=new Skin();style(s,id,true);if(ornate)trim(s,id);s.put(parent,B.paint)
  return parent
 }
 export function district(root,B,data,low,rg,mine,archive){
@@ -79,7 +168,7 @@ export function district(root,B,data,low,rg,mine,archive){
    const g=joint(root,x,y+h*.49+(rg===4?3.62:0),z)
    g.rotation.y=.77*sin(a)
    g.scale.setScalar(1.162+.34*rng())
-   spire(B,g,rg)
+   spire(B,g,rg,false)
   }
  }
  for(const [i,item] of data.o.entries()){
@@ -113,7 +202,7 @@ export function district(root,B,data,low,rg,mine,archive){
  }
  if(rg===7||rg===4)for(let j=0;j<(rg===4?7:116);j++){
   const x=31*rng()-8,z=-26*rng(),y=5.13+rng()*6.259
-  if(rg===4){const g=spire(B,joint(root,x,y,z),rg);lights.push({g,y})}
+  if(rg===4){const g=spire(B,joint(root,x,y,z),rg,false);lights.push({g,y})}
   else{cliffs.oval(x,y,z,.047,.047,.047,cream,2,7,5);if(j%3===0)cliffs.oval(x,y,z,.022,.132,.021,cream,2)}
  }
  cliffs.put(root,B.paint)
@@ -138,10 +227,10 @@ export function district(root,B,data,low,rg,mine,archive){
  }}
 }
 
-import {frame,meadow,bank} from './river.js?v=490'
-import {detail,release} from './sculpt.js?v=490'
-import {nemu} from './nemu.js?v=490'
-import {scaleFor} from './creatures.js?v=490'
+import {frame,meadow,bank} from './river.js?v=500'
+import {detail,release} from './sculpt.js?v=500'
+import {nemu} from './nemu.js?v=500'
+import {scaleFor} from './creatures.js?v=500'
 // A single context for the whole album. Never instantiate a player, field,
 // encounter or quest. Dismantle the previous group before switching pages.
 export function tour(canvas,gl,img,low){
