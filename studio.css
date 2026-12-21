@@ -217,3 +217,8 @@ body.lowArt .spriteArt{--paint:var(--small)!important}
 .humanTools{padding-bottom:0}.humanTools button{color:#ffe1a2}.humanMoves{padding-bottom:16px}
 @media(max-width:400px){.humanMoves{grid-template-columns:repeat(3,1fr)}}
 .humanMoves button{font-size:12px;letter-spacing:0;padding-inline:2px;white-space:nowrap}
+.humanView .duet{display:block;width:calc(100% - 28px);margin:9px 14px 0;background:#174646;border-color:#588980;color:#ffe2a0;font-weight:700}
+.humanView .duet[hidden]{display:none}
+.humanStage output{background:#fff5dce6;border-radius:12px;padding:10px}
+.humanStage canvas{height:clamp(245px,43dvh,460px)}
+@media(min-width:359px){.humanMoves{grid-template-columns:repeat(4,1fr)}}

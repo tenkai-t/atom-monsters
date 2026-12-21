@@ -4,6 +4,14 @@
 
 元素を仲間にして、配合や地域調査に挑む日本語の一人用RPGです。ログインやビルドは不要です。
 
+## 結晶の草原で仲間と交流　LAB 4.9.0
+
+[ゲーム画面の比較と原画](https://tenkai-t.github.io/atom-monsters/docs/guide-art.html)　・　[8人と相棒の交流を見る](https://tenkai-t.github.io/atom-monsters/#humans)
+
+8人の頭身を調整し、草原の夕日や天候を人物の陰影にも反映しました。まばたきと頬の色は顔の座標に合わせて描き、髪と衣装の一部は風と走る速さに応じて揺れます。元のGLBはそのままです。
+
+動きの図鑑で人物を選び「○○と交流」を押すと、その章の仲間が登場します。もう一度押すと単独表示に戻ります。進行状況やセーブには影響しません。
+
 ## 旅の仲間の3Dモデル　LAB 4.8.0
 
 [8人の動きの図鑑を開く](https://tenkai-t.github.io/atom-monsters/#humans)　・　[結晶の草原でミオを見る](https://tenkai-t.github.io/atom-monsters/#grove)

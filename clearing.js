@@ -1,11 +1,11 @@
-import {human} from './humans.js?v=480'
+import {human} from './humans.js?v=490'
 // Rendering adapter. All gameplay, collisions, party and survey state remain in engine.js.
-import {T,V,PI,detail,tau,mix,sat,ease,smooth,abs,sin,cos,atan2,max,min,angle,seeded,plane,contact,Skin,joint,brushes,release,releaseInk} from './sculpt.js?v=480'
-import {world,X,Z,elevation,spot,path,unit} from './meadow.js?v=480'
-import {animal,scaleFor,flying} from './creatures.js?v=480'
-import {wildlife} from './wildlife.js?v=480'
-import {mio} from './mio.js?v=480'
-import {nemu} from './nemu.js?v=480'
+import {T,V,PI,detail,tau,mix,sat,ease,smooth,abs,sin,cos,atan2,max,min,angle,seeded,plane,contact,Skin,joint,brushes,release,releaseInk} from './sculpt.js?v=490'
+import {world,X,Z,elevation,spot,path,unit} from './meadow.js?v=490'
+import {animal,scaleFor,flying} from './creatures.js?v=490'
+import {wildlife} from './wildlife.js?v=490'
+import {mio} from './mio.js?v=490'
+import {nemu} from './nemu.js?v=490'
 
 export function sky(root,B,img){
  const tex=new T.Texture(img);tex.needsUpdate=true
@@ -70,7 +70,7 @@ export function create(canvas,gl,img,light,zone=null,rg=0){
  B.faceSize=light?384:640
  let hero,leader
  zone?.atmosphere(atmos,rg)
- const guide=human(rg,zone?zone.guide(B,rg):mio(B)),bot=nemu(B),wild=wildlife(scene,B,light)
+ const guide=human(rg,zone?zone.guide(B,rg):mio(B),B.u),bot=nemu(B),wild=wildlife(scene,B,light)
  scene.add(guide.root,bot.root)
  detail(light?.51:.67)
  const land=world(scene,B,CT,light,zone,rg)

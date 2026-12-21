@@ -1,4 +1,4 @@
-import {T,V,PI,tau,sin,cos,mix,max,min,floor,sat,abs,smooth,tint,seeded,plane,contact,Skin,joint,rgb} from './sculpt.js?v=480'
+import {T,V,PI,tau,sin,cos,mix,max,min,floor,sat,abs,smooth,tint,seeded,plane,contact,Skin,joint,rgb} from './sculpt.js?v=490'
 export const unit=24
 const R=seeded(42246),gold=0xffc856,navy=0x294060
 export const X=x=>(x-145)/unit,Z=y=>(y-710)/unit

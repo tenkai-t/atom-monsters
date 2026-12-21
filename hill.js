@@ -1,19 +1,19 @@
-import {human} from './humans.js?v=480'
+import {human} from './humans.js?v=490'
 // The overlook is staged independently from the playable map. No discovery,
 // encounter or party state is touched when opening the illustrated cover.
-import {T,V,PI,tau,joint,Skin,seeded,contact,plane,detail,brushes,sat,smooth,tint,sin,cos,abs,max,min,mix,ease,release,releaseInk} from './sculpt.js?v=480'
-import {sky,glint} from './clearing.js?v=480'
-import {mio} from './mio.js?v=480'
-import {nemu} from './nemu.js?v=480'
-import {animal,scaleFor} from './creatures.js?v=480'
-import {stones,tower,flower,groundFS} from './meadow.js?v=480'
+import {T,V,PI,tau,joint,Skin,seeded,contact,plane,detail,brushes,sat,smooth,tint,sin,cos,abs,max,min,mix,ease,release,releaseInk} from './sculpt.js?v=490'
+import {sky,glint} from './clearing.js?v=490'
+import {mio} from './mio.js?v=490'
+import {nemu} from './nemu.js?v=490'
+import {animal,scaleFor} from './creatures.js?v=490'
+import {stones,tower,flower,groundFS} from './meadow.js?v=490'
 const rise=(x,z)=>Math.exp(-x*x-z*z)
 function summit(x,z){
  const height=2.47*rise((x-3.95)/3.91,(z+7.42)/3.73)+2.64*rise((x+5.47)/3.53,(z+8.42)/4.51)
  const noise=.132*sin(x*3.9+z*1.3)*cos(z*3.07)+.24*sin(z*2.37+x*1.11)
  return smooth(2.35,4.83,Math.hypot(x,z))*(height+noise*.46-.196)
 }
-function glade(root,B,low){
+export function glade(root,B,low){
  const close=new Skin(),ground=new Skin(),R=seeded(521495),rocks=new Skin(),s=new Skin()
  const road=(x,z)=>abs(x-3.34-.721*sin(z*2.27)-.062*z)
  ground.grid(low?83:141,low?72:124,(u,v)=>{
@@ -84,7 +84,7 @@ export function portrait(canvas,gl,img,low){
  function prepareCover(){
   if(m)return
   detail(low?.49:.78)
-  m=human(0,mio(B));n=nemu(B);h=animal(B,'H');l=animal(B,'Li');g=animal(B,'Na',true)
+  m=human(0,mio(B),B.u);n=nemu(B);h=animal(B,'H');l=animal(B,'Li');g=animal(B,'Na',true)
   team.add(m.root,n.root,h.root,l.root,g.root)
  }
  const twinkle=glint(team,0,0,0,.597)

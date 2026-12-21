@@ -173,14 +173,15 @@ if('serviceWorker' in navigator&&navigator.serviceWorker.controller){
   dlg.innerHTML=`<header><div><small>旅の仲間　／　動きの図鑑</small><h2 id="humanTitle"></h2></div><button aria-label="閉じる">×</button></header>
    <nav aria-label="人物を選ぶ">${Array.from({length:8},(_,k)=>'<button>'+CAST[k].name+'</button>').join('')}</nav>
    <div class="humanStage"><canvas aria-label="左右にドラッグして回転"></canvas><output>読み込み中…</output></div>
-   <div class="humanTools"><button>正面</button><button>拡大</button><button>一時停止</button></div>
+   <button class="duet" hidden></button><div class="humanTools"><button>正面</button><button>拡大</button><button>一時停止</button></div>
    <div class="humanMoves"></div>`
   dlg.querySelector('header button').onclick=()=>dlg.close()
   dlg.showModal()
   try{
-   const {viewer}=await import('./humans.js?v=480')
-   if(key===serial&&dlg.open)cleanup=viewer(dlg,+i,CAST,music.reduce)
-  }catch(e){dlg.querySelector('output').textContent='3Dを開けません。通信環境とWebGLの設定をご確認ください。'}
+   const img=new Image();img.src='./assets/dawn.webp'
+   const [{viewer},{glade},{sky},creatures]=await Promise.all([import('./humans.js?v=490'),import('./hill.js?v=490'),import('./clearing.js?v=490'),import('./creatures.js?v=490'),img.decode()])
+   if(key===serial&&dlg.open)cleanup=viewer(dlg,+i,CAST,music.reduce,{img,glade,sky,creatures})
+  }catch(e){if(key!==serial)return;dlg.querySelector('output').textContent='3Dを開けません。通信環境とWebGLの設定をご確認ください。'}
  }
  if(location.hash==='#humans')lab.buttons.humans()
 })()
