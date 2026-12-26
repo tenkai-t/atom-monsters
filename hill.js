@@ -1,12 +1,12 @@
-import {human} from './humans.js?v=500'
+import {human} from './humans.js?v=510'
 // The overlook is staged independently from the playable map. No discovery,
 // encounter or party state is touched when opening the illustrated cover.
-import {T,V,PI,tau,joint,Skin,seeded,contact,plane,detail,brushes,sat,smooth,tint,sin,cos,abs,max,min,mix,ease,release,releaseInk} from './sculpt.js?v=500'
-import {sky,glint} from './clearing.js?v=500'
-import {mio} from './mio.js?v=500'
-import {nemu} from './nemu.js?v=500'
-import {animal,scaleFor} from './creatures.js?v=500'
-import {stones,tower,flower,groundFS} from './meadow.js?v=500'
+import {T,V,PI,tau,joint,Skin,seeded,contact,plane,detail,brushes,sat,smooth,tint,sin,cos,abs,max,min,mix,ease,release,releaseInk} from './sculpt.js?v=510'
+import {sky,glint} from './clearing.js?v=510'
+import {mio} from './mio.js?v=510'
+import {nemu} from './nemu.js?v=510'
+import {animal,scaleFor} from './creatures.js?v=510'
+import {stones,tower,flower,groundFS} from './meadow.js?v=510'
 const rise=(x,z)=>Math.exp(-x*x-z*z)
 function summit(x,z){
  const height=2.47*rise((x-3.95)/3.91,(z+7.42)/3.73)+2.93*rise((x+5.47)/3.53,(z+8.42)/4.51)
@@ -119,6 +119,36 @@ export function portrait(canvas,gl,img,low){
   circle.cube(sin(a)*1.21,cos(a)*1.21,0,v,v,.013,0xfff0a9,2,0,0,.785-a)
  }
  circle.put(ring,B.paint);ring.rotation.x=PI*.5;ring.position.y=.027
+ // Fit both the curled-up and the outstretched silhouettes on the plate.
+ // Project cached part bounds, excluding shadows, without reading pixels.
+ const box=new T.Box3(),partBox=new T.Box3(),view=new T.Matrix4(),matrix=new T.Matrix4()
+ let fitKey='',zoom=1,cx=0,cy=0
+ function fitPlate(subject,key,dt){
+  view.multiplyMatrices(cam.projectionMatrix,cam.matrixWorldInverse)
+  subject.updateMatrixWorld(true)
+  box.makeEmpty()
+  subject.traverseVisible(m=>{
+   if(!m.isMesh||m.renderOrder===-1||m.material.transparent)return
+   const g=m.geometry
+   if(!g.boundingBox)g.computeBoundingBox()
+   matrix.multiplyMatrices(view,m.matrixWorld)
+   box.union(partBox.copy(g.boundingBox).applyMatrix4(matrix))
+  })
+  if(box.isEmpty())return
+  const a=box.min,b=box.max
+  const scale=min(2.6,1.78/max(.01,b.x-a.x),1.59/max(.01,b.y-a.y))
+  const snap=fitKey!==key||dt===0
+  fitKey=key
+  zoom=snap?scale:min(scale,ease(zoom,scale,4,dt))
+  const centre=(last,p,q,limit)=>{
+   const mid=(p+q)*.5
+   return snap?mid:min(p+limit/zoom,max(q-limit/zoom,ease(last,mid,8,dt)))
+  }
+  cx=centre(cx,a.x,b.x,.941);cy=centre(cy,a.y,b.y,.877)
+  const e=cam.projectionMatrix.elements
+  e[0]*=zoom;e[5]*=zoom;e[8]+=cx*zoom;e[9]+=cy*zoom
+  cam.projectionMatrixInverse.copy(cam.projectionMatrix).invert()
+ }
  let frozen=''
  let w=0,b=0,model=null,lastKey='',last=0,elapsed=0,prevMode='',speed=0,settle=0,clock=0
  function frame(t,state){
@@ -129,12 +159,12 @@ export function portrait(canvas,gl,img,low){
    if(width<1||height<1)return
    // Orbit and changes of subject, pose, size and motion preference
    // must still repaint a paused frame. No WebGL submissions at rest.
-   const key=state.pause?[width,height,state.id,state.guard,state.angle,state.action,calm].join('|'):''
+   const key=state.pause?[width,height,state.id,state.guard,state.angle,state.action,state.compare,calm].join('|'):''
    if(key&&key===frozen)return
    frozen=key
    if(w!==width||b!==height){
     w=width;b=height
-    renderer.setDrawingBufferSize(w,b,min(devicePixelRatio||1,low?1.23:2.3,Math.sqrt((low?475000:1540000)/(w*b))))
+    renderer.setDrawingBufferSize(w,b,min(max(devicePixelRatio||1,low?1:1.65),low?1.23:2.3,Math.sqrt((low?475000:1540000)/(w*b))))
    }
    const W=w/b,k=smooth(1.42,.702,W),id=state.id
    land.watch.visible=!id
@@ -189,6 +219,8 @@ export function portrait(canvas,gl,img,low){
       speed=state.action==='walk'?1:0;settle=state.action==='rest'?1:0;clock=0
       detail(low?.49:.78)
       lastKey=key;model=animal(B,id,state.guard);solo.add(model.root)
+      model.shadows=[]
+      model.root.traverse(m=>{if(m.material?.uniforms?.alpha)model.shadows.push(m)})
     }
     const a=state.action,gesture=a==='greet'?time%3.22:-1
     const jump=(id==='H'||id==='H2')&&gesture>=0?sat((gesture-.372)/.904):0
@@ -205,7 +237,20 @@ export function portrait(canvas,gl,img,low){
     const scale=scaleFor(id)*(state.guard?.906:1)
     model.root.scale.setScalar(scale)
     const phase=(clock*({Na:1.64,Fe:1.36,Cl:2.451,Li:2.27,K:1.53}[id]||specimenBook?.sheets.get(id)?.rate||1.992))%1
-    model.animate({...o,time:clock,phase:jump||phase,run:jump>0&&jump<1?smooth(0,.12,jump)*smooth(1,.86,jump):run,joy,rest,gesture,offer:joy,notice:joy*.32})
+    model.animate({...o,plate:!!state.compare&&a==='idle',time:clock,phase:jump||phase,run:jump>0&&jump<1?smooth(0,.12,jump)*smooth(1,.86,jump):run,joy,rest,gesture,offer:state.compare&&id==='Li'&&a==='idle'?.646:joy,notice:joy*.32})
+    // The static guide shows the leap at its apex. Keep ground contacts
+    // untouched when running and return to the rig for gestures and rest.
+    for(const m of model.shadows)m.visible=!state.compare
+    model.root.rotation.x=0
+    model.root.rotation.z=0
+    if(state.compare&&a==='idle'&&!state.guard){
+     const airborne=id==='H'||id==='H2O'||id==='O'||id==='Al'||id==='LiF'||id==='SO2'
+     if(airborne){
+      model.root.rotation.order='YXZ'
+      model.root.rotation.x=id==='H'?.087:id==='H2O'?.058:.071
+      model.root.rotation.z=id==='H'?-.156:id==='H2O'?-.244:0
+     }
+    }
     cam.fov=32
     const broad=(fresh&&specimenBook.glides(id))||['O','Au','O2','Al','Pt','O3','H2SO4','Al2O3','CO2','LiF','C2H5OH','N2','Cl2','F2'].includes(id)
     const cat=id==='Na'||id==='NaCl'
@@ -240,13 +285,22 @@ export function portrait(canvas,gl,img,low){
     if(fresh)targetY=(broad?1.036:['Ti','Ac','CaCl2','CaF2','Th','MgCl2','Rh','Sr','Po','Tm','K2SO4','Nb'].includes(id)?1.061:['CuS','Ge','ZnCO3','FeCl3','B','V','Os','Br','Mc','K2S'].includes(id)?.693:.857)+.075*run-.042*rest
     if(fresh&&broad)targetY-=.087
     if(fresh&&id==='Rb')targetY+=.117
-    eyeY=targetY+distance*(fresh?.156:.212)
+    // Leave clearance for splayed outer feathers and the curled tail during rolls.
+    if(['B','V','FeCl3','Tc','Cd','In','W','Ts','Li2CO3','Li','K','Ce'].includes(id))distance*=id==='Li2CO3'?1.113:1.072
+    eyeY=targetY+distance*(state.compare?.068:fresh?.156:.212)
     model.root.position.x=sin(angle)*(fresh?(forward?rig==='tapir'?-.372:-.142:long?.274:id==='Nh'?.278:id==='Er'?.185:.047):!['H','O','Li','K','Na','NaCl','H2O','Cl','H2','O2','Fe','Au'].includes(id)?.149:state.guard&&id==="Na"?.499:cat?.47:id==='Cl'?.282:id==='Li'||id==='K'||id==='H2O'?.365:0)
    }
    cam.position.set(slide,eyeY,distance);cam.lookAt(0,targetY,0);cam.updateProjectionMatrix();cam.updateMatrixWorld()
    atmos.horizon.value=.5+(eyeY-targetY)/(distance*2*Math.tan(cam.fov*PI/360))
    atmos.aspect.value=W;atmos.yaw.value=slide*.2
-   renderer.render(scene,cam)
+   if(state.compare&&id){
+    fitPlate(model.root,lastKey+'|'+width+'|'+height,state.pause?0:dt)
+    renderer.setClearColor(0xf4ead9)
+    renderer.render(model.root,cam)
+   }else{
+    fitKey=''
+    renderer.render(scene,cam)
+   }
  }
  return {frame,destroy(){release(scene);releaseInk(B);renderer.dispose()}}
 }

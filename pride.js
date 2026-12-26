@@ -1,9 +1,9 @@
 // Felines, the leaf weasel and the iron rhino have four separately planted
 // feet. Front and rear anchors and the stride follow the different builds.
-import {Skin,joint,tau,PI,sat,smooth,tint,sin,cos,abs,max,min,atan2} from './sculpt.js?v=500'
-import {face} from './portraits.js?v=500'
-import {lids} from './hakumo.js?v=500'
-import {two,cream,white,steel,amber,mask,stance,plant,fringe,flexor,haunch,pinna,plume,jewel,toes,footShadow,fade,bib} from './plumage.js?v=500'
+import {Skin,joint,tau,PI,sat,smooth,tint,sin,cos,abs,max,min,atan2} from './sculpt.js?v=510'
+import {face} from './portraits.js?v=510'
+import {lids} from './hakumo.js?v=510'
+import {two,cream,white,steel,amber,mask,stance,plant,fringe,flexor,haunch,pinna,plume,jewel,toes,footShadow,fade,bib} from './plumage.js?v=510'
 const honey=0xffbf37,tip=0xffeda3,copper=0xad5620,silver=0xc4bac8,night=0x4a4559
 function mane(parent,B,guardian){
  const layers=[]
@@ -14,16 +14,16 @@ function mane(parent,B,guardian){
    for(let i=0;i<count;i++){
     const a=(i+k*.36)*tau/count,x=sin(a),y=cos(a),bias=sin(i*7+k*4)
     if(y<-.45&&k>0)continue
-    if(k>0&&!guardian&&y<.266)continue
-    const reach=guardian?(1.43+.4*bias+.39*y+.29*k):(.52+.14*bias+.17*k)
-    const r=.606+.057*k-.061*bias
+    if(k>0&&!guardian&&y<-.14)continue
+    const reach=guardian?(1.43+.4*bias+.39*y+.29*k):(.706+.19*bias+.164*k)
+    const r=.612+.064*k-.061*bias
     const lock=(r0,z,w,u,lift=0)=>[x*r0+y*u,y*r0-x*u+lift,z,w,w*.61]
     const front=[x,y,.14],start=k===1?0xb25a16:k===0?0xffd976:0xf69a17
     plume(s,[lock(.24,.121,.11,0),lock(.468,.031,.176,.022),lock(.562,-.178,.174,.033),
       lock(r,-reach*.446,.124,.112,-.05*k),
       lock(r*.976,-reach*.714,.077,.18,-.15+.084*bias),
-      lock(r*1.024,-reach*.895,.044,.13,-.103+.156*bias),
-      lock(r*1.136,-reach,.0001,.052,(guardian?-.11:-.021)+.108*bias)],start,i%3===0?tip:i%3===1?0xffa81d:0xffcf6a,front,0,k===0)
+      lock(r*1.006,-reach*.895,.044,.13,-.141+.078*bias),
+      lock(r*1.123,-reach,.0001,.052,(guardian?-.11:-.021)+.108*bias)],start,i%3===0?tip:i%3===1?0xffa81d:0xffcf6a,front,0,k===0)
    }
    if(guardian&&k===1)for(let i=0;i<9;i++){
     const a=(i-4)*.423,x=sin(a),y=cos(a),r=.65+.065*cos(7*a)
@@ -41,6 +41,12 @@ function mane(parent,B,guardian){
   let x=.113*j,k=.099*sin(2*j)
   plume(chest,[[x*.7,.28,.239,.084,.053],[x,.48,.111,.136,.079],[x*1.31+.045,.619+k,-.102,.092,.068],[x*1.4+.082,.651+k,-.301,.061,.041],[x*1.437+.028,.561+k,-.512,.001,.001]],0xe28d19,tip,[0,1,0],0,true)
  }
+ // Split forelock and curved cheek tufts sit in front of the deeper mane.
+ for(const d of two)for(let i=0;i<4;i++){
+  const y=.033-i*.117
+  plume(chest,[[d*.293,y,.143,.051,.047],[d*.429,y-.016,.142,.105,.068],[d*.576,y-.061,.071,.093,.065],[d*.679,y-.045,-.087,.042,.047],[d*(.742+.038*sin(i)),y+.073-.04*i,-.245,.001,.001]],i%2?honey:0xd99145,tip,[0,0,1])
+ }
+ for(let j=-1;j<=1;j++)plume(chest,[[0,.245,.311,.041,.025],[j*.081,.393,.318,.076,.044],[j*.163,.586,.203,.081,.057],[j*.255+.029,.712,.01,.042,.035],[j*.326+.07,.739,-.207,.001,.001]],honey,tip)
  chest.put(parent,B.paint,B.fine)
  return (t,v,wind,turn)=>layers.forEach((g,i)=>{
   g.rotation.set(.052*i+(.039+.016*i)*wind*sin(3.48*t-i*.47)+v*.113,.053*sin(2.79*t-i*.54)*wind-.133*turn,.022*sin(4.29*t-i*.68))
@@ -50,15 +56,15 @@ function brush(parent,B,id,guardian){
  const tail=joint(parent,0,.103,guardian?-.831:-.567),S=new Skin(),leaf=id==='Cl',salt=id==='NaCl'
  if(leaf){
   for(let j=-1;j<=1;j++){
-   const x=j*.063,b=j*.053
-   const stem=(v,q)=>[x*sin(PI*v)+.067*sin(v*5.4)+q*.25*sin(v*PI),-.111+v*1.08+b*sin(v*PI)+q*.232*sin(v*PI),-.013-.946*sin(v*2.39)-.281*sin(v*4.88)+q*.321*sin(v*PI)]
+   const x=j*.052,b=j*.043
+   const stem=(v,q)=>[x*sin(PI*v)+.067*sin(v*5.4)+q*.068*sin(v*PI),-.111+v*1.25+b*sin(v*PI)+q*.088*sin(v*PI),-.013-1.037*sin(v*2.59)-.19*sin(v*4.88)+q*.492*sin(v*PI)]
    S.grid(15,22,(u,v)=>{
     const [a,h,z]=stem(v,2*u-1)
-    S.point(a,h+.115*sin(PI*u)*sin(PI*v),z,tint(0x32936b,0xc7eb6d,.21+.4*u+.25*v+.093*cos(40*v-abs(u-.5)*2)),11,u,v)
+    S.point(a,h+.115*sin(PI*u)*sin(PI*v),z,tint(0x439578,0xd9eb99,.21+.4*u+.25*v+.093*cos(40*v-abs(u-.5)*2)),11,u,v)
    })
    const vein=Array.from({length:10},(_,i)=>{let q=stem(i/9,0);q[1]+=.119*sin(PI*i/9);return q})
    S.line(vein,.009,0xfff6a2,2,5,[1,0,0])
-   if(!j)for(let i=1;i<8;i++)for(let d of two)S.line([vein[i],stem((i+.63)/9,d*.95)],.008,0xe2ffad,2,5)
+   if(j===1)for(let i=1;i<8;i++)for(let d of two)S.line([vein[i],stem((i+.63)/9,d*.95)],.008,0xe2ffad,2,5)
   }
   S.stroke([[0,.023,.163,.073],[0,-.073,-.005,.083],[.042,-.032,-.353,.034]],0x89b448)
  }else if(id==='Fe'){
@@ -73,7 +79,7 @@ function brush(parent,B,id,guardian){
  }
  S.put(tail,B.paint,leaf?null:B.fine)
  return (t,p,v,turn,j,wind)=>{
-  tail.rotation.set((leaf?.24:0)+.091*sin(t*2.15)+.23*v*sin(p*tau-.52)+.312*j,-.36+.19*sin(t*2.7)-turn*.449,wind*.171*cos(3.2*t))
+  tail.rotation.set((leaf?-.027:0)+.091*sin(t*2.15)+.23*v*sin(p*tau-.52)+.312*j,(leaf?-.42:-.36)+.19*sin(t*2.7)-turn*.449,wind*.171*cos(3.2*t))
  }
 }
 function rhino(neck,B){
@@ -103,13 +109,15 @@ function armor(s,x,y,z,w,h,l){
 }
 export function walker(B,id,guardian=false){
  const lion=id==='Na',salt=id==='NaCl',leaf=id==='Cl',iron=id==='Fe',base=leaf?0xc1d76f:iron?0x766e81:salt?0xfffaec:silver
- const y=iron?.639:leaf?.471:guardian?.92:.662,z=iron?.632:guardian?.689:leaf?.619:.491
- const root=joint(),body=joint(root,0,y),neck=joint(body,0,iron?.082:leaf?.488:guardian?.526:.469,z)
+ const y=iron?.639:leaf?.517:guardian?.92:lion?.798:.677,z=iron?.632:guardian?.689:leaf?.619:.491
+ const root=joint(),body=joint(root,0,y),neck=joint(body,0,iron?.082:leaf?.603:guardian?.526:lion?.576:.493,z)
  const shadow=footShadow(root,iron?.98:.71,1.193),feet=[],ears=[],coat=new Skin(),head=new Skin()
+ if(lion&&!guardian)neck.scale.setScalar(.9)
+ if(leaf)neck.scale.setScalar(.845)
  const eyes=iron?rhino(neck,B):mask(neck,B,guardian?'lion':id,base,white)
  const wave=lion?mane(neck,B,guardian):()=>{}
  const tail=brush(body,B,id,guardian)
- const cubes=[],collar=leaf?joint(body,0,.267,.446):null
+ const cubes=[],collar=leaf?joint(body,0,.255,.539):null
  if(salt)for(let i=-1;i<=1;i++){
    const prop=joint(root),c=new Skin()
    c.cube(0,0,0,.11,.11,.11,0xfffded,5)
@@ -141,9 +149,9 @@ export function walker(B,id,guardian=false){
   if(salt){
    for(let j=0;j<10;j++){
     const a=j*tau/10
-    head.cube(sin(a)*.528,cos(a)*.521,-.152,.115,.166,.128,0xeae7ff,5,.496,.24,-a+.3)
+    head.cube(sin(a)*.509,cos(a)*.485,-.141,.131,.153,.128,0xeae7ff,5,.496,.24,-a+.3)
    }
-   jewel(head,0,.213,.353,.087,white,-.47);jewel(coat,0,.087,.923,.121,white,-.218)
+   jewel(head,0,.336,.285,.163,white,-.47);jewel(coat,0,.087,.923,.121,white,-.218)
   }
   if(guardian){
    for(let d of two){
@@ -185,7 +193,7 @@ export function walker(B,id,guardian=false){
   const dy=.016*sin(3.43*t)-(calm?.014:iron?.033:.05)*v*bop+.043*j-rest*y*.483
   body.position.y=y+dy
   body.rotation.set(.043*v*cos(tau*p*2)-.063*j+.076*n,leaf?.141*v*sin(tau*p):0,-turn*.123+.028*v*bop)
-  neck.rotation.set(.082+.22*n-.156*j-.1*guardian+.037*sin(2.26*t)+.084*v*bop+.29*rest,.58*look+.064*sin(t*1.973),.059*sin(1.731*t)+turn*.12)
+  neck.rotation.set((leaf?-.246:-.101)+.22*n-.156*j-.1*guardian+.037*sin(2.26*t)+.084*v*bop+.29*rest,(leaf?.354:lion?.16:0)*(1-v)+.58*look+.064*sin(t*1.973),.059*sin(1.731*t)+turn*.12)
   if(guardian)neck.scale.set(.902,.945,1.009)
   const peek=smooth(0,.59,gesture)*smooth(2.87,1.92,gesture)
   if(leaf){

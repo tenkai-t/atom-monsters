@@ -1,4 +1,4 @@
-import {PI,tau,sin,cos,sat,smooth,joint,max,min,abs,tint,Skin,part,cream,white,fade,two,star,quill,visage,velvet,gem,whorl,gold,rose,coal,ink,frost,sky,leaf,fan,bead,fork,saturn,petalCrown} from './ornaments.js?v=500'
+import {PI,tau,sin,cos,sat,smooth,joint,max,min,abs,tint,Skin,part,cream,white,fade,two,star,quill,visage,velvet,gem,whorl,gold,rose,coal,ink,frost,sky,leaf,fan,bead,fork,saturn,petalCrown} from './ornaments.js?v=510'
 const rainbow=[0xff4935,0xff991d,0xf4ef69,0x8dc679,0x70ddf8,0x8b80d2,0xf9a3ef]
 export function avian(o){
  const {id,rig,body,pivot,c,q,add,on,air}=o
@@ -105,7 +105,7 @@ export function avian(o){
    }
   },(wing,{t,v,a,g,turn,sway,r,j,soft})=>{
    const flap=sin(t*(hummer?22:6.69)+.28*d+v*sin(a))
-   const f=air?(.568+.188*v)*flap*soft+.133*j:-.536+.054*sway+.11*v*cos(a)*d+g*(penguin?1.508+.543*sin(t*6+d):.996+.318*flap)
+   const f=air?.32*(1-v)+(.568+.188*v)*flap*soft+.133*j:-.536+.054*sway+.11*v*cos(a)*d+g*(penguin?1.508+.543*sin(t*6+d):.996+.318*flap)
    wing.rotation.set(.166+.196*g,.271*d+(air?.203*v:.871*(1-.89*g))*d,d*(f-.405*r)+.145*turn)
   })
   // The primaries fold towards the body on recovery. The leading
@@ -161,6 +161,6 @@ export function avian(o){
   const hover=air?.123*soft*sin(t*3.47)-.352*r:abs(cos(a))*.059*v-.098*r
   body.position.y=high+hover+.025*sway*soft+.064*j+(id==='Po'?.361*g:id==='Y'?-.213*g:0)
   body.rotation.set((air?.27:.085)*v+.047*sway*soft+.087*n-.115*j,turn*.34,.056*sway*soft+.114*v*sin(a))
-  head.rotation.set(-.156*j+.182*r+.042*cos(t*3)*soft,look*.733+.096*sin(t*1.669)*soft,.135*n+.072*sin(t*3.474)*soft+(id==='Tc'?.451*g:0))
+  head.rotation.set(-.145-.156*j+.182*r+.042*cos(t*3)*soft,look*.733+.096*sin(t*1.669)*soft,.135*n+.072*sin(t*3.474)*soft+(id==='Tc'?.451*g:0))
  }
 }

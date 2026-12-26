@@ -1,13 +1,13 @@
-import {companion} from './bestiary.js?v=500'
-import {joint,Skin,PI,tau,sin,cos,min,max} from './sculpt.js?v=500'
-import {hakumo} from './hakumo.js?v=500'
-import {upright} from './glider.js?v=500'
-import {walker} from './pride.js?v=500'
-import {bird} from './wings.js?v=500'
+import {companion} from './bestiary.js?v=510'
+import {paintCreature,joint,Skin,PI,tau,sin,cos,min,max} from './sculpt.js?v=510'
+import {hakumo} from './hakumo.js?v=510'
+import {upright} from './glider.js?v=510'
+import {walker} from './pride.js?v=510'
+import {bird} from './wings.js?v=510'
 
 function pair(B,rabbits){
- const root=joint(),a=rabbits?hakumo(B):bird(B,'O'),b=rabbits?hakumo(B):bird(B,'O')
- const ring=joint(root,0,1.364,.057)
+ const root=joint(),a=rabbits?hakumo(B):bird(B,'O'),b=rabbits?hakumo(B,true):bird(B,'O')
+ const ring=joint(root,0,1.364,.303)
  if(rabbits){
   const s=new Skin();s.hoop(0,0,0,.251,.251,.023,0xffde64,1,32,7)
   for(const d of [-1,1]){
@@ -26,19 +26,22 @@ function pair(B,rabbits){
   for(let i=0;i<2;i++){
    const d=i*2-1,m=i===0?a:b
    m.root.scale.setScalar(size)
-   m.root.position.set(d*(rabbits?.495:.469),i*.057*(rabbits?0:v),d*(planted?.08:.08+.096*v*sin(tau*p)))
-   m.root.rotation.y=-d*((rabbits?.19:.44)*(1-v)+.216*j+.213*rest)
+   m.root.position.set(d*(rabbits?.372:.373),i*.057*(rabbits?0:v),d*(planted?.08:.08+.096*v*sin(tau*p)))
+   m.root.rotation.y=-d*((rabbits?.192:.683)*(1-v)+.216*j+.213*rest)
    m.animate({...o,strideLength,pairSide:d,time:t+i*(rabbits?.146:.243),phase:(p+i*(rabbits?.027:.361))%1,look:-d*.226*(1-v),notice:j*.214+(o.notice||0)})
    m.neck.rotation.z+=d*(.125+.123*j+.061*sin(t*2.367+d*.8)*(o.calm?0:1))*(1-v)
   }
   ring.rotation.z=o.calm?0:t*.743+.44*j
   ring.rotation.x=1.328+.12*j+.095*v*sin(p*tau-.8)
-  ring.position.y=1.33+.041*sin(t*3)+.195*v*max(0,sin((p-.14)*PI/.62))
+  ring.position.y=1.259+.041*sin(t*3)+.195*v*max(0,sin((p-.14)*PI/.62))
  }
  animate({time:0})
  return {root,animate}
 }
 export function animal(B,id,guardian=false){
+ return paintCreature(()=>build(B,id,guardian))
+}
+function build(B,id,guardian){
  if(newShapes.has(id))return specimenBook.creature(B,id)
  switch(id){
  case 'H':return hakumo(B)

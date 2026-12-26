@@ -1,4 +1,4 @@
-import {PI,tau,sin,cos,sat,smooth,joint,max,min,abs,tint,Skin,part,cream,white,fade,two,star,quill,visage,velvet,gem,whorl,gold,rose,coal,ink,frost,sky,leaf,fan,bead,fork,saturn,petalCrown} from './ornaments.js?v=500'
+import {PI,tau,sin,cos,sat,smooth,joint,max,min,abs,tint,Skin,part,cream,white,fade,two,star,quill,visage,velvet,gem,whorl,gold,rose,coal,ink,frost,sky,leaf,fan,bead,fork,saturn,petalCrown} from './ornaments.js?v=510'
 const spectrum=[0xff6a50,0xffc038,0xffdf57,0x79e694,0x77c8ff,0x9078eb,0xf08adc]
 export function swimmer(o){
  const {id,rig,body,pivot,add,on,c,q}=o
@@ -147,6 +147,6 @@ export function swimmer(o){
  return ({t,a,v,g,j,n,r,span,turn,look,sway,soft})=>{
   body.position.y=(upright?1.082:id==='Sg'?1.219:.968)+.084*sway*soft-.229*r+.075*j+.091*v*sin(a)+(id==='Li2S'?.364*abs(sin(span*tau)):0)
   body.rotation.set(.073*sway*soft-.239*g+.068*v*cos(a),.121*sin(a)*v+turn*.306,.093*sway*soft+(id==='Ar'?-.871*r:0))
-  head.rotation.set(.067*n-.144*j+.063*r,look*.666+turn*.175,.092*soft*sin(t*2.566))
+  head.rotation.set(-.121+.067*n-.144*j+.063*r,look*.666+turn*.175,.092*soft*sin(t*2.566))
  }
 }

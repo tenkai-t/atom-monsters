@@ -180,3 +180,13 @@ body:has(.journeyBook[open]){overflow:hidden}
  content:attr(data-chapter);inset:env(safe-area-inset-top) 0 0;position:absolute;
  display:grid;place-items:center;color:#ffe5a1;letter-spacing:.05em;font-size:15px;font-weight:700
 }
+
+.hillDialog .hillStage.solo.compare{width:100%;aspect-ratio:1.82;min-height:0}
+.hillStage.compare canvas{left:50%;width:50%}
+.hillStage.compare .hillPaper{right:50%;background:#f4ead9}
+.hillStage.compare .hillPaper .ch.beast{width:min(88%,36dvh)}
+.hillStage.compare::before,.hillStage.compare::after{position:absolute;top:6px;z-index:1;pointer-events:none;color:#fffbed;background:#122d42ce;border-radius:12px;padding:3px 10px;font:600 12px system-ui}
+.hillStage.compare::before{content:"原画";left:8px}
+.hillStage.compare::after{content:"3D";right:8px}
+.hillStage.compare .hillArrows{bottom:3px}
+.hillStage.compare .hillArrows button{min-height:32px;padding:0 9px;font-size:22px}

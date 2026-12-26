@@ -1,6 +1,6 @@
 // Geometry for the clearing. Y is up, local +Z looks towards the viewer.
 // Static surfaces sharing a joint are welded into one indexed draw batch.
-import * as T from './lens.js?v=500'
+import * as T from './lens.js?v=510'
 export {T}
 export const {sin,cos,PI,abs,max,min,sqrt,pow,floor,atan2}=Math, tau=2*PI
 export const V=(...v)=>new T.Vector3(...v),sat=x=>min(1,max(0,x)),mix=(a,b,t)=>a+(b-a)*t
@@ -21,6 +21,13 @@ export function spline(p,t){
  let i=min(floor(t),p.length-2),b=p[i],c=p[i+1],a=p[max(0,i-1)],d=p[min(p.length-1,i+2)]
  return b.map((v,k)=>cat(a[k],v,c[k],d[k],t-i))
 }
+// Mark creature batches at construction so they can share field materials.
+let creatureInk=0
+export function paintCreature(build){
+ const previous=creatureInk
+ creatureInk=32
+ try{return build()}finally{creatureInk=previous}
+}
 let lod=1
 export function detail(quality){lod=quality}
 export const density=()=>lod
@@ -28,7 +35,7 @@ export class Skin{
  constructor(){this.p=[];this.col=[];this.ind=[];this.uv=[];this.fx=[]}
  get count(){return this.p.length/3}
  point(x,y,z,c,k=0,u=0,v=0,w=0){
-  const a=rgb(c);this.p.push(x,y,z);this.col.push(a[0],a[1],a[2]);this.uv.push(u,v);this.fx.push(k,w)
+  const a=rgb(c);this.p.push(x,y,z);this.col.push(a[0],a[1],a[2]);this.uv.push(u,v);this.fx.push(k+creatureInk,w)
  }
  grid(cols,rows,fn,loop=false,inv=false){
   let offs=this.count
@@ -183,7 +190,8 @@ void main(){
  vec3 light=normalize(mat3(viewMatrix)*sun);
  float L=dot(n,light);
  float edge=1.-max(0.,dot(n,v));
- float kind=mode.x;
+ float animal=step(31.5,mode.x);
+ float kind=mode.x-32.*animal;
  float f=.22+.34*smoothstep(-.42,-.32,L)+.24*smoothstep(-.02,.04,L)+.18*smoothstep(.56,.75,L)+L*.09;
  vec3 s=tint;
  if(kind>2.5&&kind<3.5){
@@ -261,6 +269,16 @@ void main(){
    glass+=vec3(.168,.22,.218)*(1.-smoothstep(.042,.154,abs(stripe-.18)));
    glass+=vec3(.306,.264,.176)*(1.-smoothstep(.005,.039,abs(stripe+.12)));
    col=glass+vec3(.6,.55,.46)*pow(max(0.,dot(r,normalize(vec3(-.44,.59,.74)))),22.);
+ }
+ if(animal>.5 && kind<4.5 && (kind<1.5||kind>2.5)){
+   // Soft reflected light and warm penumbra on the illustrated coats.
+   float key=.66*L+.34*dot(n,normalize(vec3(-.4,.65,.72)));
+   float wash=.18+.5*smoothstep(-.65,.58,key)+.24*smoothstep(-.22,.11,key)+.08*key;
+   vec3 paper=mix(s*vec3(.68,.59,.66)+vec3(.064,.043,.072),s*vec3(1.01,.98,.95)+.022,wash);
+   float roll=smoothstep(.48,.91,edge);
+   paper+=roll*vec3(.12,.085,.056)*smoothstep(-.48,.45,L);
+   paper=mix(paper,paper*vec3(.68,.52,.54),.46*smoothstep(.73,1.,edge));
+   col=mix(paper,col,kind<.5?.08:kind<1.5?.35:kind<3.5?.055:.52);
  }
  if(outline>.0)col=tint*vec3(.39,.26,.32)+vec3(.073,.037,.051);
  if(kind>8.5&&kind<9.5){

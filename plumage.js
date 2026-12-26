@@ -1,9 +1,9 @@
 // Common anatomical details. Separate surface profiles for the two cheeks,
 // the backs of ears and the plate of the iris, with variable coat markings.
-import {Skin,PI,tau,joint,sin,cos,abs,max,min,sat,tint,smooth,contact,density} from './sculpt.js?v=500'
-import {face} from './portraits.js?v=500'
-import {lids} from './hakumo.js?v=500'
-export const cream=0xfff5de,white=0xfff9f2,steel=0xb5a7b7,amber=0xffba31,red=0xe3403b,umber=0x4a2433
+import {Skin,PI,tau,joint,sin,cos,abs,max,min,sat,tint,smooth,contact,density} from './sculpt.js?v=510'
+import {face} from './portraits.js?v=510'
+import {lids} from './hakumo.js?v=510'
+export const cream=0xfff2df,white=0xfff9f2,steel=0xb5a7b7,amber=0xffba31,red=0xe3403b,umber=0x4a2433
 export const two=[-1,1]
 export const fade=(a,b)=>v=>tint(a,b,v)
 export function mask(root,B,id,base,cheek=cream){
@@ -12,7 +12,15 @@ export function mask(root,B,id,base,cheek=cream){
  const set=face(root,B,faceShape,id,.402,-.415,(a,y,v)=>{
    const middle=abs(a)
    let w=smooth(1.82,1.26,middle+.42*y)
-   if(bird||id==='Cl'||id==='H2O')w*=smooth(.02,-.039,y+.071*cos(a*5)+.077)
+   if(id==='C'||id==='CH3OH'){
+    const mask=Math.hypot((middle-.565)*.41,y-.014)
+    return tint(y<-.121?cream:base,0x433244,smooth(.214,.137,mask))
+   }
+   if(id==='CH4')return tint(0x44303d,0xffecce,smooth(.17,.226,Math.hypot((middle-.538)*.441,y+.008)))
+   if(bird||id==='Cl'||id==='H2O')w*=smooth(.04,-.032,y+.046*cos(a*5)+(bird?.079:.018))
+   if(id==='H2O')w=max(w,smooth(1.47,1.11,middle)*smooth(.143,-.03,y+.084*cos(4*a)))
+   if(id==='Li')w*=smooth(.32,.194,y+.095*cos(6*a))
+   if(id==='NaCl')w=1
    if(cat)w*=smooth(.15,-.15,y+.028*cos(a*5))
    return tint(base,cheek,w)
  },48)
@@ -20,8 +28,8 @@ export function mask(root,B,id,base,cheek=cream){
  for(const d of two){
   const f=bird?2:3
   for(let i=0;i<f;i++){
-   const y=.076-.126*i,r=(cat?.666:bird?.499:.574)-.022*i
-   s.stroke([[d*.275,y,-.06,.113,.194],[d*.403,y-.031,-.002,.104,.18],[d*r,y+.029-i*.042,-.02,.001,.002]],i===f-1&&!bird?cheek:fade(base,tint(base,white,.42)),0,[0,0,1],11,4)
+   const y=.076-.126*i,r=(cat?.593:bird?.543:.597)-.022*i
+   s.stroke([[d*.275,y,-.06,.113,.194],[d*.403,y-.031,-.002,.104,.18],[d*r,y+.088-i*.062,-.091,.001,.002]],i===f-1&&!bird?cheek:fade(base,tint(base,white,.42)),0,[0,0,1],11,4)
   }
  }
  if(!bird){
@@ -33,7 +41,7 @@ export function mask(root,B,id,base,cheek=cream){
  return (t,j,b=0,v,p,turn,soft,n)=>{
   move(t,j,b,v,p,turn,soft,n)
   const watch=(soft??1)*(1-(v||0))*.46*Math.tanh(4*sin(t*1.437+.31))
-  set(max(b,lids(t,.72)),j>.42,watch+(turn||0),.451*j-.715*(n||0))
+  set(max(b,lids(t,.72)),b<.38&&(j>.42||(!['Na','lion','CO','Ag','Pt'].includes(id)&&sin(t*1.62)>-.62)),watch+(turn||0),.451*j-.715*(n||0))
  }
 }
 // A shaped rim curves forward. Pink pinnae are recessed along the midline.

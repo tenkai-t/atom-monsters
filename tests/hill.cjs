@@ -47,7 +47,7 @@ const server=http.createServer((req,res)=>{
    await click('begin');await click('skip');await on()
    await read(()=>{G.r[0].nick='わた雲';save()})
    const oldCache=(await read(()=>caches.keys())).find(k=>k.startsWith('atom-monsters-shell-'))
-   assert.ok(oldCache&&oldCache!=='atom-monsters-shell-500')
+   assert.ok(oldCache&&oldCache!=='atom-monsters-shell-510')
    root=live
    await read(async()=>{
      const reg=await navigator.serviceWorker.ready
@@ -57,7 +57,7 @@ const server=http.createServer((req,res)=>{
    })
    await page.waitForFunction(async key=>!(await caches.keys()).includes(key),oldCache)
    await page.reload()
-   assert.equal(await read(()=>document.querySelector('.app-version').textContent),'LAB 5.0.0')
+   assert.equal(await read(()=>document.querySelector('.app-version').textContent),'LAB 5.1.0')
    assert.equal(await read(()=>G.r[0].nick),'わた雲')
    console.log(oldCache,'retired, save survived')
   }
@@ -76,6 +76,15 @@ const server=http.createServer((req,res)=>{
     if(await read(()=>guardians.has(document.querySelector('.hillRail [aria-pressed=true]').dataset.hill.slice(4))))await hill('guard')
     assert.ok(await read(()=>document.querySelector('.hillDialog canvas')?.width>265&&!document.querySelector('.hillModes').hidden))
   }
+  await hill('compare')
+  await hill('see-Na')
+  await hill('guard')
+  assert.equal(await read(()=>document.querySelector('.hillStage.compare .sentinel')?.dataset.beast),'Na')
+  await hill('next')
+  assert.equal(await read(()=>document.querySelector('.hillStage.compare .beast')?.dataset.beast),'Cl')
+  assert.ok(await read(()=>document.querySelector('.hillStage canvas').clientWidth>120&&!document.querySelector('.hillPaper').hidden))
+  await hill('solo')
+  assert.equal(await read(()=>document.querySelector('.hillPaper').hidden),true)
   await hill('see-Cl2')
   assert.equal(await read(()=>document.querySelector('#hillTitle span').textContent),await read(()=>M.Cl2[0]))
   await hill('walk');await hill('pause');await hill('rest');await hill('spin')
@@ -129,7 +138,7 @@ const server=http.createServer((req,res)=>{
   console.log('All 208 selectable and mobile on original coordinates')
   await read(()=>{installSave(initial);G.av=party()[2].u;G.inv=Date.now()+50000;save();draw();step()})
   await page.waitForFunction(async()=>{
-    const keys=await caches.keys(),a=await caches.open(keys.find(k=>k.includes('shell-500')))
+    const keys=await caches.keys(),a=await caches.open(keys.find(k=>k.includes('shell-510')))
     return (await a.keys()).some(k=>k.url.includes('/hill.js?'))&&(await a.keys()).some(k=>k.url.includes('/wildlife.js?'))
   })
   await page.context().setOffline(true);await page.reload()

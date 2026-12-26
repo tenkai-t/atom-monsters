@@ -1,6 +1,6 @@
 // Ink and iris layers are painted directly in a curved face's parameter space.
 // The three eyelid states share the same skin and markings.
-import {T,PI,tau,sin,cos,abs,max,min,sat,cloth,Skin} from './sculpt.js?v=500'
+import {T,PI,tau,sin,cos,abs,max,min,sat,cloth,Skin} from './sculpt.js?v=510'
 function irisArt(style,closed,mouth,size=768){
  const bill=style.startsWith('bill-'),smoothFace=style.startsWith('fin-')
  if(smoothFace)style=style.slice(4)
@@ -10,7 +10,7 @@ function irisArt(style,closed,mouth,size=768){
   mio1:['#251525','#6c4136','#be8b45','#ffe0a0'],mio2:['#181535','#344982','#549ddb','#c1f6ff'],
   mio3:['#221420','#602320','#c25b24','#ffc461'],mio4:['#36231b','#64402b','#c47931','#fff0b5'],
   mio5:['#1f1736','#4c4f92','#7388e3','#c5fdff'],mio6:['#221734','#473d5a','#9e7cc5','#d2beea'],mio7:['#281433','#653779','#a667f5','#ffe0ff'],
-  C:['#221527','#614332','#bf823f','#ffed99'],Ag:['#0e2446','#205694','#59c8fb','#ddffff'],F:['#203121','#427044','#96e44e','#fff7a6'],F2:['#203121','#427044','#96e44e','#fff7a6'],He:['#461b19','#ab4531','#fc8e35','#fffda2'],Ne:['#381523','#af1929','#ff6336','#ffef51'],N:['#311526','#b66d27','#ffba21','#ffffae'],Pt:['#411b3f','#9749ba','#d59bff','#fcf7ff'],
+  C:['#17213a','#2a5079','#5cc2df','#ddfffb'],CH4:['#321225','#843331','#e27936','#fff5a1'],CH3OH:['#3a132a','#9c2838','#ed6944','#ffe996'],Si:['#40192c','#85452c','#ce8445','#fff2ae'],Cu:['#341726','#89312d','#e97937','#ffe3ab'],NaCl:['#24351a','#327049','#78ca53','#e8ff99'],Mg:['#193423','#47773b','#73c84e','#ecffcd'],S:['#372331','#623e24','#da8836','#fff1ad'],Al:['#23162e','#572f78','#9b54cd','#ffe1ff'],Ag:['#0e2446','#205694','#59c8fb','#ddffff'],F:['#203121','#427044','#96e44e','#fff7a6'],F2:['#203121','#427044','#96e44e','#fff7a6'],He:['#461b19','#ab4531','#fc8e35','#fffda2'],Ne:['#381523','#af1929','#ff6336','#ffef51'],N:['#311526','#b66d27','#ffba21','#ffffae'],Pt:['#411b3f','#9749ba','#d59bff','#fcf7ff'],
   Li:['#260e20','#822738','#e84549','#ffbb6d'],O:['#291125','#701a2b','#ce3a39','#ffe19d'],
   K:['#201435','#57247a','#bb63ed','#ffe4ff'],H2O:['#0a183a','#125489','#21c5cc','#b9fff7'],
   Na:['#281432','#864220','#ffa428','#fff59b'],Cl:['#183227','#2c682e','#89be3a','#f7ff9f'],
@@ -36,13 +36,13 @@ function irisArt(style,closed,mouth,size=768){
   if(!fierce&&!cat)bloom(bun?257:255,bun?651:639,121,52,bun?'#ff757ca6':'#f4807282')
   for(let j=0;j<4;j++)pen('M'+(227+j*16)+' '+(bun?644:627)+'l-9 16','#eb806888',4)
   if(fierce)fill('M73 434 Q197 304 335 324 L225 369 L180 365 L72 466Z','#321d2a')
-  else if(bun)pen('M130 310 Q177 253 215 286','#563541',8)
+  else if(bun){if(closed!==2)pen('M130 310 Q177 253 215 286','#563541',8)}
   else if(style==='mio3')fill('M47 366 Q202 295 300 252 L268 304 Q186 321 47 366','#45292b')
   else if(style==='mio1')pen('M77 343 Q175 274 262 295','#ad9589',24)
   else fill('M67 355 Q161 257 305 302 Q174 294 81 369Z','#653126')
-  g.translate(bun?177:183,bun?497:486);g.scale(bun?.78:style==='mio3'?.951:1.03,bun?1:style==='mio3'?.675:style==='mio6'?.76:.92);g.rotate(fierce?-.42:bun?.055:-.052);if(fierce)g.scale(1.17,.6)
+  g.translate(bun?168:183,bun?465:486);g.scale(bun?(bird?.74:.67):style==='mio3'?.951:1.03,bun?(bird?.94:.83):style==='mio3'?.675:style==='mio6'?.76:.92);g.rotate(fierce?-.42:bun?.055:-.052);if(fierce)g.scale(1.17,.6)
   if(closed===2){
-   pen('M-91 34 Q-7 -37 107 20 L123 10',line,16)
+   pen(bun?'M-97 46 Q-9 -87 104 19 L122 8':'M-91 34 Q-7 -37 107 20 L123 10',line,bun?31:16)
    g.restore();continue
   }
   if(closed===1){g.translate(0,36);g.scale(1,.44)}
@@ -78,15 +78,15 @@ function irisArt(style,closed,mouth,size=768){
   oval(cx+46,-43,11,16,'#fff5df8a');oval(cx+17,89,11,7,'#fffdea')
   g.restore()
   fill(bun?'M-110 5 C-105 -148 -16 -207 78 -147 Q105 -126 147 -153 Q137 -126 104 -112 Q133 -101 159 -116 Q139 -86 112 -87 Q129 -43 109 -9 C96 -164 -64 -180 -110 5':'M-108 47 Q-84 -119 36 -133 Q95 -139 149 -139 L122 -110 L149 -113 L121 -86 Q123 -30 97 2 L100 -77 C22 -119 -71 -84 -108 47',line)
-  if(bun)fill('M51 -147 L80 -192 L77 -132Z',line)
+  if(bun&&style==='H')fill('M51 -147 L80 -192 L77 -132Z',line)
   else{fill('M75 -123 L104 -166 L99 -112Z M52 -120 L69 -163 L71 -122Z',line);pen('M-69 -104 Q-12 -153 107 -151','#8b564c',4)}
   pen(bun?'M64 105 Q98 83 108 49':'M44 97 Q76 92 91 69',line,5)
   g.restore()
  }
  if(smoothFace){
   if(mouth){
-   fill('M426 630 Q502 668 598 630 Q578 768 512 761 Q448 760 426 630','#76303d')
-   fill('M451 705 Q492 676 568 706 Q510 798 451 705','#fe8a85')
+   fill('M398 622 Q502 668 626 622 Q591 825 512 818 Q428 818 398 622','#76303d')
+   fill('M438 750 Q492 676 586 750 Q510 882 438 750','#fe8a85')
   }
   pen('M405 622 Q505 699 619 622','#5c3443',10)
   return c
@@ -95,8 +95,10 @@ function irisArt(style,closed,mouth,size=768){
  if(bun){
   fill('M488 604 Q512 593 536 604 Q518 642 507 629 Z','#683337');oval(508,606,12,4,'#ffb1a2')
   if(mouth&&!fierce){
+   g.save();g.translate(512,644);g.scale(1.53,1.19);g.translate(-512,-644)
    fill('M451 658 Q490 645 511 644 Q545 659 573 656 Q565 805 512 803 Q458 796 451 658','#63303a')
    fill('M467 739 Q504 691 557 739 Q512 838 467 739','#ff958b')
+   g.restore()
   }
   pen('M432 646 Q470 680 512 638 Q557 681 589 646','#533035',8)
  }else{

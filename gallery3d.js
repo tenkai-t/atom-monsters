@@ -1,6 +1,9 @@
 'use strict';
 // Explicit preview, kept out of the save and the game's movement loop.
 ;(()=>{
+ // The guide alternates left-facing profiles and front-facing pairs.
+ const pose={H:.53,O:.414,H2O:.374,H2:0,O2:0,Au:.55,Cl:-.86,Na:-.73,Li:-.734,K:-.881,Fe:-.89,NaCl:-.349,Al:0,SO2:0,LiF:0,Kr:0,Mt:0,Pt:-.37,SO3:0,He:0,Ne:-.94,S:-.88,Cu:-.88,Si:-.854,N2:0,Cl2:0,F2:0,CH4:0,PH3:0,H2SO4:.573,Sc:-.66,C2H5OH:-.82,No:.3,Ho:-.72}
+ const angleFor=id=>id?(pose[id]??-.417):0
  let list=fieldCast
  const sections=[
   ['all','すべて',fieldCast],['base','基本の仲間',fieldCast.slice(0,62)],
@@ -37,14 +40,17 @@
     title.append('　',substance)
   }
   q('.hillNumber').textContent=i<0?'第1章　アルカリ平原':(i+1)+' / '+list.length+'　'+(guard?'守り手':M[id][1])
-  q('.hillModes').innerHTML=choice('group','みんな','aria-pressed="'+(!art&&!id)+'"')+choice('solo','1体ずつ','aria-pressed="'+(!!id&&!art)+'"')+choice('art','原画','aria-pressed="'+!!art+'"')
+  q('.hillModes').innerHTML=choice('group','みんな','aria-pressed="'+(!art&&!id)+'"')+choice('solo','1体ずつ','aria-pressed="'+(!!id&&!art&&!state.compare)+'"')+choice('art','原画','aria-pressed="'+!!art+'"')+(id?choice('compare','見比べる','aria-pressed="'+!!state.compare+'"'):'')
   const rail=q('.hillRail')
   q('.hillTip').textContent=id?(guard?BESTIARY[id].entry.replace(/。$/,''):BESTIARY[id].move)+'。横になぞって回してみよう。':art?'ミオとネム、ハクモ、リチル、丘の上のナトレオ。':'リチルが結晶を差し出すと、丘の上に風が吹くよ。'
   q('.hillSearch').hidden=q('.hillArrows').hidden=rail.hidden=!id
   q('.hillSearch select').value=state.section
   const paper=q('.hillPaper')
-  paper.hidden=!art||!id
-  paper.innerHTML=art&&id?studio.sprite(id,({walk:'a',rest:'k',greet:'j'})[action],guard):''
+  const compare=state.compare&&id&&!art
+  q('.hillStage').classList.toggle('compare',!!compare)
+  if(compare)q('.hillTip').textContent='左が原画、右が3D。右側を横になぞって回せるよ。'
+  paper.hidden=!(art||compare)||!id
+  paper.innerHTML=(art||compare)&&id?studio.sprite(id,({walk:'a',rest:'k',greet:'j'})[action],guard):''
   if(state.fallback)q('.hillTip').textContent='3Dを表示できないため原画を開きました。冒険は2D地図でも続けられます。'
   else if(art&&id)q('.hillTip').textContent='「1体ずつ」で、同じ仲間の3Dに戻れるよ。'
   q('.hillActions').hidden=!!art&&!id
@@ -69,7 +75,7 @@
   list=collection(section)[2]
   state.section=section
   if(!list.includes(id))id=list[0]
-  Object.assign(state,{id,guard:false,angle:-.417})
+  Object.assign(state,{id,guard:false,angle:angleFor(id)})
   rail.replaceChildren()
   renderControls()
  }
@@ -94,11 +100,11 @@
   input.value=''
   input.blur()
  }
- async function show(id='',section='all'){
+ async function show(id='',section='all',compare=false){
   if(root.open)return
   const ticket=++request
   list=collection(section)[2]
-  state={section,id:list.includes(id)?id:'',angle:id?-.406:0,guard:false,action:'idle',spin:false,pause:false,art:false,calm:music.reduce}
+  state={section,compare,id:list.includes(id)?id:'',angle:angleFor(id),guard:false,action:'idle',spin:false,pause:false,art:false,calm:music.reduce}
   root.innerHTML='<header><div><span class="hillNumber"></span><h2 id="hillTitle"></h2></div>'+choice('exit','×','aria-label="閉じる"')+'</header>'+
     '<div class="hillModes"></div><form hidden class="hillSearch"><select aria-label="観測地と種類">'+sections.map(([key,label,entries])=>'<option value="'+key+'">'+label+'（'+entries.length+'）</option>').join('')+'</select><input aria-label="仲間を探す" placeholder="名前・記号・式" autocomplete="off" autocapitalize="off" spellcheck="false" type="search"><button type="submit">探す</button><output hidden class="hillResult"></output></form><div class="hillStage"><canvas tabindex="0"></canvas><img hidden alt="結晶の草原の原画" class="hillImage" src="./assets/crystal-clearing.webp"><div class="hillPaper" hidden></div><div class="hillArrows">'+choice('prev','‹','aria-label="前の仲間"')+choice('next','›','aria-label="次の仲間"')+'</div><p role="status">草原を読み込んでいます…</p></div>'+
     '<div class="hillActions"></div><div class="hillRail"></div><p class="hillTip"></p>'
@@ -115,7 +121,7 @@
   const fail=()=>{
    if(!valid())return
    cancelAnimationFrame(raf);scene?.destroy();scene=null
-   state.art=true;renderControls();root.querySelector('.hillModes').hidden=true
+   state.compare=false;state.art=true;renderControls();root.querySelector('.hillModes').hidden=true
    status.remove();state.fallback=true
    root.querySelector('.hillTip').textContent='3Dを表示できないため原画を開きました。冒険は2D地図でも続けられます。'
   }
@@ -153,7 +159,7 @@
      pending=false
      if(!valid())return
      if(newShapes.has(state.id)){
-      state.art=true;renderControls()
+      state.compare=false;state.art=true;renderControls()
       root.querySelector('.hillTip').textContent='3Dが未取得です。通信できるときに「1体ずつ」を選んでね。'
      }
      draw(performance.now())
@@ -169,7 +175,7 @@
   try{
     const low=localStorage.getItem('atom.field.v1')==='low'
     const image=new Image();image.src='./assets/dawn.webp'
-    const [mod]=await Promise.all([import('./hill.js?v=500'),image.decode(),prepareShapes([state.id])])
+    const [mod]=await Promise.all([import('./hill.js?v=510'),image.decode(),prepareShapes([state.id])])
     if(!valid())return
     const gl=canvas.getContext('webgl2',{alpha:false,antialias:!low})
     if(!gl)return fail()
@@ -181,9 +187,14 @@
    if(!cmd)return
    if(cmd==='exit')return root.close()
    const i=list.indexOf(state.id)
-   if(cmd==='group'||cmd==='art'||cmd==='solo'||cmd==='prev'||cmd==='next'||cmd.startsWith('see-')){
+   if(cmd==='compare'){
+    state.compare=!state.compare
+    state.art=false
+    if(state.compare){state.angle=angleFor(state.id);state.spin=false}
+   }else if(cmd==='group'||cmd==='art'||cmd==='solo'||cmd==='prev'||cmd==='next'||cmd.startsWith('see-')){
+    if(['solo','group','art'].includes(cmd))state.compare=false
     let id=cmd==='art'?state.id:cmd==='solo'?state.id||list[0]:cmd==='prev'?list[(i+list.length-1)%list.length]:cmd==='next'?list[(i+1)%list.length]:cmd.startsWith('see-')?cmd.slice(4):''
-    Object.assign(state,{id,angle:id?-.417:0,guard:id===state.id&&state.guard,art:cmd==='art'||state.art&&!!id&&cmd!=='solo',action:id?state.action:'idle',spin:!!id&&state.spin})
+    Object.assign(state,{id,angle:angleFor(id),guard:id===state.id&&state.guard,art:cmd==='art'||state.art&&!!id&&cmd!=='solo',action:id?state.action:'idle',spin:!!id&&state.spin})
    }else if(['pause','spin','guard'].includes(cmd)){
     state[cmd]=!state[cmd];if(cmd==='spin')state.pause=false
    }else{state.action=cmd;state.pause=false}
@@ -198,7 +209,10 @@
   if(!section){if(root.open)root.close();return}
   const requested=location.hash.split('/')[1],ids=collection(section)[2]
   const id=ids.includes(requested)?requested:section==='all'?'':ids[0]
-  if(!root.open)return show(id,section)
+  const compare=!!id&&location.hash.split('/')[2]==='compare'
+  if(!root.open)return show(id,section,compare)
+  state.compare=compare&&!state.fallback
+  if(state.compare)state.art=false
   change(section,id)
   if(!id){state.id='';renderControls()}
  }

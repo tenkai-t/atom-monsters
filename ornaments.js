@@ -1,9 +1,9 @@
 // Small curved surfaces shared by the observational models. The silhouette is
 // made with actual geometry. Only the iris, mouth and eyelids use face decals.
-import {PI,tau,cos,sin,sat,smooth,min,max,abs,tint,Skin,joint} from './sculpt.js?v=500'
-import {white,cream,plume,fade,two,fringe} from './plumage.js?v=500'
-import {face} from './portraits.js?v=500'
-import {lids} from './hakumo.js?v=500'
+import {PI,tau,cos,sin,sat,smooth,min,max,abs,tint,Skin,joint} from './sculpt.js?v=510'
+import {white,cream,plume,fade,two,fringe} from './plumage.js?v=510'
+import {face} from './portraits.js?v=510'
+import {lids} from './hakumo.js?v=510'
 export {PI,tau,cos,sin,sat,smooth,min,max,abs,tint,Skin,joint,white,cream,plume,fade,two,fringe}
 export const gold=0xffc44f,ink=0x392331,sky=0x70ddfa,rose=0xff8d9b,frost=0xd4e5ff,leaf=0x84c942,coal=0x393452
 export function part(B,parent,x,y,z,draw,edge=true){
@@ -105,7 +105,7 @@ export function visage(ctx,g,form='fur',shade=ctx.c,patch=cream){
  return ({t,j,r,pace,g:show,v,p,turn,soft,n,look})=>{
   move(t*pace,max(j,.7*show),r,v,p,turn,soft,n)
   const watch=soft*(1-v)*.46*Math.tanh(4*sin(t*pace*1.684+.71))
-  set(max(r,lids(t*pace,.21+pace*.694)),j>.32||show>.63,watch+turn+look,.413*j-.71*n+.18*soft*sin(3*t))
+  set(max(r,lids(t*pace,.21+pace*.694)),r<.35&&(j>.32||show>.63||(!['tapir','anteater','elephant','mole','wolf','owl','lynx','boar'].includes(rig)&&sin(t*1.58)>-.46)),watch+turn+look,.413*j-.71*n+.18*soft*sin(3*t))
  }
 }
 export function fork(s,d,h,w,c,q,split=true){

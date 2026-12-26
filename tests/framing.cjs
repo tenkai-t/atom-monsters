@@ -21,12 +21,12 @@ const server=http.createServer((req,res)=>{
  p.on('console',m=>{if(m.type()!=='warning')console.log(m.text().slice(0,500))})
  await p.route('**/hill.js?*',async route=>{
   const res=await route.fetch()
-  await route.fulfill({response:res,body:(await res.text()).replace('renderer.render(scene,cam)','window.measure(model,scene,cam)')})
+  await route.fulfill({response:res,body:(await res.text()).replace('renderer.render(model.root,cam)','window.measure(model,scene,cam)').replace('renderer.render(scene,cam)','window.measure(model,scene,cam)')})
  })
  await p.goto('http://127.0.0.1:'+server.address().port+'/atom-monsters/')
  const data=await p.evaluate(async low=>{
  await prepareShapes(['Be'])
- const {T,Skin}=await import('./sculpt.js?v=500'),{portrait}=await import('./hill.js?v=500')
+ const {T,Skin}=await import('./sculpt.js?v=510'),{portrait}=await import('./hill.js?v=510')
  const c=document.createElement('canvas');c.style='height:300px;width:263px';document.body.append(c)
  let img=new Image();img.src='./assets/dawn.webp';await img.decode()
  const gl=c.getContext('webgl2')
@@ -58,12 +58,12 @@ const server=http.createServer((req,res)=>{
  const cast=[...fieldCast.map(id=>[id,false]),...Array.from(guardians,id=>[id,true])]
  for(const [id,guard] of cast){
   range=[0,0,0,0,0,0]
-  for(const width of [263,450,335]){for(const offset of [0,.649,1.337]){
+  for(const width of [263,450,335,273]){for(const offset of [0,.649,1.337]){
    c.style.width=width+'px'
    for(let i=0;i<37;i++){
     step=i
     const action=i<6?'idle':i<12?'walk':i<15?'idle':i<31?'greet':'rest'
-    study.frame(t+=102,{id,guard,action,angle:Math.PI*2*(i/12)+offset,calm:false})
+    study.frame(t+=102,{id,guard,action,compare:width===273,angle:Math.PI*2*(i/12)+offset,calm:false})
    }
   }
   }
@@ -74,6 +74,6 @@ const server=http.createServer((req,res)=>{
  if(process.env.RANGES)fs.writeFileSync(process.env.RANGES,JSON.stringify(data))
  assert.equal(data.length,224)
  assert.deepEqual(data.filter(x=>x[1]>=1||x[2]>=1),[],'cropped models')
- console.log('208 actors and 16 guardian forms, 3 viewports, 3 starting angles and 37 phases, no invalid vertices or clipping')
+ console.log('208 actors and 16 guardian forms, 4 viewports including comparison, 3 starting angles and 37 phases, no invalid vertices or clipping')
  }finally{await b.close()}
 })().catch(e=>{console.error(e);process.exitCode=1})

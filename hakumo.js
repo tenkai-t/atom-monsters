@@ -1,5 +1,5 @@
-import {Skin,T,PI,tau,V,joint,spline,mix,tint,sat,smooth,abs,sin,cos,min,max,contact,density} from './sculpt.js?v=500'
-import {face} from './portraits.js?v=500'
+import {Skin,T,PI,tau,V,joint,spline,mix,tint,sat,smooth,abs,sin,cos,min,max,contact,density} from './sculpt.js?v=510'
+import {face} from './portraits.js?v=510'
 const pearl=0xfff4e5,ivory=0xfff8ed,shade=0xe7cabe,tuft=0xfffaf0
 export function lids(t,shift=0){
  const p=(t+shift)%4.9
@@ -21,9 +21,9 @@ export function longEar(root,side,B){
    let a=spline(spine,max(0,t-.01)),b=spline(spine,min(8,t+.01)),d=Math.hypot(b[0]-a[0],b[1]-a[1])
    tx=(b[0]-a[0])/d;ty=(b[1]-a[1])/d
   }
-  const q=sin(u*tau),z=cos(u*tau),w=r[3]*q,inside=v<.445&&v>.045&&z>.58+.13*sin(v*17)-.2*q
+  const q=sin(u*tau),z=cos(u*tau),w=r[3]*q,inside=v<.308&&v>.045&&z>.69+.13*sin(v*17)-.2*q
   let f=v+.058*cos(u*tau*6)+.025*sin(u*tau*3)
-  const c=inside?tint(0xc96b67,0xffb9a8,.6*z+.12):f<.579?ivory:tint(0x9cffe1,0x239485,sat((v-.51)*1.63))
+  const c=inside?tint(0xc96b67,0xffb9a8,.6*z+.12):f<.525?ivory:tint(0xb9f7db,0x45b7a2,sat((v-.51)*1.63))
   e.point(side*(r[0]+ty*w),r[1]-tx*w,r[2]+r[4]*z-(inside?.024:0),c)
  },true,side<0)
  // Sculpted overlapping tips keep the saw-tooth outline intact in silhouette.
@@ -64,7 +64,7 @@ export function longEar(root,side,B){
  }
  return {s,bend}
 }
-export function hakumo(B){
+export function hakumo(B,mint=false){
  const root=joint(),spine=joint(root,0,.485,0),neck=joint(spine,0,.439,.266),tail=joint(spine,0,.072,-.451)
  const feet=[],ears=[],shadow=contact(root,0,.015,0,.83,.85,.43)
  const eyes=face(neck,B,[
@@ -72,7 +72,7 @@ export function hakumo(B){
  ],'H',.389,-.421,ivory)
  const fur=new Skin(),body=new Skin(),fluff=new Skin(),near=density()>=.44
  const collar=joint(spine,0,.053,.243),ruff=new Skin()
- body.oval(0,-.025,-.064,.37,.335,.51,pearl,0,22,16,0,.12)
+ body.oval(0,-.025,-.064,.37,.335,.51,mint?0xb2e2c3:pearl,0,22,16,0,.12)
  body.oval(0,.051,.191,.366,.31,.33,pearl)
  // The ruff fans from the throat to the shoulder. Long locks curl
  // outward between shorter scallops, leaving the forepaws clear.
@@ -97,6 +97,9 @@ export function hakumo(B){
   const a=tau*i/7,q=sin(a),h=cos(a)
   fluff.stroke([[q*.074,h*.074+.05,-.075,.097],[q*.152,h*.142+.052,-.16,.088],[q*.143+.032,h*.143+.095,-.231,.059],[q*.105+.111,h*.154+.131+.039*sin(a*3),-.245,.001]],i%2?pearl:tuft,0,[q,h,-.15],10,3)
  }
+ // Mint-tipped brush arcs back towards the rump.
+ fluff.stroke([[0,.04,-.088,.128],[0,.165,-.271,.213],[0,.18,-.485,.19],[0,.079,-.649,.126],[0,-.096,-.71,.001]],v=>tint(pearl,0x63cba6,smooth(.38,.89,v)),0,[1,0,0],17,4)
+ for(let d of [-1,1])fluff.stroke([[.08*d,.11,-.197,.088],[.139*d,.146,-.401,.103],[.118*d,.061,-.562,.093],[d*.072,-.038,-.671,.001]],v=>tint(ivory,0x80cfad,smooth(.25,.81,v)),0,[1,0,0])
  fluff.put(tail,B.paint,B.fine)
  for(let d of [-1,1]){
    for(let j=0;j<3;j++){
@@ -113,7 +116,7 @@ export function hakumo(B){
     const leg=joint(root,d*(rear?.24:.178),.361,rear?-.256:.269), paw=joint(root,d*(rear?.274:.18),.11,rear?-.23:.335)
     const pad=new Skin(),limb=new Skin()
     if(rear){
-     limb.oval(0,.034,-.048,.173,.245,.219,pearl,0,17,13,0,.34)
+     limb.oval(0,.034,-.048,.173,.245,.219,mint?0xb2e2c3:pearl,0,17,13,0,.34)
      limb.stroke([[0,.087,-.11,.118],[0,-.085,-.111,.136],[0,-.221,-.033,.09]],pearl)
     }else limb.stroke([[0,.094,-.007,.138],[0,-.082,-.009,.117],[0,-.212,.041,.104]],ivory)
     limb.put(leg,B.paint,B.fine)
@@ -133,8 +136,8 @@ export function hakumo(B){
  }
  fur.put(neck,B.paint,B.fine)
  // All travel comes from the game. The gait runs on actual travel distance.
- function animate({time:t,phase:p=0,run=0,turn=0,look=0,notice=0,joy=0,calm=false,tilt=0,rest=0,wind=1,strideLength=2.06,brake=0,study=0}){
-   const tap=calm?0:(1-run)*(1-rest)*(1-notice)*smooth(.54,.97,cos(t*1.436))
+ function animate({time:t,phase:p=0,run=0,turn=0,look=0,notice=0,joy=0,calm=false,tilt=0,rest=0,wind=1,strideLength=2.06,brake=0,study=0,pairSide=0,plate=false}){
+   const tap=calm||pairSide?0:(1-run)*(1-rest)*(1-notice)*smooth(.54,.97,cos(t*1.436))
    const sniff=calm?0:notice*(1-rest)*(.5-.5*cos(t*10.7))
    const land=run*smooth(.665,.793,p)*(1-smooth(.794,.968,p))+brake
    const recoil=calm?0:land
@@ -147,22 +150,25 @@ export function hakumo(B){
    spine.position.y=.485+y-.136*rest
    spine.rotation.set(-.11*run*sin(tau*p)-.086*air*run+.016*sin(3.9*t)+tilt,0,-turn*.1)
    neck.position.y=.468+breath*.66-.057*notice+.028*joy-.164*rest-.017*sniff-.026*recoil
-   neck.rotation.set(.075+notice*.255-joy*.22-.135*run*sin(tau*(p-.09))+.018*sin(t*2.8),look*.64+turn*.16,.035*sin(t*1.6)+.125*joy)
+   neck.rotation.set(-.067+notice*.255-joy*.22-.135*run*sin(tau*(p-.09))+.018*sin(t*2.8),look*.64+turn*.16,.035*sin(t*1.6)+.125*joy)
    tail.rotation.x=-.12+.124*sin(t*3.6)+run*.38*sin(tau*(p-.12))
+   tail.rotation.y=.682*(1-run)
    tail.rotation.z=.18*sin(t*2.3)-turn*.24
    tail.rotation.x+=.127*recoil+.17*joy*sin(t*8.6)
    neck.rotation.x+=.065*sniff+.064*recoil-.098*study
-   neck.rotation.z-=.126*tap+.117*study
+   neck.rotation.z-=(pairSide?0:.138)+.126*tap+.117*study
    neck.rotation.y+=.074*tap-.123*study
-   eyes(max(rest,lids(t)),joy>.46)
+   eyes(max(pairSide&&run<.1&&joy<.32?1:0,rest,lids(t)),rest<.35&&(joy>.46||sin(t*1.6)>-.64))
    for(let i=0;i<2;i++){
     const d=i*2-1,{s,bend}=ears[i]
     const flick=calm?0:tap*sin(11.88*t-i*.92)
     const perk=(i===0?.655:.081)*max(notice,.906*tap)+.085*flick-.113*recoil+.11*study*sin(4.13*t-i*.74)
     const lag=sin(tau*(p-.21-i*.016))*run*bounce
-    s.rotation.z=d*(.026*wind*sin(t*3+i)-.076+perk+.309*lag-.14*run-.565*rest)
-    s.rotation.y=d*(.1+.24*run+.062*sin(t*2.2+i))
-    s.rotation.x=-.12-.29*run+.15*lag
+    const baseAngle=pairSide?(pairSide===-d?1.028:-.689):-.399-.137*d
+    s.rotation.z=d*(baseAngle+.026*wind*sin(t*3+i)+perk+.309*lag-.14*run-.565*rest)
+    s.rotation.y=d*((pairSide?.012:d<0?.119:-.236)+.24*run+.062*sin(t*2.2+i))
+    s.scale.set(pairSide===-d?.865:1.016,pairSide?.931:1.073,1)
+    s.rotation.x=(pairSide===-d?-.076:-.12)-.29*run+.15*lag
     bend(-.34*run+.43*lag+.096*wind*sin(t*3.2+i)+.135*recoil+.126*flick)
    }
    for(const {paw,leg,d,rear} of feet){
@@ -173,9 +179,10 @@ export function hakumo(B){
     const reach=.5*contactTime*strideLength
     const z=run*(q<contactTime?reach-strideLength*q:reach*(2*smooth(0,1,sweep)-1))
     const rise=run*sin(PI*sweep)*bounce
-    paw.position.set((rear?.274:.18)*d,.109+(rear?.135:.158)*rise+lift*.866*min(1,sweep*7),(rear?-.23:.335)+z)
+    const leap=plate&&!pairSide?(rear?-.081:.276):0
+    paw.position.set((rear?.274:.18)*d,.109+(rear?.135:.158)*rise+leap+lift*.866*min(1,sweep*7),(rear?-.23:.335)+z+(plate&&!pairSide?(rear?-.113:.187):0))
     paw.rotation.x=rise*(rear?.67:.28)-z*.85*rise
-    leg.position.y=.361+y-.109*rest
+    leg.position.y=.361+.58*leap+y-.109*rest
     const dz=paw.position.z-leg.position.z-(rear?.026:.066),dy=leg.position.y-paw.position.y
     leg.rotation.x=-atan(dz,dy)
     leg.scale.y=max(.67,Math.hypot(dy,dz)/.26)

@@ -1,4 +1,4 @@
-import {PI,tau,sin,cos,sat,smooth,joint,max,min,abs,tint,Skin,part,cream,white,fade,two,star,quill,visage,velvet,gem,whorl,gold,rose,coal,ink,frost,sky,leaf,fan,bead,fork,saturn,petalCrown} from './ornaments.js?v=500'
+import {PI,tau,sin,cos,sat,smooth,joint,max,min,abs,tint,Skin,part,cream,white,fade,two,star,quill,visage,velvet,gem,whorl,gold,rose,coal,ink,frost,sky,leaf,fan,bead,fork,saturn,petalCrown} from './ornaments.js?v=510'
 export function invertebrate(o){
  const {id,rig,c,q,air,body,pivot,add,on}=o
  const has=(...ids)=>ids.includes(id),wing=rig==='butterfly'||rig==='moth',bug=rig==='beetle'
@@ -6,7 +6,7 @@ export function invertebrate(o){
  const height=air?.982:skater?.519:flat?.312:clam?.456:slug?.223:.409
  const neck=slug?.452:clam?.039:flat?-.019:.141,z=slug?.51:wing?.213:clam?.236:.467
  const head=joint(body,0,neck,z)
- head.scale.setScalar(wing?.796:skater?.641:flat?.731:claw?.899:.829)
+ head.scale.setScalar(wing?.684:skater?.641:flat?.731:claw?.899:.829)
  on(visage(o,head,claw||clam?'wide':wing||cocoon?'round':'fish',id==='Kr'||id==='Mt'?cream:c,cream))
  add(body,0,0,0,s=>{
   const w=flat||clam?.652:wing?.209:skater?.137:.372,l=wing?.342:skater?.483:.682
@@ -125,10 +125,10 @@ export function invertebrate(o){
  if(wing||has('Fr','Pr','Fl','AlCl3','ZnSO4'))for(const d of two){
   for(let l=0;l<2;l++)add(body,d*.122,.172,.12-l*.18,s=>{
    const dragon=id==='Fr'||id==='Fl',r=dragon?1.202:wing?(l?.933:1.11):.711
-   const dir=l?-.551:.682
+   const dir=wing?(l?-.797:.857):l?-.551:.682
    const clear=id==='Kr'||id==='Fr'||id==='ZnSO4'
    const fill=id==='Mt'?0x323e97:clear?tint(q,frost,.352):q
-   s.stroke([[0,0,0,.077,.038],[r*.447*d,.34*dir,-.117,dragon?.124:.234,.053],[r*.793*d,.71*dir,-.194,dragon?.131:.319,.041],[r*d,dir,-.283,.008,.008]],v=>tint(fill,id==='Kr'?c:id==='Mt'?gold:white,smooth(.477,.976,v)),clear?12:1,[0,0,1],16,6)
+   s.stroke([[0,0,0,.077,.038],[r*.447*d,.34*dir,-.117,dragon?.124:.234,.053],[r*.793*d,.71*dir,-.194,dragon?.131:wing?.388:.319,.041],[r*d,dir,-.283,.008,.008]],v=>tint(fill,id==='Kr'?c:id==='Mt'?gold:white,smooth(.477,.976,v)),clear?12:1,[0,0,1],16,6)
    // A curved leading spar and a forked network inside the membrane.
    for(const side of two){
     const vein=(x,y,z)=>[d*r*x,dir*x*.86+y*side,z]
@@ -171,7 +171,7 @@ export function invertebrate(o){
   body.position.y=height+(air?.084:slug?.014:.021)*soft*sway+.046*j-(air?.202:.082)*r+(air?.094:.027)*v*sin(a*2)
   body.scale.z=slug?1+.102*v*sin(a):1
   body.rotation.set(air?.142*v:.033*sway*soft,.052*v*sin(a),.143*turn+.035*soft*sway)
-  head.rotation.set(.128*n-.107*j+.119*r,.619*look+.059*sin(t*2.4)*soft,.119*n+.055*sway*soft)
+  head.rotation.set(-.114+.128*n-.107*j+.119*r,.619*look+.059*sin(t*2.4)*soft,.119*n+.055*sway*soft)
   head.position.z=z+(clam?.21*g:0)
  }
 }

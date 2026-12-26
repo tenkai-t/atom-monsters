@@ -1,7 +1,7 @@
 // Distinct primary and secondary feathers. The outer primaries follow the
 // shoulder a fraction of a beat late, folding backwards on landing.
-import {joint,Skin,tau,PI,sin,cos,max,min,sat,tint} from './sculpt.js?v=500'
-import {plume,two,haunch,mask,amber,cream,white,footShadow,fade} from './plumage.js?v=500'
+import {joint,Skin,tau,PI,sin,cos,max,min,sat,tint} from './sculpt.js?v=510'
+import {plume,two,haunch,mask,amber,cream,white,footShadow,fade} from './plumage.js?v=510'
 const coral=0xf55347,scarlet=0xa92132,gold=0xf5aa23,navy=0x253157
 function fan(body,B,d,eagle){
  const wing=joint(body,.286*d,.112,.012),tip=joint(wing,d*.34,.119,.039)
@@ -25,18 +25,22 @@ function fan(body,B,d,eagle){
   feathers.put(outer?tip:wing,B.paint,B.fine)
  }
  return (cycle,spread,flap,turn)=>{
-  wing.rotation.set(.062+.174*cos(cycle),d*(1.196*(1-spread)+.056),d*(-.346+spread*.478+flap*sin(cycle))-.161*turn)
+  wing.rotation.set(.062+.174*cos(cycle),d*(1.196*(1-spread)+.056),d*(-.346+spread*.385+flap*sin(cycle))-.161*turn)
   const fold=flap*max(0,cos(cycle-.31))
   tip.rotation.set(.43*fold,d*(.11*(1-spread)+.747*fold),d*(.227*spread+.327*flap*sin(cycle-.71)))
  }
 }
 export function bird(B,id){
- const eagle=id==='Au',base=eagle?navy:coral,root=joint(),body=joint(root),neck=joint(body,0,eagle?.521:.359,.202)
+ const eagle=id==='Au',base=eagle?navy:coral,root=joint(),body=joint(root),neck=joint(body,0,eagle?.521:.455,.202)
  const shadow=footShadow(root,.796,.66),eyes=mask(neck,B,id,eagle?white:coral,cream)
  const upper=new Skin(),beak=joint(neck,0,-.063,.444),lower=joint(beak),lo=new Skin(),h=new Skin(),s=new Skin(),feet=[]
  upper.stroke([[0,-.013,-.096,.092,.061],[0,.026,.011,.114,.061],[0,.011,.126,.083,.044],[0,eagle?-.04:-.026,.211,.034,.031],[0,eagle?-.133:-.057,.213,.001,.001]],fade(0xffec62,0xf98e1f),0,[0,1,0],14,4)
  lo.stroke([[0,-.038,-.016,.098,.037],[0,-.043,.075,.081,.031],[0,-.029,.181,.003,.003]],0xc0632a,0,[0,1,0],14)
  lo.oval(0,-.012,.07,.061,.018,.092,0xd56156)
+ if(!eagle){
+  upper.oval(0,-.089,.022,.094,.108,.042,0x662638)
+  upper.oval(0,-.143,.052,.07,.046,.021,0xfe9a90)
+ }
  upper.put(beak,B.paint,B.fine);lo.put(lower,B.paint,B.fine)
  s.oval(0,-.038,-.067,eagle?.441:.422,eagle?.548:.438,.494,(v,a)=>tint(base,eagle?0x475482:cream,sat((cos(a)-.35)*2)),0,27,18,0,.236)
  for(let i=0;i<13;i++){
@@ -45,11 +49,11 @@ export function bird(B,id){
  }
  const crest=joint(neck,0,.28,-.031),c=new Skin()
  for(let i=-2;i<=2;i++){
-  const k=i*.105,l=.591-.051*Math.abs(i)
+  const k=i*.105,l=.562-.083*Math.abs(i)+.091*i
   if(eagle){
    plume(c,[[k*.5,.011,.093,.067,.056],[k,.117,-.206,.122,.077],[k*1.286,.147,-.411,.092,.067],[k*1.72,.042,-.772,.001,.001]],white,i%2?gold:0xffe2b1)
   }else{
-   plume(c,[[k*.417,.016,.044,.044,.044],[k*.559,l*.423,-.059,.125,.051],[k,l*.933,-.331,.127,.082],[k*1.377,l,-.659,.091,.054],[k*1.7,l*.706,-.937+.09*i,.001,.001]],scarlet,0xff6750,[1,0,0],0,true)
+   plume(c,[[k*.417,.016,.044,.044,.044],[k*.559-.08,l*.49,-.059,.118,.065],[k-.189,l*1.033,-.318,.092,.066],[k*1.212-.286,l*1.077,-.572,.071,.045],[k*1.454-.429,l*(.652+.066*i),-.923+.129*i,.001,.001]],scarlet,0xff6750,[1,0,0],0,true)
   }
  }
  c.put(crest,B.paint,B.fine)
@@ -86,14 +90,16 @@ export function bird(B,id){
   leaf.cube(0,0,0,.022,.043,.004,i%3?0xffdb47:0xfff9d9,1)
   leaf.put(flake,B.paint);flakes.push(flake)
  }
- function animate({time:t,pairSide=0,run:v=0,phase:p=0,turn=0,look=0,joy:j=0,notice:n=0,calm=false,rest=0,wind=1,gesture=-1}){
-  const cycle=t*(eagle?6.2:10.17),air=max(v,j*.794),spread=max(.056,air,eagle?.497:.124)-rest*.096
+ function animate({time:t,pairSide=0,run:v=0,phase:p=0,turn=0,look=0,joy:j=0,notice:n=0,calm=false,rest=0,wind=1,gesture=-1,plate=false}){
+  const cycle=t*(eagle?6.2:10.17),air=max(v,j*.794),spread=max(.056,air,eagle?.97:pairSide?.11:.92)-rest*.096
   const lift=(calm?.38:1)*air*((eagle?.443:.34)+.076*sin(cycle+1.36))
   body.position.y=(eagle?.669:.586)+.012*sin(4*t)+lift+air*.064-.218*rest
   body.rotation.set(.236*v-.086*j,0,-turn*.344+.029*sin(t*2.9))
-  neck.rotation.set(.063+.217*n-.17*j-.173*v+.043*sin(4*t)+.32*rest,look*.831+rest*.636,.148*sin(t*2.17)+turn*.067)
-  lower.rotation.x=.045+.648*j+.09*max(0,sin(t*3))
-  crest.rotation.x=-.051-.16*v+.056*wind*sin(3.73*t-.27)
+  neck.rotation.set(-.123+.217*n-.17*j-.173*v+.043*sin(4*t)+.32*rest,look*.831+rest*.636,.148*sin(t*2.17)+turn*.067)
+  neck.rotation.x-=eagle?.136:.033
+  lower.rotation.x=(eagle?.096:.872)+.481*j+.09*max(0,sin(t*3))
+  crest.rotation.z=.031+.068*sin(t*2)
+  crest.rotation.x=(eagle?-.051:.263)-.16*v+.056*wind*sin(3.73*t-.27)
   rudder.rotation.set(-.22+.253*v+.081*sin(t*3.41)+.118*air*cos(cycle-.66),-.48*turn,.17*turn)
   rudder.scale.x=1+.173*j+.106*air*(1+cos(cycle-.56))
   flakes.forEach((flake,i)=>{
@@ -104,11 +110,11 @@ export function bird(B,id){
     flake.rotation.set(q*11+i,q*13,q*7+i)
     flake.scale.setScalar(sin(q*PI))
   })
-  eyes(t,j,rest,v,p,turn,calm?.16:1,n)
+  eyes(t,j,pairSide&&v<.1&&j<.32?1:rest,v,p,turn,calm?.16:1,n)
   wings.forEach((fn,i)=>{
    const inside=pairSide===-two[i]
    fn(cycle+i*.079,inside?.012:spread,(calm?.21:1)*(.068+air*(inside?.05:.673)),turn)
-   feet[i].rotation.x=1.13*air+.317*j*two[i]+rest*.95
+   feet[i].rotation.x=(plate&&i===1?-.82:0)+1.13*air+.317*j*two[i]+rest*.95
   })
   shadow.material.uniforms.alpha.value=.46-.462*lift
  }

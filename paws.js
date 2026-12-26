@@ -1,6 +1,6 @@
-import {PI,tau,sin,cos,sat,smooth,joint,max,min,abs,tint,Skin,part,cream,white,fade,two,star,quill,visage,velvet,gem,whorl,gold,rose,coal,ink,frost,sky,leaf,fan,bead,fork,saturn,petalCrown} from './ornaments.js?v=500'
-import {pinna,toes,plant,stance,flexor,haunch} from './plumage.js?v=500'
-import {accents} from './regalia.js?v=500'
+import {PI,tau,sin,cos,sat,smooth,joint,max,min,abs,tint,Skin,part,cream,white,fade,two,star,quill,visage,velvet,gem,whorl,gold,rose,coal,ink,frost,sky,leaf,fan,bead,fork,saturn,petalCrown} from './ornaments.js?v=510'
+import {pinna,toes,plant,stance,flexor,haunch} from './plumage.js?v=510'
+import {accents} from './regalia.js?v=510'
 // Height at shoulder, breast width, rump length, head rise, reach, skull size and pad radius.
 const frames={
  mouse:[.46,.41,.53,.367,.46,1.08,.122],hamster:[.498,.478,.43,.415,.296,1.076,.126],
@@ -63,6 +63,11 @@ export function landAnimal(o){
   }else{
    const tall=is('bunny','jerboa','wallaby')||id==='Db',broad=is('fox','lynx','tamarin')||id==='Lu'
    const ear=pinna(head,B,d,tall?'K':round||is('hippo','tapir','otter','ferret','wombat','lion','hedgehog')?'Cl':'Li',c,id==='Cs'?gold:0xffb4ae,tall?1.022:broad?1.038:hoof?.564:id==='Lu'?1.21:.819)
+   if(is('mouse','hamster','beaver','panda','monkey','bear','squirrel')){
+    ear.scale.set(1.52,1.32,1.27)
+    ear.position.x=.348*d
+   }
+   if(is('jerboa','wallaby','bunny')||id==='Db')ear.scale.set(1.38,1.27,1.24)
    if(is('lynx')||id==='Ra'){
     const e=new Skin()
     for(let i=0;i<4;i++)quill(e,.302*d,.432,-.05,d*(.099+.018*i),.183+.063*i,-.103,.044,id==='Ra'?cream:ink,id==='Ra'?white:c)
@@ -135,7 +140,7 @@ export function landAnimal(o){
   body.position.y=y
   body.rotation.set(.055*v*b-.29*g*Number(front)+.117*n-.093*j,(short?.151:.049)*wave*v-turn*.107,.035*wave*v-.026*soft*sway)
   neck.position.y=dy+(id==='CuSO4'?.113+.128*g:0)
-  neck.rotation.set((id==='CuSO4'?-.212*g:0)-.142*j+.204*r+.047*sin(3*t)*soft-.09*n+(id==='Ge'?-.167*g:0),look*.694+turn*.181+.062*soft*sin(t*1.645)+(id==='Be'?-1.37*g:id==='Se'?.66*g:0),.128*n+.053*sin(t*rateOf(o))*soft-.089*v*wave+(id==='Th'?.29*g*sin(11*t):0))
+  neck.rotation.set(-.134+(id==='CuSO4'?-.212*g:0)-.142*j+.204*r+.047*sin(3*t)*soft-.09*n+(id==='Ge'?-.167*g:0),look*.694+turn*.181+.062*soft*sin(t*1.645)+(id==='Be'?-1.37*g:id==='Se'?.66*g:0),.128*n+.053*sin(t*rateOf(o))*soft-.089*v*wave+(id==='Th'?.29*g*sin(11*t):0))
   for(const {leg,foot,x,f,d,rear,arm,length,sw,flex} of joints){
    const reach=bounding?.195:hoof?.235:short?.117:.169,dist=motion.strideLength
    const phase=(p+(bounding?(rear?.092:.159):(rear?.472:0)+(d>0?.5:0)))%1
@@ -186,10 +191,10 @@ function tails(o){
    if(is('bunny')){s.oval(0,.046,-.122,.192,.191,.195,cream);return}
    if(curled||id==='Rb'||id==='Og'){
     let p=[]
-    const rad=id==='Pm'?.52:is('gecko')?.395:.324
+    const rad=id==='Pm'?.52:is('gecko')?.457:fluffy?.437:.324
     for(let i=0;i<=20;i++){
      let a=i*(id==='Pm'?.314:.418),r=rad*(1-.69*i/25)
-     p.push([d*(.03+.016*i),rad+.12-r*cos(a),-.307-r*sin(a),max(.012,(fluffy?.18:is('gecko')?.118:.053)*(.972-.97*smooth(13,21,i)))])
+     p.push([d*(.03+.016*i),rad+.12-r*cos(a),-.443-r*sin(a),max(.012,(fluffy?.225:is('gecko')?.118:.053)*(.972-.97*smooth(13,21,i)))])
     }
     p.unshift([0,0,0,.107])
     s.stroke(p,(v,u)=>tint(base,band?cream:id==='V'?gold:tip,band?smooth(.046,.37,cos(v*28)):.29*v),id==='Og'?11:0,[1,0,0],12,2)
@@ -197,9 +202,9 @@ function tails(o){
     if(id==='Pa')for(const f of two)s.cube(f*.162,.74,-.389,.12,.043,.034,gold,1,0,0,-f*.47)
     return
    }
-   const ribbon=id==='Db',height=high?.752:is('lion')?.519:.157
+   const ribbon=id==='Db',height=high?.872:is('lion')?.519:.157
    const dx=d*(twin?.438:.234)
-   const w=ribbon?.091:fluffy?.278:is('otter','jerboa','wallaby','saurian')?.137:.054
+   const w=ribbon?.091:fluffy?.309:is('otter','jerboa','wallaby','saurian')?.137:.054
    const line=[[0,0,0,w*.52],[.61*dx,-.045,-.314,w*.748],[dx,.28*height,-.621,w],[dx*1.08,.824*height,-.739,w*.736],[dx*.789,height+.067,-.598,w*.387],[dx*.454,height+.083,-.458,.004]]
    s.stroke(line,(v,u)=>tint(base,tip,band?smooth(.076,.4,cos(v*20)):smooth(.512,1,v)),ribbon?5:0,[1,0,0],16,5)
    if(fluffy)for(let i=0;i<7;i++){
@@ -211,13 +216,13 @@ function tails(o){
    if(id==='Pu')for(let i=0;i<2;i++)s.oval(.168*i,.23,-.328,.212,.143,.236,q,5)
   },(p,{t,a,v,r,j,g,turn,back,o})=>{
    p.rotation.set(.059+.071*sin(t*2.86)+.142*v*cos(a)+.167*j+.45*g*(id==='Pa'?1:.27)-r*.208,
-    d*((twin?.185:.328)+.199*sin(t*2.54)+.183*sin(a)*v+.22*(o.back||0))+.473*turn+(id==='Ag2S'?-d*.681*g:0),
+    d*((twin?-.31:-.411)+.199*sin(t*2.54)+.183*sin(a)*v+.22*(o.back||0))+.473*turn+(id==='Ag2S'?-d*.681*g:0),
     id==='Ni'?1.13*g:high?d*(-.146+.14*sin(t*1.75)):.039*sin(t*2.4))
   })
  }
 }
 function finishFace(o){
- const {id,is,head,c,q,add}=o
+ const {id,is,head,body,c,q,add}=o
  const trunk=is('tapir','elephant','anteater')
  if(trunk){
   add(head,0,-.094,.399,s=>{
@@ -243,6 +248,22 @@ function finishFace(o){
    }
   })
  }
+ if(id==='MgS')add(head,0,0,0,s=>{
+  for(let i=-3;i<=3;i++){
+   const a=i*.237
+   s.oval(.424*sin(a),.411*cos(a),.098,.147,.14,.159,cream)
+  }
+  for(const d of two)s.oval(d*.532,.014,.016,.239,.097,.093,fade(rose,cream),0,16,9,.23*d)
+ })
+ if(id==='Pd')add(head,0,0,0,s=>{
+  for(const d of two)s.oval(d*.399,-.194,.291,.249,.246,.227,fade(0xf6c7b7,cream))
+ })
+ if(is('sheep','lamb'))add(body,0,0,0,s=>{
+  for(let i=0;i<26;i++){
+   const a=i*2.4,y=i/13-1,w=Math.sqrt(1-y*y)
+   s.oval(.449*w*sin(a),.344*y,.494*w*cos(a),.193,.198,.194,i%3?cream:tint(c,cream,.63))
+  }
+ })
  if(is('frog'))for(const d of two){
   add(head,.284*d,.129,.173,s=>{
    s.oval(0,0,0,.217,.237,.21,c)
@@ -259,6 +280,10 @@ function finishFace(o){
   add(head,0,0,0,s=>{
    const mane=is('lion','bison','tamarin'),big=id==='Na2O'||id==='Na2SO4'||id==='Es'
    const hair=id==='Na2O'?0xd32e29:id==='Na2CO3'?cream:id==='Ce'?0xe46012:id==='Es'?white:is('lion')?q:c
+   if(mane||is('wolf'))for(let i=0;i<17;i++){
+    const a=tau*i/17,X=sin(a),Y=cos(a),r=big?.812:.693
+    s.stroke([[.318*X,.312*Y,-.091,.082,.065],[.46*X,.425*Y,-.053,.146,.115],[r*.83*X,r*.79*Y,-.126,.113,.071],[X*r+.085*Y,Y*r-.091*X,-.239,.074,.053],[X*(r+.103),Y*(r+.067)+.058*sin(i*3),-.372,.001,.001]],fade(hair,i%3?hair:q),0,[X,Y,0],9,3)
+   }
    if(mane)for(let i=0;i<17;i++){
     const a=tau*i/17,x=sin(a),y=cos(a)
     quill(s,x*.29,y*.281,-.097,x*(big?.49:.355),y*(big?.452:.311),-.199,.168,hair,tint(hair,white,.43))

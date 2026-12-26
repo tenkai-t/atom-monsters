@@ -1,9 +1,9 @@
 // Field species 13–62. Local rest lengths are measured from a planted foot.
 // Each mount is a poseable piece of the skeleton, not a projected portrait.
-import {Skin,PI,tau,joint,sin,cos,abs,max,min,sat,tint,smooth,atan2} from './sculpt.js?v=500'
-import {two,fade,white,cream,amber,red,mask,pinna,plant,stance,fringe,flexor,haunch,plume,toes,jewel,footShadow} from './plumage.js?v=500'
-import {face} from './portraits.js?v=500'
-import {lids} from './hakumo.js?v=500'
+import {Skin,PI,tau,joint,sin,cos,abs,max,min,sat,tint,smooth,atan2} from './sculpt.js?v=510'
+import {two,fade,white,cream,amber,red,mask,pinna,plant,stance,fringe,flexor,haunch,plume,toes,jewel,footShadow} from './plumage.js?v=510'
+import {face} from './portraits.js?v=510'
+import {lids} from './hakumo.js?v=510'
 const navy=0x353453,jet=0x302939,sky=0x8fd5f5,leaf=0x94ce4a,rose=0xff7769,ice=0xd9f6ff,honey=0xf1a42e,pearl=0xfffaf2,steel=0x536589
 // Coat, markings, shoulder height, half-width, nose root, length, cranial scale, paw width.
 const forms={
@@ -66,7 +66,7 @@ function attach(B,parent,x,y,z,make){
 function wings(B,body,id,base,guard){
  const fold=['Al','SO2','LiF'].includes(id),dragon=['Pt','Al2O3'].includes(id),four=id==='H2SO4',motes=[]
  for(const d of two)for(let row=0;row<=(four?1:0);row++){
-  const c=id==='Al'?0xb6c8e9:id==='LiF'?ice:id==='Pt'?0xffeca9:id==='Al2O3'&&d===1?0x2e85ed:0xef3939
+  const c=id==='H2SO4'?0xffd680:id==='Al'?0x9880ac:id==='LiF'?ice:id==='Pt'?0xffeca9:id==='Al2O3'&&d===1?0x2e85ed:0xef3939
   const jointWing=joint(body,.263*d,row?-.043:.147,row?-.32:.095)
   const wing=joint(jointWing,d*.263,0,-.056),w=(row?.67:1)*(dragon?1.272:fold?.887:1.019)*(guard?1.156:1)
   const span=new Skin()
@@ -75,12 +75,12 @@ function wings(B,body,id,base,guard){
   const s=new Skin()
   if(fold||id==='Pt'){
    s.grid(22,14,(u,v)=>{
-    const bend=sin(v*PI),a=(.96-u*.115)*bend
-    s.point(d*(a*w+.086*(1-u))*u,(-.392+.87*v)*u-.125*sin(u*PI),-v*.869+.217-.096*sin(u*PI*4),tint(c,white,.23+.61*v+.082*cos(v*PI*12)),11)
+    const bend=sin(v*PI),a=(1.164-u*.092)*bend
+    s.point(d*(a*w+.086*(1-u))*u,(-.529+1.249*v)*u-.125*sin(u*PI),-v*.869+.217-.096*sin(u*PI*4),tint(c,white,.23+.61*v+.082*cos(v*PI*12)),11)
    },false,d<0)
    for(let j=0;j<6;j++){
     const v=(j+.5)/6
-    s.line([[0,0,0],[d*.47*w*sin(v*PI),v*.53-.37,.061-v*.624],[d*.85*w*sin(v*PI),v*.875-.391,.217-.86*v]],.022,j%2?white:amber,1)
+    s.line([[0,0,0],[d*.558*w*sin(v*PI),v*.62-.38,.061-v*.624],[d*1.072*w*sin(v*PI),v*1.249-.529,.217-.86*v]],.022,j%2?white:amber,1)
    }
   }
   if(!fold)for(let i=0;i<8;i++){
@@ -94,7 +94,7 @@ function wings(B,body,id,base,guard){
   motes.push({d,row,jointWing,wing})
  }
  return (t,v,j,n,r,turn,entry)=>{
-  const air=max(v,j,n*.48,guard?.61:dragon?.463:fold?.364:.377,entry),beat=t*(dragon?5.33:8.564)
+  const air=max(v,j,n*.48,guard?.61:dragon?.463:fold?.81:.67,entry),beat=t*(dragon?5.33:8.564)
   for(const {d,row,jointWing:g,wing:w} of motes){
    g.rotation.set(.17*cos(beat)+.34*row,d*(fold?.2:.58)*(1-air),d*(.518*air-.381+.42*air*sin(beat-row*.74)-row*.417)-turn*.26)
    w.rotation.set(.177*sin(beat+.22),d*((fold?1.28:.992)*(1-air)+.07),d*(.23*air*sin(beat-.62)-.18*r))
@@ -107,7 +107,7 @@ function pelt(B,body,id,c,q,l,guard){
  const mantle=joint(body,0,.182,-.122),moving=[],s=new Skin()
  if(terrapin){
   const h=id==='CuO'?.24:.49,accent=id==='CuCl2'?0xf3ac64:id==='Cu'?0xffcb56:0xef7245
-  s.oval(0,.017,0,.609,h,.745,c,1,28,14)
+  s.oval(0,.017,0,.609,h,.745,id==='Cu'?0xa23c37:c,1,28,14)
   for(let i=0;i<11;i++){
    const a=tau*i/11
    s.oval(.561*sin(a),.008,.686*cos(a),.131,.082,.143,tint(c,accent,.716),1)
@@ -117,8 +117,8 @@ function pelt(B,body,id,c,q,l,guard){
    s.oval(i*.31,y-.072,j*.379,.23,.118,.263,tint(c,0xffcf8d,.12),1,6,5,-i*.337,j*.348)
   }
   for(const d of two){
-   const swirl=attach(B,mantle,d*.45,.154,0,a=>spiral(a,0,0,0,.276,d,accent,white))
-   swirl.rotation.y=d*1.25
+   const swirl=attach(B,mantle,d*.572,.147,0,a=>spiral(a,0,0,0,.276,d,accent,white))
+   swirl.rotation.y=d*1.36
    if(id==='CuCl2')s.cube(.58*d,-.112,.055,.34,.128,.462,0x2aa7a1,1,.39*d,.35,-.27*d)
   }
  }else if(shell){
@@ -180,6 +180,12 @@ function crown(B,neck,id,base,second,side){
  const round=['C','CH3OH','CH4','CaO','Cl2'].includes(id),goat=['Mg','MgO'].includes(id)
  const collar=low?fringe(neck,B,id,base,second,'shield'):null
  const eyes=low?face(neck,B,[[-.298,.01,.01,.08],[-.23,.324,.34,.097],[-.13,.46,.424,.052],[.062,.481,.44,0],[.207,.385,.394,-.067],[.325,.228,.236,-.047],[.37,.006,.006,0]],id,.371,-.374,(a,y)=>tint(base,second,smooth(-.074,-.164,y+.035*cos(2*a)))):mask(neck,B,id,base,second)
+ if(id==='CH4'||id==='C2H4'){
+  for(const d of two){
+   spray(s,0,.327,.121,d*.253,.243,-.105,.114,0x678536,leaf)
+  }
+ }
+ if(id==='SiO2')for(const d of two)prism(s,.398*d,.061,.114,.101,.26,red,.062*d)
  if(id==='C'||id==='CH3OH'||id==='CH4'||id==='Ag'||id==='CO2'){
   for(let i=-6;i<=6;i++){
    const a=i*.235
@@ -198,12 +204,13 @@ function crown(B,neck,id,base,second,side){
  if(id==='NaOH'||id==='CO'||id==='Ag'||id==='CO2')for(let j=-2;j<=2;j++)spray(s,0,.247,0,j*.126,.298-.053*abs(j),-.366,.126,base,id==='CO2'?0x807a92:white)
  if(id==='Ca'||id==='Mg'||id==='MgO')for(let j=-1;j<=1;j++)s.oval(j*.106,.379,.015,.137,.106,.19,white)
  for(const d of two){
-  if(!low&&id!=='Fe2O3'&&!(id==='HF'&&d<0)){
+  if(!low&&id!=='SiO2'&&id!=='Fe2O3'&&!(id==='HF'&&d<0)){
    const long=['KCl','HCl','HF','H2O2'].includes(id),f=id==='F'||id==='F2'
    const ear=pinna(neck,B,d,round?'Cl':long?'K':'Li',id==='NaOH'?amber:id==='SiO2'?red:base,0xffad91,long?1.192:goat?.639:f?1.418:id==='Al2O3'?.71:1)
-   ear.scale.x=f?1.36:goat?.871:round?1.222:1
-   if(round){ear.scale.y=.867;ear.position.x=d*.238}
-   if(f)ear.scale.y=1.109
+   ear.scale.x=f?1.83:goat?1.31:round?1.48:1.11
+   if(round){ear.scale.y=1.032;ear.position.x=d*.301}
+   if(goat){ear.position.y=.128;ear.position.x=d*.363}
+   if(f)ear.scale.y=1.26
    if(long)ear.scale.z=1.38
    ears.push([ear,d])
   }
@@ -232,11 +239,11 @@ function crown(B,neck,id,base,second,side){
  if(s.count)s.put(neck,B.paint,B.fine)
  return (t,v,j,n,look,r,entry,p,turn,soft)=>{
   if(low){
-   eyes(max(r,lids(t,.317)),j>.537)
+   eyes(max(r,lids(t,.317)),r<.35&&(j>.537||sin(t*1.5)>-.59))
    collar(t,j,r,v,p,turn,soft,n)
   }else eyes(t,j,r,v,p,turn,soft,n)
-  neck.rotation.set(.041*sin(2.1*t)+.235*n-.222*j+.285*r,.69*look+.077*sin(t*1.68)+side*(.19+.686*entry),.064*cos(t*1.97)+side*.053)
-  for(const [ear,d] of ears)ear.rotation.z=d*(.107*n-.116*v+.069*sin(3.3*t+d)-.381*r+(id==='F'?.294*j*sin(t*4+d*1.57):id==='F2'?.342*entry:0))
+  neck.rotation.set(-.157+.041*sin(2.1*t)+.235*n-.222*j+.285*r,.69*look+.077*sin(t*1.68)+side*(.19+.686*entry),.064*cos(t*1.97)+side*.053)
+  for(const [ear,d] of ears)ear.rotation.z=d*((goat?-1.41:id==='F'||id==='F2'?-.097:0)+.107*n-.116*v+.069*sin(3.3*t+d)-.381*r+(id==='F'?.294*j*sin(t*4+d*1.57):id==='F2'?.342*entry:0))
  }
 }
 function brush(B,body,id,base,l){
@@ -246,7 +253,7 @@ function brush(B,body,id,base,l){
  if(id==='Cl2')return ()=>{}
  if(plumed||long){
   const up=id==='HF'||id==='C2H4'||id==='Ne',h=up?1.42:plumed?.853:id==='S'||id==='H2S'?.388:.708
-  const wide=plumed?.299:.14,c=id==='LiF'?red:id==='HF'?amber:base
+  const wide=id==='F'||id==='F2'||id==='C2H4'?.397:plumed?.299:.14,c=id==='LiF'?red:id==='HF'?amber:base
   const draw=(x,z,w=wide)=>[[x,0,0,.089],[x,.009,-.428,w*.65],[x,.262*h,-.803,w],[x,.756*h,-.954,w*.953],[x,h,-.873,w*.602],[x*.881,h*1.036,-.52,w*.19],[x*.737,h*.921,-.399,.003]]
   s.stroke(draw(0),v=>tint(c,id==='Ne'?rose:id==='S'||id==='H2S'?amber:white,smooth(.46,.734,v)),0,[1,0,0],18,4)
   if(plumed)for(let j=-3;j<=3;j++){
@@ -254,7 +261,14 @@ function brush(B,body,id,base,l){
    spray(s,side,.128,-.54,side*1.7,h*.57-.048*abs(j),-.53,.137,c,id==='LiF'?rose:pearl,0,[1,0,0])
    spray(s,side,.44*h,-.81,side*.82,h*.525,-.293+.022*abs(j),.09,c,id==='LiF'?rose:pearl,0,[1,0,0])
   }
-  if(id==='C2H4')s.oval(0,h*.889,-.397,.147,.139,.141,0x568df4,1)
+  if(id==='C2H4'||id==='HF'){
+   const r=id==='HF'?.462:.507
+   const curl=Array.from({length:31},(_,i)=>{
+    const a=i*.221,R=r*(1-i*.022)
+    return [0,.87+R*sin(a),-.613-R*cos(a),.17-i*.004]
+   })
+   s.stroke(curl,fade(c,cream),0,[1,0,0],14,2)
+  }
   if(id==='Ne')for(const d of two)s.line(draw(.101*d).slice(0,5).map(p=>p.slice(0,3)),.039,0xff5329,2)
   if(id==='CH4')for(let i=0;i<3;i++)s.oval(0,.16+i*.166,-.694-.102*i,.314,.103,.296,jet,0,13,9,0,-.428)
  }else{
@@ -376,12 +390,15 @@ function flier(B,id,guard){
   }
  }
  if(h.count)h.put(neck,B.paint,B.fine)
- if(royal||id==='NH3'||id==='NO')for(let i=0;i<(id==='NO'?1:3);i++){
+ if(royal||id==='DME'||id==='NH3'||id==='NO')for(let i=0;i<(id==='NO'?1:3);i++){
   const d=id==='NO'?0:i-1
   const g=attach(B,neck,.168*d,.293,0,s=>{
-   const y=.618-.086*abs(d)
+   const y=.618-.136*abs(d)
    for(let k=-1;k<=1;k++)spray(s,k*.032,0,0,.362*d+.094*k,y,-.579+.06*k,.129,id==='NH3'?white:0xb81227,id==='NH3'?cream:rose)
-   if(id==='NH3')s.oval(d*.335,y-.065,-.486,.159,.119,.21,pearl)
+   if(id==='NH3'||royal||id==='DME'){
+    const x=d*.581
+    plume(s,[[0,0,0,.056,.047],[x*.218,.291,-.119,.116,.079],[x*.541,y,-.361,.149,.105],[x*.86,y*.883,-.521,.103,.066],[x,y*.523,-.664,.001,.001]],id==='NH3'?white:red,id==='NH3'?pearl:rose,[0,0,1])
+   }
   })
   crown.push({g,d,i})
  }
@@ -414,10 +431,10 @@ function flier(B,id,guard){
  }
  const pace=insect?18.18:royal?5.523:owl?7.19:8.761
  function animate({time:t,phase:p=0,run:v=0,turn=0,look=0,joy:j=0,notice:n=0,rest:r=0,entry=0,calm=false}){
-  const cycle=t*pace,e=sin(PI*entry),f=max(v,j,e)*(calm?.23:1),spread=max(f,guard?.421:insect?.71:royal?.546:.142)
+  const cycle=t*pace,e=sin(PI*entry),f=max(v,j,e)*(calm?.23:1),spread=max(f,guard?.421:insect?.71:royal?.84:owl?.31:.653)
   body.position.y=(insect?.972:.459)+.018*cos(3.54*t)+.098*(insect?sin(t*2.44):0)+f*(.427+.066*cos(cycle))-.116*r
   body.rotation.set(.163*v-.078*j+.068*n,0,.038*sin(2.87*t)-turn*.344)
-  neck.rotation.set(.212*n+.044*sin(t*3.246)+.282*r-.192*j,.744*look+.126*sin(t*1.51)+.416*r,.116*cos(2.233*t)+turn*.14)
+  neck.rotation.set(-.16+.212*n+.044*sin(t*3.246)+.282*r-.192*j,.744*look+.126*sin(t*1.51)+.416*r,.116*cos(2.233*t)+turn*.14)
   eyes(t,j,max(r,id==='N'?.79*j:0),v,p,turn,calm?.16:1,n)
   for(const {g,d,tip} of feathers){
    const beat=cycle+(orb?d*.9:0)
@@ -449,19 +466,21 @@ function swimmer(B,id,guard){
    spray(s,0,0,0,sin(a)*.919,cos(a)*.899,-.063,.288,amber,0xffeda4)
   }
   for(let i=0;i<3;i++){
-   const a=(i+.5)*tau/3
+   const a=i*tau/3
    spray(s,0,0,-.067,.894*sin(a),.954*cos(a),-.221,.255,red,rose)
   }
  }else if(isHe){
   s.profile([[.207,.336,.314,.142],[.284,.596,.529,.129],[.467,.552,.493,.121],[.693,.353,.314,.122],[.786,.001,.001,.118]],v=>tint(honey,0xffebac,v),11,30,4)
   for(let i=0;i<12;i++){
    const a=tau*i/12,x=sin(a),z=cos(a)
-   s.oval(x*.512,.249,.154+z*.462,.128,.087,.122,i%2?cream:amber)
+   s.oval(x*.512,.249,.154+z*.462,.156,.146,.159,i%2?cream:0xffdb85,12)
+   s.oval(x*.397,-.289,.174+z*.35,.142,.112,.153,cream)
+   s.oval(x*.374,.572,.171+z*.336,.082,.067,.07,white,12)
    if(z>.532)continue
    const g=attach(B,body,x*.389,-.018,.17+z*.361,s=>{
     const h=.692+.173*cos(5*a)
     s.stroke([[0,0,0,.051],[x*.083,-.28,-.074,.042],[x*.168,-h*.683,.039,.033],[x*.183,-h,.068,.055]],fade(honey,cream))
-    for(let k=-1;k<=1;k++)s.oval(x*.179+k*.067,-h+.024*abs(k),.061,.081,.096,.087,white)
+    for(let k=-2;k<=2;k++)s.oval(x*.179+k*.061,-h+.024*abs(k),.061+.071*cos(k*3),.095,.116,.104,white)
    })
    tendrils.push(g)
   }
@@ -503,8 +522,8 @@ function swimmer(B,id,guard){
   body.rotation.set(.127*v+.104*n-.115*j,look*.519,.106*cos(flow*.67)-.247*turn)
   if(isHe)body.scale.set(1+.067*sin(flow+.89)+.11*j,1-.044*sin(flow),1+.051*sin(flow+.89))
   if(star)body.rotation.z+=.166*sin(t*2)+j*1.34
-  neck.rotation.set(.111*n+.192*r,look*.287,.082*sin(t*2.43))
-  eyes(max(r,lids(t,.184)),j>.421)
+  neck.rotation.set(-.153+.111*n+.192*r,look*.287,.082*sin(t*2.43))
+  eyes(max(r,lids(t,.184)),r<.35&&(j>.421||sin(t*1.5)>-.45))
   frill(t,j,r,v,p,turn,calm?.16:1,n)
   tendrils.forEach((g,i)=>g.rotation.set(-v*.927-.186*cos(flow-i*.281),0,.213*sin(flow-i*.342)))
   bones.forEach((g,i)=>{
