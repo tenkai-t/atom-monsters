@@ -1,9 +1,9 @@
 // Small curved surfaces shared by the observational models. The silhouette is
 // made with actual geometry. Only the iris, mouth and eyelids use face decals.
-import {PI,tau,cos,sin,sat,smooth,min,max,abs,tint,Skin,joint} from './sculpt.js?v=510'
-import {white,cream,plume,fade,two,fringe} from './plumage.js?v=510'
-import {face} from './portraits.js?v=510'
-import {lids} from './hakumo.js?v=510'
+import {PI,tau,cos,sin,sat,smooth,min,max,abs,tint,Skin,joint} from './sculpt.js?v=511'
+import {white,cream,plume,fade,two,fringe} from './plumage.js?v=511'
+import {face} from './portraits.js?v=511'
+import {lids} from './hakumo.js?v=511'
 export {PI,tau,cos,sin,sat,smooth,min,max,abs,tint,Skin,joint,white,cream,plume,fade,two,fringe}
 export const gold=0xffc44f,ink=0x392331,sky=0x70ddfa,rose=0xff8d9b,frost=0xd4e5ff,leaf=0x84c942,coal=0x393452
 export function part(B,parent,x,y,z,draw,edge=true){
@@ -69,15 +69,16 @@ export function saturn(s,r,c,n=2){
 export function visage(ctx,g,form='fur',shade=ctx.c,patch=cream){
  const {id,B,eye,rig,c,q}=ctx
  const avian=form==='beak',soft=form==='round',wide=form==='wide',fish=form==='fish'
- const hx=wide?1.143:soft?1.066:avian?.978:1,hy=wide?.865:fish?.924:1
+ const hx=id==='CuS'?.948:wide?1.143:soft?1.066:avian?.978:1,hy=id==='CuS'?1.046:wide?.865:fish?.924:1
  const rows=[[-.402,.005,.006,.038],[-.363,.194,.217,.073],[-.283,.342,.341,.092],[-.169,.45,.426,.058],[-.022,.479,.464,.026],[.121,.458,.443,-.013],[.254,.392,.376,-.043],[.353,.273,.288,-.06],[.428,.135,.126,-.047],[.447,.002,.003,-.044]]
- const badge=rig==='panda'||rig==='coati'||rig==='squirrel',stripe=rig==='lynx'||rig==='wolf',beak=avian?'bill-'+eye:fish||wide||['butterfly','moth','bagworm','slug','leaf','clam','dragonfly'].includes(rig)?'fin-'+eye:eye
+ const badge=rig==='panda'||rig==='coati'||rig==='squirrel',stripe=rig==='lynx'||rig==='wolf',beak=avian?'bill-'+eye:fish||wide||['butterfly','moth','bagworm','slug','leaf','clam','dragonfly'].includes(rig)?'fin-'+eye:eye==='Pt'?'gentle-'+eye:eye
  const set=face(g,B,rows.map(([y,x,z,b])=>[y*hy,x*hx,z,b]),beak,.425*hy,-.44*hy,(a,y,v)=>{
   a=abs(a)
   const spot=badge?.096*cos(5*a):stripe?.055*cos(7*a):0
   const edge=(soft||avian?.195:.073)+(soft?.135:0)-.108*cos(a*4)+spot
   let w=smooth(1.77,1.27,a)*smooth(edge+.052,edge-.043,y)
-  if(rig==='turtle')w=smooth(1.73,1.38,a)*smooth(.342,.204,y-.069*cos(3*a))
+  if(id==='CuS')w=smooth(.248,.094,y+.054*cos(3*a))
+  else if(rig==='turtle')w=smooth(1.73,1.38,a)*smooth(.342,.204,y-.069*cos(3*a))
   if(rig==='owl'||id==='Tc')w=max(w,smooth(1.31,.99,a)*smooth(.31,.19,y+.09*cos(a*6)))
   if(rig==='tapir'&&id==='Og')w=smooth(1.89,1.48,a)
   if(soft&&rig!=='panda')w*=.941
@@ -93,7 +94,7 @@ export function visage(ctx,g,form='fur',shade=ctx.c,patch=cream){
   return base
  },44)
  const s=new Skin()
- if(!fish&&!wide&&!avian)for(const d of two)for(let j=0;j<(soft?2:3);j++){
+ if(!fish&&!wide&&!avian&&!['Ar','Hg','Pd','Ga','CuS','Te','As','Sb'].includes(id))for(const d of two)for(let j=0;j<(soft?2:3);j++){
   quill(s,d*.35,.005-j*.098,-.045,d*(.174+.062*sin(1.23*j)),.115-.072*j,-.077,.109,j===2?patch:shade,j?patch:tint(shade,white,.67))
  }
  if(!fish&&!avian&&!wide&&!['tapir','elephant','anteater','gecko','boar','hippo','frog'].includes(rig)){
@@ -101,7 +102,7 @@ export function visage(ctx,g,form='fur',shade=ctx.c,patch=cream){
   s.oval(-.014,-.088,.514,.011,.006,.005,white,2)
  }
  if(s.count)s.put(g,B.paint,B.fine)
- const move=fringe(g,B,rig,shade,q,wide?'shield':'ruff',hx)
+ const move=rig==='turtle'||rig==='manatee'?()=>{}:fringe(g,B,rig,shade,q,wide?'shield':'ruff',hx)
  return ({t,j,r,pace,g:show,v,p,turn,soft,n,look})=>{
   move(t*pace,max(j,.7*show),r,v,p,turn,soft,n)
   const watch=soft*(1-v)*.46*Math.tanh(4*sin(t*pace*1.684+.71))

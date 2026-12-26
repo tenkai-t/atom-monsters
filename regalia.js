@@ -1,4 +1,4 @@
-import {PI,tau,sin,cos,smooth,max,min,tint,cream,white,fade,two,star,quill,velvet,gem,whorl,gold,rose,coal,ink,frost,sky,leaf,fan,bead,fork,saturn,petalCrown} from './ornaments.js?v=510'
+import {PI,tau,sin,cos,smooth,max,min,tint,cream,white,fade,two,star,quill,velvet,gem,whorl,gold,rose,coal,ink,frost,sky,leaf,fan,bead,fork,saturn,petalCrown} from './ornaments.js?v=511'
 const rainbow=[0xf26761,0xffb837,0xffda49,0x6bda83,0x38cbd4,0x7070d1,0xca82db]
 export function accents(o){
  const {add,id,body,head,is,c,q,w,h,l,dy}=o
@@ -95,14 +95,23 @@ export function accents(o){
   }
   back(s=>{
    s.oval(0,-.097,0,w*1.172,.359,l*.94,turtle?c:tint(c,white,.186),turtle?1:0)
-   if(turtle){
+   if(id==='CuS'||id==='Te'){
+    s.oval(0,.006,0,.602,.471,.683,c,0,24,14)
+    for(let i=0;i<3;i++){
+     const band=Array.from({length:49},(_,j)=>{
+      const a=tau*j/48,b=.095+i*.513+.115*cos(8*a)
+      return [.609*sin(a)*cos(b),.48*sin(b),.694*cos(a)*cos(b)]
+     })
+     s.line(band,i?.023:.042,id==='Te'?q:gold,1,8,[0,1,0])
+    }
+   }else if(turtle){
     for(let i=0;i<8;i++){
      const a=i*PI/4
      s.oval(.367*sin(a),.032,.411*cos(a),.213,.165,.196,id==='CuSO4'?0x8588cd:tint(c,cream,i%2?.155:.309),id==='CuSO4'?12:1)
     }
     for(let j=0;j<4;j++){
      const r=.554-.084*j
-     s.line(Array.from({length:23},(_,i)=>[sin(i*tau/22)*r,.028+j*.069+.056*sin(i*1.72),cos(i*tau/22)*r*l*1.37]),.026,id==='CuSO4'?0xd48046:id==='Te'?q:gold,1,[0,1,0])
+     s.line(Array.from({length:23},(_,i)=>[sin(i*tau/22)*r,.028+j*.069+.056*sin(i*1.72),cos(i*tau/22)*r*l*1.37]),.026,id==='CuSO4'?0xd48046:id==='Te'?q:gold,1,8,[0,1,0])
     }
     if(id==='CuF2')whorl(s,0,.345,-.164,.211,1,0xd3742f,.043)
    }
@@ -112,16 +121,26 @@ export function accents(o){
    add(body,0,.209,.276-k*.237,s=>{
     if(is('boar','wombat')){s.cube(0,.202,0,.374,.058,.149,q,1,0,.167);s.cube(0,.139,0,.388,.023,.125,gold,1);return}
     for(let j=-3;j<=3;j++){
-     const a=j*.396,b=sin(a),u=cos(a),r=spike?.79:.569
+     const a=j*.396,b=sin(a),u=cos(a),r=spike?.938:.569
      const x=.319*b,y=.213*u
      if(id==='Ds'&&j%2===0){
       s.cube(.577*b,.437*u,-.125,.088,.146,.11,c,1,0,-.27,-a)
       s.cube(.583*b,.439*u,-.235,.026,.066,.019,gold,2,0,0,-a)
       gem(s,.64*b,.64*u,-.14,.115,q,.159,1)
      }
-     quill(s,x,y,0,(r-.274)*b,(r-.163)*u,-(spike?.637:.412),spike?.162:.132,c,id==='Ds'?coal:id==='ZnCO3'?frost:id==='Sb'?0xb586fc:is('hedgehog')?q:0xbcbac6,spike&&id!=='Ds'?11:1,[0,0,1],true)
+     if(id==='As'||id==='Sb'){
+      // Three ridges catch the light independently along each tapered quill.
+      const tip=id==='As'?0xffdfbe:0xe7baff
+      s.grid(6,4,(v,f)=>{
+       const t=tau*v,R=.221*sin(PI*f),D=(.631-.031*k)*f
+       s.point(x+D*b+u*R*cos(t),y+D*u-b*R*cos(t),-.378*f+R*sin(t),tint(c,tip,.036+.62*f+.302*cos(3*t)),0)
+      },true)
+      s.line([[x,y,0],[x+.29*b,y+.29*u,.028],[x+(.631-.031*k)*b,y+(.631-.031*k)*u,-.378]],.008,tip,1,5)
+      continue
+     }
+     quill(s,x,y,0,(r-.274)*b,(r-.163)*u,-(spike?.531:.412),spike?.191:.132,spike?tint(c,cream,.17):c,id==='Ds'?coal:id==='ZnCO3'?frost:id==='Sb'?0xb586fc:is('hedgehog')?q:0xbcbac6,spike&&id!=='Ds'?11:1,[0,0,1],true)
     }
-   },(p,{t,g,v,a})=>p.rotation.x=-.085*k-.6*g*(.51+.471*sin(4*t-k))+.062*sin(a-k)*v)
+   },(p,{t,g,v,a})=>p.rotation.x=((id==='As'||id==='Sb')?.251-.331*k:spike?-.237*k:-.085*k)-.6*g*(.51+.471*sin(4*t-k))+.062*sin(a-k)*v)
   }
  }
  if(is('gecko')||id==='NaF'||id==='Sm'||id==='AgF'||id==='Ag2SO4'||id==='Na2SO4'||id==='Zr'||id==='AgCl'){
@@ -184,10 +203,10 @@ export function accents(o){
    s.line(Array.from({length:20},(_,i)=>[.45*sin(i*.21-2),-.387+.18*(1-cos(i*.21-2)),.308*cos(i*.21-2)]),.05,gold,1)
   }else side(d=>{for(let i=0;i<3;i++)s.oval(d*(.31+.046*i),-.154+.045*i,.352-.05*i,.03,.065,.023,id==='Hs'?cream:id==='Db'?sky:gold,1,10,6,.625*d)})
  })
- if(id==='Pd')side(d=>add(head,d*.383,-.164,.207,s=>{
-  s.oval(0,0,0,.258,.217,.23,cream,11)
-  s.oval(d*.058,.012,.222,.086,.039,.017,0xffc4c2)
- },(p,{g,t})=>p.scale.setScalar(.784+g*(.517+.369*sin(t*6)*d))))
+ if(id==='Pd')side(d=>add(head,d*.427,-.184,.306,s=>{
+  s.oval(0,0,0,.27,.251,.253,fade(0xf6d7c6,cream),0,22,14)
+  s.oval(d*.058,.012,.239,.086,.039,.017,0xffc4c2)
+ },(p,{g,t})=>p.scale.setScalar(.978+g*(.291+.236*sin(t*6)*d))))
  if(has('Na2S','Bk'))side(d=>add(head,d*.315,.242,-.103,s=>{
   if(id==='Bk'){
    for(let j=-1;j<2;j++)s.cube(d*.173,.203,j*.044,.237,.296,.025,j?0x844022:cream,1)

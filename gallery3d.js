@@ -2,7 +2,7 @@
 // Explicit preview, kept out of the save and the game's movement loop.
 ;(()=>{
  // The guide alternates left-facing profiles and front-facing pairs.
- const pose={H:.53,O:.414,H2O:.374,H2:0,O2:0,Au:.55,Cl:-.86,Na:-.73,Li:-.734,K:-.881,Fe:-.89,NaCl:-.349,Al:0,SO2:0,LiF:0,Kr:0,Mt:0,Pt:-.37,SO3:0,He:0,Ne:-.94,S:-.88,Cu:-.88,Si:-.854,N2:0,Cl2:0,F2:0,CH4:0,PH3:0,H2SO4:.573,Sc:-.66,C2H5OH:-.82,No:.3,Ho:-.72}
+ const pose={CuS:-.921,Ar:-.849,Pd:0,Sn:-.736,Rh:-.636,Ta:-.77,Pa:-.8,FeS:-.85,FeCl3:-.893,As:-.792,Sb:-.474,Te:-.787,H:.53,O:.414,H2O:.374,H2:0,O2:0,Au:.55,Cl:-.86,Na:-.73,Li:-.734,K:-.881,Fe:-.89,NaCl:-.349,Al:0,SO2:0,LiF:0,Kr:0,Mt:0,Pt:-.37,SO3:0,He:0,Ne:-.94,S:-.88,Cu:-.88,Si:-.854,N2:0,Cl2:0,F2:0,CH4:0,PH3:0,H2SO4:.573,Sc:-.66,C2H5OH:-.82,No:.3,Ho:-.72}
  const angleFor=id=>id?(pose[id]??-.417):0
  let list=fieldCast
  const sections=[
@@ -175,7 +175,7 @@
   try{
     const low=localStorage.getItem('atom.field.v1')==='low'
     const image=new Image();image.src='./assets/dawn.webp'
-    const [mod]=await Promise.all([import('./hill.js?v=510'),image.decode(),prepareShapes([state.id])])
+    const [mod]=await Promise.all([import('./hill.js?v=511'),image.decode(),prepareShapes([state.id])])
     if(!valid())return
     const gl=canvas.getContext('webgl2',{alpha:false,antialias:!low})
     if(!gl)return fail()

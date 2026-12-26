@@ -179,7 +179,7 @@ if('serviceWorker' in navigator&&navigator.serviceWorker.controller){
   dlg.showModal()
   try{
    const img=new Image();img.src='./assets/dawn.webp'
-   const [{viewer},{glade},{sky},creatures]=await Promise.all([import('./humans.js?v=510'),import('./hill.js?v=510'),import('./clearing.js?v=510'),import('./creatures.js?v=510'),img.decode()])
+   const [{viewer},{glade},{sky},creatures]=await Promise.all([import('./humans.js?v=511'),import('./hill.js?v=511'),import('./clearing.js?v=511'),import('./creatures.js?v=511'),img.decode()])
    if(key===serial&&dlg.open)cleanup=viewer(dlg,+i,CAST,music.reduce,{img,glade,sky,creatures})
   }catch(e){if(key!==serial)return;dlg.querySelector('output').textContent='3Dを開けません。通信環境とWebGLの設定をご確認ください。'}
  }

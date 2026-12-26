@@ -1,5 +1,5 @@
-import {Skin,T,PI,tau,V,joint,spline,mix,tint,sat,smooth,abs,sin,cos,min,max,contact,density} from './sculpt.js?v=510'
-import {face} from './portraits.js?v=510'
+import {Skin,T,PI,tau,V,joint,spline,mix,tint,sat,smooth,abs,sin,cos,min,max,contact,density} from './sculpt.js?v=511'
+import {face} from './portraits.js?v=511'
 const pearl=0xfff4e5,ivory=0xfff8ed,shade=0xe7cabe,tuft=0xfffaf0
 export function lids(t,shift=0){
  const p=(t+shift)%4.9

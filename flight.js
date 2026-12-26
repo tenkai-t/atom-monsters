@@ -1,11 +1,11 @@
-import {PI,tau,sin,cos,sat,smooth,joint,max,min,abs,tint,Skin,part,cream,white,fade,two,star,quill,visage,velvet,gem,whorl,gold,rose,coal,ink,frost,sky,leaf,fan,bead,fork,saturn,petalCrown} from './ornaments.js?v=510'
+import {PI,tau,sin,cos,sat,smooth,joint,max,min,abs,tint,Skin,part,cream,white,fade,two,star,quill,visage,velvet,gem,whorl,gold,rose,coal,ink,frost,sky,leaf,fan,bead,fork,saturn,petalCrown} from './ornaments.js?v=511'
 const rainbow=[0xff4935,0xff991d,0xf4ef69,0x8dc679,0x70ddf8,0x8b80d2,0xf9a3ef]
 export function avian(o){
  const {id,rig,body,pivot,c,q,add,on,air}=o
  const crane=rig==='crane',owl=rig==='owl',penguin=id==='Co',peacock=id==='Rh',hummer=id==='Ho'
  const tall=crane||id==='Nh',round=owl||penguin
  const high=crane?.908:air?.968:tall?.66:round?.599:.625
- const rise=crane?.671:round?.493:.418,reach=crane?.504:round?.182:.351
+ const rise=peacock?.568:crane?.671:round?.493:.418,reach=crane?.504:round?.182:.351
  const head=joint(body,0,rise,reach),foot=crane||id==='Y'?0xe06c54:gold
  head.scale.setScalar(crane?.752:owl?1.106:hummer?.806:.96)
  on(visage(o,head,'beak',c,id==='Y'||id==='I'?tint(c,ink,.4):cream))
@@ -135,14 +135,31 @@ export function avian(o){
    p.position.y=-.186+.098*r+.077*v*max(0,cos(a)*d)
   })
  }
- const n=peacock?13:id==='Cd'?3:id==='Sc'?2:7
+ if(peacock){
+  add(body,0,.103,.568,s=>{
+   for(let j=-2;j<=2;j++){
+    const x=j*.153,y=.044*j*j,z=-.031*j*j
+    for(let i=0;i<6;i++){
+     const a=i*tau/6
+     s.oval(x+.063*sin(a),y+.063*cos(a),z+.048,.064,.091,.034,fade(0xd76b85,0xffc2c4),0,11,7,-a)
+    }
+    s.oval(x,y,z+.085,.044,.051,.042,gold,1)
+   }
+  })
+ }
+ if(peacock)add(head,.238,.273,.273,s=>{
+  for(let i=0;i<7;i++)s.oval(.091*sin(i*.898),.087*cos(i*.898),0,.061,.094,.049,fade(0xc8547b,0xffd3d5),0,10,7,-i*.898)
+  whorl(s,0,0,.056,.081,1,0xc34b6b,.021)
+ })
+ const n=peacock?10:id==='Cd'?3:id==='Sc'?2:7
  for(let i=0;i<n;i++){
   const ix=i/(n-1)*2-1,rooster=id==='Nh'
   add(body,0,.073,-.316,s=>{
    if(peacock){
     quill(s,0,0,0,0,1.457,-.144,.201,q,cream,11,[0,0,1],true)
-    s.hoop(0,1.149,-.077,.131,.239,.019,gold,1)
-    s.oval(0,1.149,-.085,.133,.225,.074,0xaecbff,11)
+    s.hoop(0,1.149,-.077,.158,.277,.019,gold,1)
+    s.oval(0,1.149,-.085,.153,.261,.074,ix<0?0xccadf5:0xaecbff,12)
+    s.hoop(0,1.149,.006,.101,.206,.013,gold,1)
     star(s,0,1.179,.009,.055,white,2)
    }else if(rooster){
     s.stroke([[0,0,0,.108,.055],[.014,.46,-.417,.158,.065],[.051,.673,-.921,.174,.061],[.087,.51,-1.261,.124,.052],[.08,.276,-1.239,.003,.002]],fade(q,i%2?cream:sky),1)
@@ -151,8 +168,8 @@ export function avian(o){
     quill(s,0,.075,-.539,0,.271,-.516,.153,white,[sky,rose,0x9974e8][i])
    }else quill(s,0,0,0,0,.26+ix*.058,id==='Sc'?-1.331:-.62+.134*abs(ix),id==='Sc'?.081:.122,c,q)
   },(p,{t,g,v,a,soft})=>{
-   p.rotation.z=peacock?ix*(.952+.46*g)+.05*sin(t*2)*soft:rooster?ix*.724:0
-   p.rotation.y=peacock?0:ix*(.528+.181*g)+.129*v*sin(a)
+   p.rotation.z=peacock?ix*(1.315+.084*g)+.05*sin(t*2)*soft:rooster?ix*.724:0
+   p.rotation.y=peacock?.492:ix*(.528+.181*g)+.129*v*sin(a)
    p.rotation.x=peacock?-.278+.184*g:.101*sin(t*3+i)*soft-.146*v+.239*g
   })
  }

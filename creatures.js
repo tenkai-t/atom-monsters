@@ -1,9 +1,9 @@
-import {companion} from './bestiary.js?v=510'
-import {paintCreature,joint,Skin,PI,tau,sin,cos,min,max} from './sculpt.js?v=510'
-import {hakumo} from './hakumo.js?v=510'
-import {upright} from './glider.js?v=510'
-import {walker} from './pride.js?v=510'
-import {bird} from './wings.js?v=510'
+import {companion} from './bestiary.js?v=511'
+import {paintCreature,joint,Skin,PI,tau,sin,cos,min,max} from './sculpt.js?v=511'
+import {hakumo} from './hakumo.js?v=511'
+import {upright} from './glider.js?v=511'
+import {walker} from './pride.js?v=511'
+import {bird} from './wings.js?v=511'
 
 function pair(B,rabbits){
  const root=joint(),a=rabbits?hakumo(B):bird(B,'O'),b=rabbits?hakumo(B,true):bird(B,'O')

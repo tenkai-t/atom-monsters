@@ -26,7 +26,7 @@ Mo otter 746367 e7ce9b C 102 163
 Tc finch f5f1e5 33caca O 104 232
 Ru tapir 3d3448 e4d6f1 Pt 98 153
 Rh peacock e6c3e2 f4a6bd Li 90 156
-Pd hamster d3bfcb ffe4df Pt 99 263
+Pd hamster e1c9c0 ffe4df Pt 99 263
 Cd finch ffc33a fff0ab Na 101 246
 In puffin 283980 f3ce76 Na 102 227
 Sn hermit e58568 d8c8bf O 97 175
@@ -125,7 +125,7 @@ K2S frog 8151b4 f6cc4b K 100 228
 MgS sheep ffe9b8 ffd05d Cl 98 163
 CaS lamb fde8bf e7b444 H2O 94 144
 ZnS pill b2db3e eff989 Na 98 207
-CuS turtle 2b3467 e8b53b Na 96 126
+CuS turtle 494878 e8b53b H2O 96 126
 Cu2S crab 363361 d78f50 Na 94 178
 Al2S3 rover ebe8ea e2a52d Fe 97 152
 FeS tapir 393141 e9ab50 C 97 157

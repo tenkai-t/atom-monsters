@@ -1,4 +1,4 @@
-import {PI,tau,sin,cos,sat,smooth,joint,max,min,abs,tint,Skin,part,cream,white,fade,two,star,quill,visage,velvet,gem,whorl,gold,rose,coal,ink,frost,sky,leaf,fan,bead,fork,saturn,petalCrown} from './ornaments.js?v=510'
+import {PI,tau,sin,cos,sat,smooth,joint,max,min,abs,tint,Skin,part,cream,white,fade,two,star,quill,visage,velvet,gem,whorl,gold,rose,coal,ink,frost,sky,leaf,fan,bead,fork,saturn,petalCrown} from './ornaments.js?v=511'
 const spectrum=[0xff6a50,0xffc038,0xffdf57,0x79e694,0x77c8ff,0x9078eb,0xf08adc]
 export function swimmer(o){
  const {id,rig,body,pivot,add,on,c,q}=o
@@ -27,7 +27,9 @@ export function swimmer(o){
   }
   if(id==='Ar')for(let i=0;i<23;i++){
    const a=i*2.4,r=Math.sqrt((i+.5)/23)
-   bead(s,.432*r*cos(a),.5-.331*r*r,-.137+.536*r*sin(a),.119+.064*(.5+.5*cos(i)),i%2?0xc5bbfa:sky)
+   const x=.552*r*cos(a),y=.692-.432*r*r,z=-.169+.618*r*sin(a),size=.161+.077*(.5+.5*cos(i))
+   bead(s,x,y,z,size,i%2?0xe1c8f7:0xc2dcff)
+   s.oval(x-.036,y+.081,z+size*.871,.032,.041,.017,white,2)
   }
   if(id==='Sg')for(let d of two)for(let j=0;j<6;j++)
    quill(s,0,.235*d,0,.023,d*(.824-.091*j),-.271-.135*j,.185,c,q,1,[1,0,0],true)
@@ -51,8 +53,8 @@ export function swimmer(o){
   if(id==='At')s.stroke([[0,-.039,.361,.144],[0,-.088,.529,.096],[0,-.083,.685,.086]],fade(c,q),11)
   if(seal||id==='FeCO3')for(const d of two){
    if(id==='Ar'){
-    s.oval(.096*d,-.111,.482,.138,.124,.136,c)
-    s.oval(.067*d,-.053,.594,.029,.024,.032,ink)
+    s.oval(.103*d,-.087,.457,.124,.086,.106,c)
+    s.oval(.064*d,-.048,.549,.029,.024,.032,ink)
    }
    for(let i=0;i<3;i++)s.line([[.19*d,-.166,.414],[.344*d,-.127-.038*i,.361],[.609*d,-.092-.11*i,.262]],.007,white)
   }

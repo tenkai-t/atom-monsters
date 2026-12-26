@@ -1,10 +1,10 @@
-import {PI,tau,sin,cos,sat,smooth,joint,max,min,abs,tint,Skin,part,cream,white,fade,two,star,quill,visage,velvet,gem,whorl,gold,rose,coal,ink,frost,sky,leaf,fan,bead,fork,saturn,petalCrown} from './ornaments.js?v=510'
+import {PI,tau,sin,cos,sat,smooth,joint,max,min,abs,tint,Skin,part,cream,white,fade,two,star,quill,visage,velvet,gem,whorl,gold,rose,coal,ink,frost,sky,leaf,fan,bead,fork,saturn,petalCrown} from './ornaments.js?v=511'
 export function invertebrate(o){
  const {id,rig,c,q,air,body,pivot,add,on}=o
  const has=(...ids)=>ids.includes(id),wing=rig==='butterfly'||rig==='moth',bug=rig==='beetle'
  const slug=rig==='slug'||rig==='snail',claw=rig==='crab'||id==='Sn',flat=rig==='trilobite',clam=id==='Mc',skater=id==='Fl',cocoon=id==='Hf'
  const height=air?.982:skater?.519:flat?.312:clam?.456:slug?.223:.409
- const neck=slug?.452:clam?.039:flat?-.019:.141,z=slug?.51:wing?.213:clam?.236:.467
+ const neck=slug?.452:id==='Sn'?.038:clam?.039:flat?-.019:.141,z=slug?.51:wing?.213:clam?.236:.467
  const head=joint(body,0,neck,z)
  head.scale.setScalar(wing?.684:skater?.641:flat?.731:claw?.899:.829)
  on(visage(o,head,claw||clam?'wide':wing||cocoon?'round':'fish',id==='Kr'||id==='Mt'?cream:c,cream))
@@ -90,7 +90,7 @@ export function invertebrate(o){
  if(has('Bh','Cn'))for(let i=0;i<3;i++)add(body,0,.353,-.118,s=>saturn(s,.494+.069*i,gold,1),(p,{g,t})=>{
   p.rotation.set(-1.19+.291*i,.738*i*(1-g),t*(.431+i*.18))
  })
- if(slug||id==='Sn')add(body,0,.401,-.264,s=>{
+ if(slug||id==='Sn')add(body,0,id==='Sn'?.453:.401,id==='Sn'?-.097:-.264,s=>{
   s.oval(0,0,0,.445,.478,.489,id==='Bi'?0xab8bf1:id==='Sn'?q:tint(c,q,.33),11)
   if(id==='Bi')for(let j=0;j<6;j++){
    const w=.512-j*.067
@@ -98,10 +98,20 @@ export function invertebrate(o){
   }
   for(let d of two)for(let i=0;i<27;i++){
    const a=i*.495,r=.378*(i+1)/27
-   s.oval(d*(.446-r*.296),r*cos(a),r*sin(a),.064,.069,.066,gold,1)
+   s.oval(d*((id==='Sn'?.566:.446)-r*.296),r*cos(a),r*sin(a),.064,.069,.066,gold,1)
   }
   if(id==='CaCO3'||id==='Ag2CO3')for(let i=0;i<11;i++)bead(s,sin(i)*.44,-.144,cos(i)*.51,.091)
-  if(id==='Sn')quill(s,0,.089,0,0,.508,-.466,.235,q,white,11)
+  if(id==='Sn'){
+   s.oval(0,0,.024,.561,.498,.586,q,0,24,15)
+   s.hoop(0,-.129,.488,.484,.318,.048,gold,1)
+   // Tapering whorls, with a raised brass lip around the opening.
+   for(let i=0;i<4;i++){
+    const r=.481-.121*i
+    s.oval(0,.114+.153*i,-.197-.133*i,r,.236-.031*i,r,q,0,20,14,0,-.37)
+    s.line(Array.from({length:29},(_,k)=>[r*sin(k*tau/28),.072+.151*i+.257*r*cos(k*tau/28),-.197-.133*i+r*cos(k*tau/28)]),.021,gold,1,8,[0,1,0])
+   }
+   s.hoop(0,-.162,.376,.454,.336,.041,gold,1)
+  }
  },(p,{t,v,g,a})=>p.rotation.set(.112*v*sin(a),.097*sin(t*2)+.308*g,.177*g*cos(t*7)))
  if(cocoon||clam)for(const d of two)add(body,0,0,-.126,s=>{
   if(clam){
@@ -123,23 +133,42 @@ export function invertebrate(o){
   else{p.position.y=d*.062+.319*g;p.rotation.y=.627*d+.141*sin(t*2)}
  })
  if(wing||has('Fr','Pr','Fl','AlCl3','ZnSO4'))for(const d of two){
-  for(let l=0;l<2;l++)add(body,d*.122,.172,.12-l*.18,s=>{
-   const dragon=id==='Fr'||id==='Fl',r=dragon?1.202:wing?(l?.933:1.11):.711
-   const dir=wing?(l?-.797:.857):l?-.551:.682
+  for(let l=0;l<2;l++)add(body,d*.122,wing?.132:.172,.12-l*.18,s=>{
+   const dragon=id==='Fr'||id==='Fl',r=dragon?1.202:wing?(l?1.035:1.18):.711
+   const dir=rig==='butterfly'?(l?-.623:1.073):wing?(l?-.797:.857):l?-.551:.682
    const clear=id==='Kr'||id==='Fr'||id==='ZnSO4'
    const fill=id==='Mt'?0x323e97:clear?tint(q,frost,.352):q
-   s.stroke([[0,0,0,.077,.038],[r*.447*d,.34*dir,-.117,dragon?.124:.234,.053],[r*.793*d,.71*dir,-.194,dragon?.131:wing?.388:.319,.041],[r*d,dir,-.283,.008,.008]],v=>tint(fill,id==='Kr'?c:id==='Mt'?gold:white,smooth(.477,.976,v)),clear?12:1,[0,0,1],16,6)
+   s.stroke([[0,0,0,.077,.038],[r*.447*d,.34*dir,-.117,dragon?.124:wing?.332:.234,.053],[r*.793*d,.71*dir,-.194,dragon?.131:wing?.437:.319,.041],[r*d,dir,-.283,.008,.008]],(v,u)=>{
+    if(id==='Kr'||id==='Mt'){
+     const vein=.08*cos(7*tau*u+v*4)
+     const pigment=id==='Kr'?tint(cream,0xc3bcf3,.32+.21*cos(u*tau*3)+vein):tint(c,0x929dfc,.05+.21*cos(u*tau*3)+vein)
+     return tint(pigment,id==='Kr'?c:gold,max(smooth(.77,.94,abs(sin(tau*u))),smooth(.592,.799,v)))
+    }
+    return tint(fill,white,smooth(.477,.976,v))
+   },wing?0:clear?12:1,[0,0,1],16,6)
+   if(id==='Kr'||id==='Mt'){
+    const edge=id==='Kr'?0x302558:0xe6a330
+    // Inlaid iridescent lobes and stars travel with each articulated wing.
+    const light=id==='Kr'?[0xc9eaff,0xffe1ea,0xb1c9fa]:[0x8673dd,0x7293e8,0x435298]
+    for(let i=-1;i<=1;i++){
+     const a=.489+i*.102,b=.474-i*.147
+     const x=d*r*a,y=dir*b
+     s.stroke([[0,0,.041,.011,.006],[x*.54,y*.57,.009,.082,.017],[x,y,-.048,.104,.022],[x*1.263,y*1.28,-.091,.005,.004]],fade(light[i+1],id==='Kr'?cream:0xc7b2ed),0,[0,0,1],12,4)
+     star(s,d*r*(.824+i*.114),dir*(.796-i*.139),-.094,i?.046:.123,id==='Kr'?gold:cream,2)
+    }
+    if(l)s.stroke([[d*r*.862,dir*.729,-.221,.064],[d*r*.987,dir*.924,-.258,.073],[d*r*1.038,dir*1.164,-.289,.021],[d*r*1.134,dir*1.262,-.255,.001]],edge)
+   }
    // A curved leading spar and a forked network inside the membrane.
    for(const side of two){
     const vein=(x,y,z)=>[d*r*x,dir*x*.86+y*side,z]
-    const w=dragon?.081:.179
+    const w=dragon?.081:wing?.263:.179
     s.stroke([[0,0,.031,.012],[...vein(.398,w*.68,-.061),.018],[...vein(.727,w,-.144),.014],[d*r*.965,dir*.949,-.248,.002]],fade(c,cream),1,[0,0,1],7,3)
     for(let i=0;i<3;i++){
      const x=.27+i*.165
      s.line([vein(x,0,-.034-i*.026),vein(x+.089,w*.416,-.056-i*.031),vein(x+.16,w*.927,-.074-i*.034)],.007,tint(fill,white,.5),1,5)
     }
    }
-   if(!dragon)for(let j=-2;j<=2;j++){
+   if(!dragon&&id!=='Kr'&&id!=='Mt')for(let j=-2;j<=2;j++){
     const y=dir*(.725+.162*j)
     s.line([[0,0,.024],[r*d*.417,.395*y,-.056],[r*d*.774,y,-.142]],.011,id==='Mt'?gold:c,1)
     if(wing){
@@ -154,7 +183,7 @@ export function invertebrate(o){
   },(p,{v,t,g,soft,turn})=>{
    const phase=t*(id==='Fr'?19:wing?5.13:8.241)-l*.576
    const beat=sin(phase-.224*cos(phase))
-   p.rotation.set(-.187-l*.13,d*((rig==='butterfly'?.193:.367)+(.342+.192*v)*beat*soft+(.842-.247*beat)*g),d*(.183+.085*beat)+.18*turn)
+   p.rotation.set((wing?-.048:-.187)-l*.13,d*((rig==='butterfly'?.077:.367)+(.342+.192*v)*beat*soft+(.842-.247*beat)*g),d*((wing?.035:.183)+.085*beat)+.18*turn)
    if(!wing)p.rotation.x=skater?-.19:-.7
    p.rotation.x+=.209*soft*cos(phase-.355)*(.771+.25*v)-.23*g
   })
