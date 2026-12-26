@@ -1,4 +1,5 @@
-import {PI,tau,sin,cos,sat,smooth,joint,max,min,abs,tint,Skin,part,cream,white,fade,two,star,quill,visage,velvet,gem,whorl,gold,rose,coal,ink,frost,sky,leaf,fan,bead,fork,saturn,petalCrown} from './ornaments.js?v=511'
+import {putFilm} from './sculpt.js?v=520'
+import {PI,tau,sin,cos,sat,smooth,joint,max,min,abs,tint,Skin,part,cream,white,fade,two,star,quill,visage,velvet,gem,whorl,gold,rose,coal,ink,frost,sky,leaf,fan,bead,fork,saturn,petalCrown} from './ornaments.js?v=520'
 const spectrum=[0xff6a50,0xffc038,0xffdf57,0x79e694,0x77c8ff,0x9078eb,0xf08adc]
 export function swimmer(o){
  const {id,rig,body,pivot,add,on,c,q}=o
@@ -96,7 +97,23 @@ export function swimmer(o){
   }
  }else{
   for(const d of two){
-   add(body,d*w*.679,-.039,.208,s=>{
+   add(body,d*w*.679,-.039,.208,(s,group)=>{
+    if(id==='Eu'||id==='Li2S'||id==='Rn'){
+     const fish=id==='Li2S',fairy=id==='Eu',color=fish?0xf1332f:fairy?(d>0?0x429afc:0xff689f):0xbac6fa
+     const film=new Skin(),edge=fish?gold:cream
+     if(fish){
+      const surface=(u,v)=>[d*(1.01-.23*(1-v))*u,(v-.34+.081*abs(sin(4*PI*v)))*u+.155*sin(PI*u),-.22*u+.048*sin(4*PI*v)*u]
+      film.grid(14,25,(u,v)=>film.point(...surface(u,v),tint(color,0xffb555,.62*(1-u)),12),false,d<0)
+      for(let j=0;j<=4;j++)s.line(Array.from({length:9},(_,i)=>surface(i/8,j/4)),j===4?.024:.011,edge,1)
+     }else for(const sign of two){
+      const end=fairy?(sign>0?.66:-.88):sign*.48,reach=fairy?.821:1.036
+      film.stroke([[0,0,0,.033,.027],[d*.39,end*.37,-.079,.222,.061],[d*reach*.8,end*.83,-.174,.187,.041],[d*reach,end,-.198,.002,.002]],v=>tint(color,white,.23+.54*v),12,[0,0,1],16,6)
+      s.line([[0,0,.016],[d*.39,end*.37,.003],[d*reach*.8,end*.83,-.124],[d*reach,end,-.198]],.011,edge,1)
+      for(let i=1;i<=3;i++)star(s,d*(.227+.124*i),end*(.31+.169*i),-.009,.028,white,2)
+     }
+     putFilm(film,group,o.B,fish?.76:.52,fish)
+     return
+    }
     if(seal||whale){
      s.stroke([[0,0,0,.133,.105],[.226*d,-.154,-.057,.208,.095],[.453*d,-.212,-.202,.176,.072],[.606*d,-.19,-.391,.004,.003]],fade(c,id==='Hg'?frost:cream),id==='Hg'?12:0)
     }else{
@@ -106,9 +123,9 @@ export function swimmer(o){
      if(id==='Rg')for(let i=1;i<5;i++)star(s,.197*i*d,.056,-.089*i,.07,white,2)
     }
    },(p,{t,a,v,g,turn,soft})=>{
-    p.rotation.x=seal?-.463:id==='Eu'?-.199:-.761
-    p.rotation.y=d*(.512+.128*v-.371*g)
-    p.rotation.z=d*(.314*sin(t*3.872)*soft+.346*sin(a)*v+g*(id==='Eu'?-1.13:.537))+.284*turn
+    p.rotation.x=id==='Li2S'||id==='Eu'||id==='Rn'?-.11:seal?-.463:id==='Eu'?-.199:-.761
+    p.rotation.y=d*((is('Li2S','Rn','Eu')?.126:.512)+.128*v-.371*g)
+    p.rotation.z=d*((id==='Li2S'?.46:0)+.314*sin(t*3.872)*soft+.346*sin(a)*v+g*(id==='Eu'?-1.13:.537))+.284*turn
    })
   }
   // An articulated tail: the wave travels from the pelvis towards the flukes.

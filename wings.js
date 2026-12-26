@@ -1,7 +1,7 @@
 // Distinct primary and secondary feathers. The outer primaries follow the
 // shoulder a fraction of a beat late, folding backwards on landing.
-import {joint,Skin,tau,PI,sin,cos,max,min,sat,tint} from './sculpt.js?v=511'
-import {plume,two,haunch,mask,amber,cream,white,footShadow,fade} from './plumage.js?v=511'
+import {joint,Skin,tau,PI,sin,cos,max,min,sat,tint} from './sculpt.js?v=520'
+import {plume,two,haunch,mask,amber,cream,white,footShadow,fade} from './plumage.js?v=520'
 const coral=0xf55347,scarlet=0xa92132,gold=0xf5aa23,navy=0x253157
 function fan(body,B,d,eagle){
  const wing=joint(body,.286*d,.112,.012),tip=joint(wing,d*.34,.119,.039)
@@ -15,6 +15,10 @@ function fan(body,B,d,eagle){
    const primary=outer?i%3===0?0xfffbea:eagle?0xffdf70:0xffcab0:i%2===0?l:eagle?0xe99116:0xff6c4b
    plume(feathers,[[0,0,0,.038,.047],[x*.31,y*.374+.038,z*.39,h,.079],[x*.647,y*.626,z*.81,h,.064],
     [x*.931,y*.917+.073,z,.067,.042],[x*1.044,y+.167,z-.024,.001,.001]],outer?l:eagle?0x905028:scarlet,primary,[0,0,1],eagle?1:0,outer&&i<4)
+   if(outer){
+    // Split the primary tip while keeping the barb attached to its shaft.
+    for(const side of [-1,1])feathers.stroke([[x*.52,y*.49,z*.72,.018],[x*.746,y*.693+.068*side,z+.039,.037],[x*.951,y*.92+.057+side*.062,z+.014,.02],[x*1.07,y+.147+side*.047,z-.02,.001]],primary,0,[0,0,1],6,3)
+   }
   }
   if(!outer){
    for(let j=0;j<5;j++){

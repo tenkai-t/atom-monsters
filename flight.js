@@ -1,4 +1,4 @@
-import {PI,tau,sin,cos,sat,smooth,joint,max,min,abs,tint,Skin,part,cream,white,fade,two,star,quill,visage,velvet,gem,whorl,gold,rose,coal,ink,frost,sky,leaf,fan,bead,fork,saturn,petalCrown} from './ornaments.js?v=511'
+import {PI,tau,sin,cos,sat,smooth,joint,max,min,abs,tint,Skin,part,cream,white,fade,two,star,quill,visage,velvet,gem,whorl,gold,rose,coal,ink,frost,sky,leaf,fan,bead,fork,saturn,petalCrown} from './ornaments.js?v=520'
 const rainbow=[0xff4935,0xff991d,0xf4ef69,0x8dc679,0x70ddf8,0x8b80d2,0xf9a3ef]
 export function avian(o){
  const {id,rig,body,pivot,c,q,add,on,air}=o
@@ -10,7 +10,7 @@ export function avian(o){
  head.scale.setScalar(crane?.752:owl?1.106:hummer?.806:.96)
  on(visage(o,head,'beak',c,id==='Y'||id==='I'?tint(c,ink,.4):cream))
  add(body,0,0,0,s=>{
-  const w=round?.421:.382,h=penguin?.521:crane?.336:.423,l=round?.411:.583
+  const w=round?.48:crane?.382:.411,h=penguin?.554:crane?.336:owl?.47:.423,l=round?.411:.583
   s.oval(0,0,0,w,h,l,(v,u)=>tint(c,id==='Y'?coal:cream,smooth(.51,.82,cos(u))*.964+smooth(.372,.15,v)*.069),0,23,15)
   if(crane)s.stroke([[0,.012,.111,.204],[.041,.214,.428,.177],[-.009,.463,.286,.117],[0,.656,.46,.139]],fade(c,id==='Po'?cream:q),0,[1,0,0],18,5)
   else velvet(s,0,.278,.126,.334,.168,id==='I'?c:cream,id==='Re'||id==='Ho'?q:cream,12,.204)

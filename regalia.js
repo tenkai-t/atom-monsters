@@ -1,4 +1,5 @@
-import {PI,tau,sin,cos,smooth,max,min,tint,cream,white,fade,two,star,quill,velvet,gem,whorl,gold,rose,coal,ink,frost,sky,leaf,fan,bead,fork,saturn,petalCrown} from './ornaments.js?v=511'
+import {Skin,putFilm} from './sculpt.js?v=520'
+import {PI,tau,sin,cos,smooth,max,min,tint,cream,white,fade,two,star,quill,velvet,gem,whorl,gold,rose,coal,ink,frost,sky,leaf,fan,bead,fork,saturn,petalCrown} from './ornaments.js?v=520'
 const rainbow=[0xf26761,0xffb837,0xffda49,0x6bda83,0x38cbd4,0x7070d1,0xca82db]
 export function accents(o){
  const {add,id,body,head,is,c,q,w,h,l,dy}=o
@@ -316,8 +317,16 @@ export function accents(o){
  if(has('CuSO4','CuF2','LiCl','AlF3','Li2CO3','Li2SO4','CaSO4','FeF3','Ag2S','K2O','Ag2O','FeO','FeS','K2S','MgSO4','Li2O')){
   const sail=is('glider')||id==='CuF2',ribbon=id==='Li2SO4',ear=id==='CaSO4'
   for(const d of two){
-   add(ear||ribbon?head:body,d*(ear?.286:w*.677),ear?.22:ribbon?-.26:.116,sail?.184:-.182,s=>{
-    if(sail)fan(s,d,id==='CuF2'?1.061:.793,.859,id==='LiCl'?0xcd4240:id==='CuF2'?gold:cream,id==='LiCl'?leaf:white,8,0,-.446,.73)
+   add(ear||ribbon?head:body,d*(ear?.286:w*.677),ear?.22:ribbon?-.26:.116,sail?.184:-.182,(s,group)=>{
+    if(id==='AlF3'){
+     const skin=new Skin()
+     const position=(u,v)=>[d*(.25+.97*v)*u,(.91*v-.43+.142*Math.abs(sin(4*v*PI)))*u+.33*sin(u*PI),-.23*u-.08*sin(v*PI)]
+     skin.grid(13,25,(u,v)=>skin.point(...position(u,v),tint(0x9681a1,cream,v*.73+.19),12),false,d<0)
+     putFilm(skin,group,o.B,.63,true)
+     for(let j=0;j<=4;j++)s.line(Array.from({length:8},(_,i)=>position(i/7,j/4)),j===4?.042:.016,j===4?cream:0x796582,0)
+    }
+    else if(id==='K2O')fan(s,d,.92,.93,0xbd253b,0xff947e,6,0,.12,1.12)
+    else if(sail)fan(s,d,id==='CuF2'?1.061:.793,.859,id==='LiCl'?0xcd4240:id==='CuF2'?gold:cream,id==='LiCl'?leaf:white,8,0,-.446,.73)
     else if(id==='CuSO4')for(let i=0;i<2;i++){
      const z=.301-i*.551,h=.684+i*.178,x=d*(.746-.233*i),bronze=0xc26e2e
      const fanPoint=(u,v)=>[x*v+d*(u-.5)*.364*sin(PI*v),.071+h*v+.153*cos(u*PI)*sin(PI*v),z-.123*v+.117*sin(PI*v)]
@@ -329,12 +338,13 @@ export function accents(o){
     }
     else if(id==='MgSO4')for(let i=0;i<2;i++)quill(s,.101*d*i,.124,.719,.066*d,-.587,.243,.127,cream,white)
     else if(ear||ribbon)fan(s,d,ear?.588:.479,.639,ear?cream:gold,white,2,0,ear?.466:-.636,ear?1.1:.148)
-    else if(has('K2O','Ag2O','FeO','Li2O'))quill(s,0,.239,.085,d*.306,.411,-.193,.133,0xbb2439,0xfc8074)
+    else if(has('Ag2O','FeO','Li2O'))quill(s,0,.239,.085,d*.306,.411,-.193,.133,0xbb2439,0xfc8074)
     else for(let i=0;i<3;i++)quill(s,-d*.076,.061,.283-i*.291,.351*d,.582,-.082,.216,id==='FeF3'?0x658792:0xfdaf1a,gold,1)
    },(p,{t,v,a,g,j})=>{
     p.rotation.y=d*(.291+.167*v+(ribbon?.611*g:0))
     p.rotation.z=d*(sail?.237*sin(5*t+d*.513)-.306*g:ear?.476*g:.153*g+.05*sin(t*3))
-    if(sail)p.rotation.x=-.849+.218*g
+    if(sail)p.rotation.x=-.209+.218*g
+    if(id==='CuF2')p.rotation.z+=d*.481
     if(id==='CuSO4'){p.rotation.z=d*(.193-.385*g+.065*sin(3*t));p.rotation.y=d*(.363+.295*g)}
    })
   }

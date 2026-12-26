@@ -26,7 +26,7 @@ const server=http.createServer((req,res)=>{
  await p.goto('http://127.0.0.1:'+server.address().port+'/atom-monsters/')
  const data=await p.evaluate(async low=>{
  await prepareShapes(['Be'])
- const {T,Skin}=await import('./sculpt.js?v=511'),{portrait}=await import('./hill.js?v=511')
+ const {T,Skin}=await import('./sculpt.js?v=520'),{portrait}=await import('./hill.js?v=520')
  const c=document.createElement('canvas');c.style='height:300px;width:263px';document.body.append(c)
  let img=new Image();img.src='./assets/dawn.webp';await img.decode()
  const gl=c.getContext('webgl2')
@@ -34,7 +34,7 @@ const server=http.createServer((req,res)=>{
  const original=Skin.prototype.point
  Skin.prototype.point=function(...q){if(!q.slice(0,3).every(Number.isFinite)||q[3]===undefined||(Array.isArray(q[3])&&!q[3].every(Number.isFinite)))throw Error('NaN '+q.join());return original.apply(this,q)}
  const study=portrait(c,gl,img,low)
- let range=[],step=0
+ let range=[],step=0,filmCount=0
  const mv=new T.Matrix4(),mvp=new T.Matrix4()
  window.measure=(model,scene,cam)=>{
   model.root.updateMatrixWorld(true)
@@ -42,6 +42,11 @@ const server=http.createServer((req,res)=>{
   model.root.traverseVisible(obj=>{
    if(!obj.matrixWorld.elements.every(Number.isFinite))throw Error('matrix '+model.id)
    if(!obj.isMesh||obj.renderOrder===-1)return
+   if(obj.userData.membrane){
+    const mat=obj.material,alpha=mat.uniforms.opacity.value
+    if(!mat.transparent||mat.depthWrite||!(alpha>0&&alpha<1))throw Error('invalid wing film')
+    filmCount++
+   }
    const x=obj.geometry.attributes.position.array
    const m=mvp.multiplyMatrices(mv,obj.matrixWorld).elements
    for(let i=0;i<x.length;i+=3){
@@ -57,6 +62,7 @@ const server=http.createServer((req,res)=>{
  let t=performance.now()
  const cast=[...fieldCast.map(id=>[id,false]),...Array.from(guardians,id=>[id,true])]
  for(const [id,guard] of cast){
+  filmCount=0
   range=[0,0,0,0,0,0]
   for(const width of [263,450,335,273]){for(const offset of [0,.649,1.337]){
    c.style.width=width+'px'
@@ -67,6 +73,7 @@ const server=http.createServer((req,res)=>{
    }
   }
   }
+  if(['P','PH3','Al','SO2','LiF','Pt','Kr','Mt','Fr','Fl','ZnSO4','AlCl3','AlF3','Li2S','Rn','Eu'].includes(id)&&!filmCount)throw Error('missing membrane '+id)
   out.push([id+(guard?"*":""),+range[0].toFixed(3),+range[1].toFixed(3),range[2],range[3],+range[4].toFixed(3),+range[5].toFixed(3)])
  }
  return out

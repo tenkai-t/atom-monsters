@@ -1,9 +1,9 @@
 // A flying squirrel, a kangaroo and an otter. The forearms and the object
 // they carry are on the same shoulder axis so palms stay against the cube.
-import {Skin,joint,tau,PI,sat,smooth,mix,tint,sin,cos,abs,max} from './sculpt.js?v=511'
-import {gem} from './meadow.js?v=511'
-import {longEar} from './hakumo.js?v=511'
-import {two,cream,white,steel,amber,red,stance,plant,flexor,haunch,mask,pinna,plume,jewel,toes,footShadow,fade} from './plumage.js?v=511'
+import {Skin,joint,tau,PI,sat,smooth,mix,tint,sin,cos,abs,max} from './sculpt.js?v=520'
+import {gem} from './meadow.js?v=520'
+import {longEar} from './hakumo.js?v=520'
+import {two,cream,white,steel,amber,red,stance,plant,flexor,haunch,mask,pinna,plume,jewel,toes,footShadow,fade} from './plumage.js?v=520'
 function flameTail(parent,B){
  const tail=joint(parent,0,-.175,-.328),tufts=[]
  const stem=new Skin()
@@ -14,7 +14,7 @@ function flameTail(parent,B){
   tufts.push(r)
   for(let j=-2;j<=2;j++){
    const k=abs(j),x=j*.163,side=j<0?-1:1
-   const h=1.584-row*.312-.095*k,z=1.047-row*.072+.066*k
+   const h=1.584-row*.312-.115*k+.106*sin(j*2+row),z=1.047-row*.165+.105*k
    const f=[0x791831,0xb82539,0xec4930][row]
    plume(s,[[0,0,0,.062,.041],[.54*x,h*.157,-z*.51,.151,.096],
     [x,h*.447,-z*.794,.204,.139],[x*1.09,h*.769,-z*.867,.19,.121],
@@ -24,6 +24,7 @@ function flameTail(parent,B){
   for(const side of two)for(let n=0;n<3;n++){
    const y=1.22-row*.254-n*.255,off=.895-n*.13
    const x=side*(.406-n*.021)
+   s.stroke([[x*.66,y-.31,-off+.1,.068],[x*.92,y-.069,-off+.038,.084],[x*1.22,y+.161,-off-.13,.047],[x*1.28,y+.175,-off-.336,.001]],v=>tint(0xaa192c,0xffbc75,v),0,[side,0,0],7,4)
    plume(s,[[x*.5,y-.457,-off+.228,.024,.021],[x*.88,y-.25,-off+.091,.131,.054],[x,y-.026,-off,.133,.057],[x*1.092,y+.129,-off-.159,.104,.042],[x*1.182,y+.218,-off-.418,.001,.001]],0x911734,0xff7345,[side,0,0],0,true)
   }
   s.put(r,B.paint,B.fine)

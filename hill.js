@@ -1,12 +1,12 @@
-import {human} from './humans.js?v=511'
+import {human} from './humans.js?v=520'
 // The overlook is staged independently from the playable map. No discovery,
 // encounter or party state is touched when opening the illustrated cover.
-import {T,V,PI,tau,joint,Skin,seeded,contact,plane,detail,brushes,sat,smooth,tint,sin,cos,abs,max,min,mix,ease,release,releaseInk} from './sculpt.js?v=511'
-import {sky,glint} from './clearing.js?v=511'
-import {mio} from './mio.js?v=511'
-import {nemu} from './nemu.js?v=511'
-import {animal,scaleFor} from './creatures.js?v=511'
-import {stones,tower,flower,groundFS} from './meadow.js?v=511'
+import {T,V,PI,tau,joint,Skin,seeded,contact,plane,detail,brushes,sat,smooth,tint,sin,cos,abs,max,min,mix,ease,release,releaseInk} from './sculpt.js?v=520'
+import {sky,glint} from './clearing.js?v=520'
+import {mio} from './mio.js?v=520'
+import {nemu} from './nemu.js?v=520'
+import {animal,scaleFor} from './creatures.js?v=520'
+import {stones,tower,flower,groundFS} from './meadow.js?v=520'
 const rise=(x,z)=>Math.exp(-x*x-z*z)
 function summit(x,z){
  const height=2.47*rise((x-3.95)/3.91,(z+7.42)/3.73)+2.93*rise((x+5.47)/3.53,(z+8.42)/4.51)
@@ -128,9 +128,12 @@ export function portrait(canvas,gl,img,low){
   subject.updateMatrixWorld(true)
   box.makeEmpty()
   subject.traverseVisible(m=>{
-   if(!m.isMesh||m.renderOrder===-1||m.material.transparent)return
+   if(!m.isMesh||m.renderOrder===-1||(m.material.transparent&&!m.userData.membrane))return
    const g=m.geometry
-   if(!g.boundingBox)g.computeBoundingBox()
+   if(!g.boundingBox||g.userData.boundsVersion!==g.attributes.position.version){
+    g.computeBoundingBox()
+    g.userData.boundsVersion=g.attributes.position.version
+   }
    matrix.multiplyMatrices(view,m.matrixWorld)
    box.union(partBox.copy(g.boundingBox).applyMatrix4(matrix))
   })
@@ -287,6 +290,11 @@ export function portrait(canvas,gl,img,low){
     if(fresh&&id==='Rb')targetY+=.117
     // Leave clearance for splayed outer feathers and the curled tail during rolls.
     if(['B','V','FeCl3','Tc','Cd','In','W','Ts','Li2CO3','Li','K','Ce'].includes(id))distance*=id==='Li2CO3'?1.113:1.072
+    if(['H2SO4','C2H5OH','H2CO3'].includes(id)){
+     distance*=id==='H2CO3'?1.14:1.23
+     targetY+=id==='H2CO3'?.117:-.072
+    }
+    if(['Al','LiF','SO2'].includes(id)){distance*=1.154;targetY+=.059}
     eyeY=targetY+distance*(state.compare?.068:fresh?.156:.212)
     model.root.position.x=sin(angle)*(fresh?(forward?rig==='tapir'?-.372:-.142:long?.274:id==='Nh'?.278:id==='Er'?.185:.047):!['H','O','Li','K','Na','NaCl','H2O','Cl','H2','O2','Fe','Au'].includes(id)?.149:state.guard&&id==="Na"?.499:cat?.47:id==='Cl'?.282:id==='Li'||id==='K'||id==='H2O'?.365:0)
    }

@@ -1,4 +1,5 @@
-import {PI,tau,sin,cos,sat,smooth,joint,max,min,abs,tint,Skin,part,cream,white,fade,two,star,quill,visage,velvet,gem,whorl,gold,rose,coal,ink,frost,sky,leaf,fan,bead,fork,saturn,petalCrown} from './ornaments.js?v=511'
+import {putFilm} from './sculpt.js?v=520'
+import {PI,tau,sin,cos,sat,smooth,joint,max,min,abs,tint,Skin,part,cream,white,fade,two,star,quill,visage,velvet,gem,whorl,gold,rose,coal,ink,frost,sky,leaf,fan,bead,fork,saturn,petalCrown} from './ornaments.js?v=520'
 export function invertebrate(o){
  const {id,rig,c,q,air,body,pivot,add,on}=o
  const has=(...ids)=>ids.includes(id),wing=rig==='butterfly'||rig==='moth',bug=rig==='beetle'
@@ -133,19 +134,38 @@ export function invertebrate(o){
   else{p.position.y=d*.062+.319*g;p.rotation.y=.627*d+.141*sin(t*2)}
  })
  if(wing||has('Fr','Pr','Fl','AlCl3','ZnSO4'))for(const d of two){
-  for(let l=0;l<2;l++)add(body,d*.122,wing?.132:.172,.12-l*.18,s=>{
+  for(let l=0;l<2;l++)add(body,d*.122,wing?.132:.172,.12-l*.18,(s,g)=>{
+   const film=new Skin()
    const dragon=id==='Fr'||id==='Fl',r=dragon?1.202:wing?(l?1.035:1.18):.711
    const dir=rig==='butterfly'?(l?-.623:1.073):wing?(l?-.797:.857):l?-.551:.682
    const clear=id==='Kr'||id==='Fr'||id==='ZnSO4'
    const fill=id==='Mt'?0x323e97:clear?tint(q,frost,.352):q
-   s.stroke([[0,0,0,.077,.038],[r*.447*d,.34*dir,-.117,dragon?.124:wing?.332:.234,.053],[r*.793*d,.71*dir,-.194,dragon?.131:wing?.437:.319,.041],[r*d,dir,-.283,.008,.008]],(v,u)=>{
+   film.stroke([[0,0,0,.077,.038],[r*.447*d,.34*dir,-.117,dragon?.177:wing?.332:.234,.053],[r*.793*d,.71*dir,-.194,dragon?.189:wing?.437:.319,.041],[r*d,dir,-.283,.008,.008]],(v,u)=>{
     if(id==='Kr'||id==='Mt'){
      const vein=.08*cos(7*tau*u+v*4)
      const pigment=id==='Kr'?tint(cream,0xc3bcf3,.32+.21*cos(u*tau*3)+vein):tint(c,0x929dfc,.05+.21*cos(u*tau*3)+vein)
      return tint(pigment,id==='Kr'?c:gold,max(smooth(.77,.94,abs(sin(tau*u))),smooth(.592,.799,v)))
     }
     return tint(fill,white,smooth(.477,.976,v))
-   },wing?0:clear?12:1,[0,0,1],16,6)
+   },12,[0,0,1],20,7)
+   putFilm(film,g,o.B,clear?.34:wing?.62:.46)
+   if(id==='Kr'||id==='Mt'){
+    const border=id==='Kr'?0x29234d:gold
+    if(id==='Kr'){
+     for(let i=0;i<9;i++){
+      const a=tau*i/9,x=.81+.126*cos(a),y=.77+.126*sin(a)
+      s.oval(d*r*x,dir*y,-.154,.096,.099,.025,border)
+      star(s,d*r*x,dir*y,-.091,i%3?.023:.036,i%2?cream:gold,2)
+     }
+    }
+    for(const sign of two){
+     const a=Math.hypot(dir,r),dx=-dir*d*sign/a,dy=r*sign/a
+     s.stroke([[0,0,0,.016],[r*.447*d+.322*dx,.34*dir+.322*dy,-.117,.031],[r*.793*d+.431*dx,.71*dir+.431*dy,-.194,.049],[r*d,dir,-.283,.027]],border,0,[0,0,1],9,7)
+    }
+   }
+   if(!wing)for(const offset of [-1,0,1]){
+    s.line([[0,0,0],[.42*r*d,.34*dir+offset*.06,-.058],[.76*r*d,.72*dir+offset*(dragon?.08:.18),-.151],[r*d,dir,-.28]],offset?.007:.012,offset?frost:gold,1)
+   }
    if(id==='Kr'||id==='Mt'){
     const edge=id==='Kr'?0x302558:0xe6a330
     // Inlaid iridescent lobes and stars travel with each articulated wing.
@@ -184,7 +204,8 @@ export function invertebrate(o){
    const phase=t*(id==='Fr'?19:wing?5.13:8.241)-l*.576
    const beat=sin(phase-.224*cos(phase))
    p.rotation.set((wing?-.048:-.187)-l*.13,d*((rig==='butterfly'?.077:.367)+(.342+.192*v)*beat*soft+(.842-.247*beat)*g),d*((wing?.035:.183)+.085*beat)+.18*turn)
-   if(!wing)p.rotation.x=skater?-.19:-.7
+   if(!wing)p.rotation.x=skater||id==='Fr'||id==='ZnSO4'?-.19:-.7
+   if(id==='Fr')p.rotation.y*=.53
    p.rotation.x+=.209*soft*cos(phase-.355)*(.771+.25*v)-.23*g
   })
  }

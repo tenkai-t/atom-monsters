@@ -1,14 +1,14 @@
 // Small curved surfaces shared by the observational models. The silhouette is
 // made with actual geometry. Only the iris, mouth and eyelids use face decals.
-import {PI,tau,cos,sin,sat,smooth,min,max,abs,tint,Skin,joint} from './sculpt.js?v=511'
-import {white,cream,plume,fade,two,fringe} from './plumage.js?v=511'
-import {face} from './portraits.js?v=511'
-import {lids} from './hakumo.js?v=511'
+import {density,PI,tau,cos,sin,sat,smooth,min,max,abs,tint,Skin,joint} from './sculpt.js?v=520'
+import {white,cream,plume,fade,two,fringe} from './plumage.js?v=520'
+import {face} from './portraits.js?v=520'
+import {lids} from './hakumo.js?v=520'
 export {PI,tau,cos,sin,sat,smooth,min,max,abs,tint,Skin,joint,white,cream,plume,fade,two,fringe}
 export const gold=0xffc44f,ink=0x392331,sky=0x70ddfa,rose=0xff8d9b,frost=0xd4e5ff,leaf=0x84c942,coal=0x393452
 export function part(B,parent,x,y,z,draw,edge=true){
  const g=joint(parent,x,y,z),s=new Skin()
- draw(s)
+ draw(s,g)
  if(s.count)s.put(g,B.paint,edge?B.fine:null)
  return g
 }
@@ -49,7 +49,11 @@ export function fan(s,d,w,h,c,q,n=7,k=1,a0=-.58,a1=.87){
 export function velvet(s,x,y,z,rx,ry,c,b,n=11,len=.22){
  for(let i=0;i<n;i++){
   const a=tau*i/n,X=rx*sin(a),Y=ry*cos(a)
-  quill(s,x+X*.74,y+Y*.74,z,X*.55,y*.03+Y*.34-len,-.102,.145,c,b)
+  quill(s,x+X*.74,y+Y*.74,z,X*.55,y*.03+Y*.34-len*(1+.13*sin(i*4)),-.102,.121,c,b)
+  if(density()>=.47){
+   const h=len*(.84+.21*cos(5*i))
+   s.stroke([[x+X*.71,y+Y*.72,z,.038],[x+X,y+Y-h*.41,z+.053,.044],[x+X*1.32+.041*cos(a),y+Y*1.24-h,z-.018,.001]],fade(tint(c,b,.32),white),0,[0,0,1],6,3)
+  }
  }
 }
 export function petalCrown(s,r,c,q,n=5){

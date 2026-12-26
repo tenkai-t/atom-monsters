@@ -175,7 +175,7 @@
   try{
     const low=localStorage.getItem('atom.field.v1')==='low'
     const image=new Image();image.src='./assets/dawn.webp'
-    const [mod]=await Promise.all([import('./hill.js?v=511'),image.decode(),prepareShapes([state.id])])
+    const [mod]=await Promise.all([import('./hill.js?v=520'),image.decode(),prepareShapes([state.id])])
     if(!valid())return
     const gl=canvas.getContext('webgl2',{alpha:false,antialias:!low})
     if(!gl)return fail()

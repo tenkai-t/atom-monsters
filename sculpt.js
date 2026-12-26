@@ -1,6 +1,6 @@
 // Geometry for the clearing. Y is up, local +Z looks towards the viewer.
 // Static surfaces sharing a joint are welded into one indexed draw batch.
-import * as T from './lens.js?v=511'
+import * as T from './lens.js?v=520'
 export {T}
 export const {sin,cos,PI,abs,max,min,sqrt,pow,floor,atan2}=Math, tau=2*PI
 export const V=(...v)=>new T.Vector3(...v),sat=x=>min(1,max(0,x)),mix=(a,b,t)=>a+(b-a)*t
@@ -61,6 +61,9 @@ export class Skin{
  }
  oval(x,y,z,rx,ry,rz,c,k=0,n=14,m=9,rotz=0,tilt=0){
   n=max(lod<.4?6:7,Math.round(n*lod));m=max(lod<.4?4:5,Math.round(m*lod))
+  if(creatureInk&&k===0&&max(rx,ry,rz)>.29){
+   n=max(n,Math.round(30*lod));m=max(m,Math.round(20*lod))
+  }
   let cr=cos(rotz),sr=sin(rotz),ct=cos(tilt),st=sin(tilt)
   return this.grid(n,m,(u,v)=>{
    const b=(v-.5)*(PI-.002),a=u*tau,w=cos(b),X=sin(a)*w*rx,Y=sin(b)*ry,Z=cos(a)*w*rz,R=Y*ct-Z*st
@@ -73,7 +76,7 @@ export class Skin{
   // A round section can adjoin a flattened one. Interpolate the
   // second radius continuously rather than sampling an absent value.
   if(p.some(q=>q.length===5)&&p.some(q=>q.length===4))p=p.map(q=>q.length===4?[...q,q[3]]:q)
-  const rows=sub*(p.length-1),r=V(),d=V(),b=V(),a=V(),F=V(...front)
+  const coat=creatureInk&&k===0&&p.some(q=>q[3]>.047),rows=sub*(p.length-1),r=V(),d=V(),b=V(),a=V(),F=V(...front)
   let w,h
   this.grid(n,rows,(u,v,i,j)=>{
    if(!i){
@@ -88,7 +91,8 @@ export class Skin{
     w=max(.0002,e[3]);h=max(.0002,e[4]??e[3])
    }
    let x=w*sin(u*tau),z=h*cos(u*tau)
-   this.point(r.x+a.x*x+b.x*z,r.y+a.y*x+b.y*z,r.z+a.z*x+b.z*z,typeof c==='function'?c(v,u):c,k)
+   this.point(r.x+a.x*x+b.x*z,r.y+a.y*x+b.y*z,r.z+a.z*x+b.z*z,typeof c==='function'?c(v,u):c,k,
+    coat?cos(u*tau):0,coat?sin(u*tau):0,coat?v:0)
   },true)
   return this
  }
@@ -273,11 +277,18 @@ void main(){
  if(animal>.5 && kind<4.5 && (kind<1.5||kind>2.5)){
    // Soft reflected light and warm penumbra on the illustrated coats.
    float key=.66*L+.34*dot(n,normalize(vec3(-.4,.65,.72)));
-   float wash=.18+.5*smoothstep(-.65,.58,key)+.24*smoothstep(-.22,.11,key)+.08*key;
+   float wash=.12+.63*smoothstep(-.76,.86,key)+.15*smoothstep(-.26,.19,key)+.10*key;
    vec3 paper=mix(s*vec3(.68,.59,.66)+vec3(.064,.043,.072),s*vec3(1.01,.98,.95)+.022,wash);
    float roll=smoothstep(.48,.91,edge);
    paper+=roll*vec3(.12,.085,.056)*smoothstep(-.48,.45,L);
    paper=mix(paper,paper*vec3(.68,.52,.54),.46*smoothstep(.73,1.,edge));
+   if(kind<.5 && dot(st,st)>.45){
+    // Circular coordinates keep the pigment continuous across the seam.
+    float t=mode.y, phase=atan(st.y,st.x)*17.+1.6*sin(st.x*6.+t*3.)+2.*t;
+    float band=sin(phase), fine=sin(phase*2.+st.y*8.);
+    float visibility=1.-smoothstep(.65,2.8,length(fwidth(st))*17.);
+    paper+=visibility*sin(3.14159*t)*(.031*band+.014*fine+.015*band*band);
+   }
    col=mix(paper,col,kind<.5?.08:kind<1.5?.35:kind<3.5?.055:.52);
  }
  if(outline>.0)col=tint*vec3(.39,.26,.32)+vec3(.073,.037,.051);
@@ -340,4 +351,27 @@ export function release(root,shared){
 export function releaseInk(B){
  B.ink?.forEach(stack=>stack.forEach(tex=>tex.dispose()))
  B.ink?.clear()
+}
+
+// Render the thin lamina independently of the opaque ribs and wing joints.
+export function putFilm(s,parent,B,opacity,sheet=false){
+ const mat=new T.ShaderMaterial({
+  uniforms:{...B.paint.uniforms,opacity:{value:opacity}},
+  transparent:true,depthWrite:false,side:T.DoubleSide,vertexShader:vertex,
+  fragmentShader:`
+   varying vec3 tint,norm,ray;
+   uniform float opacity;
+   void main(){
+    vec3 n=normalize(norm);
+    float rim=1.-abs(dot(n,normalize(ray)));
+    float pearl=smoothstep(.22,.98,rim);
+    vec3 lustre=mix(vec3(.69,.91,1.),vec3(1.,.79,.93),.5+.5*sin(7.*rim+3.*abs(n.y)));
+    vec3 rgb=mix(tint,lustre,.08+.29*pearl)+.12*pearl;
+    gl_FragColor=vec4(rgb,mix(opacity,.94,pearl));
+   }`
+ })
+ mat.forceSinglePass=sheet
+ const mesh=s.put(parent,mat)
+ mesh.userData.membrane=true
+ return mesh
 }

@@ -1,6 +1,6 @@
-import {PI,tau,sin,cos,sat,smooth,joint,max,min,abs,tint,Skin,part,cream,white,fade,two,star,quill,visage,velvet,gem,whorl,gold,rose,coal,ink,frost,sky,leaf,fan,bead,fork,saturn,petalCrown} from './ornaments.js?v=511'
-import {pinna,toes,plant,stance,flexor,haunch} from './plumage.js?v=511'
-import {accents} from './regalia.js?v=511'
+import {PI,tau,sin,cos,sat,smooth,joint,max,min,abs,tint,Skin,part,cream,white,fade,two,star,quill,visage,velvet,gem,whorl,gold,rose,coal,ink,frost,sky,leaf,fan,bead,fork,saturn,petalCrown} from './ornaments.js?v=520'
+import {pinna,toes,plant,stance,flexor,haunch} from './plumage.js?v=520'
+import {accents} from './regalia.js?v=520'
 // Height at shoulder, breast width, rump length, head rise, reach, skull size and pad radius.
 const frames={
  mouse:[.46,.41,.53,.367,.46,1.08,.122],hamster:[.498,.478,.43,.415,.296,1.076,.126],
@@ -37,13 +37,20 @@ export function landAnimal(o){
  Object.assign(o,{head,neck,h,w,l,is,hoof})
  head.scale.setScalar(a)
  const r=hands?.507:short?w*.71:hoof?w*1.021:w*1.04
- s.oval(0,.015,hands?-.033:0,w,r,l,(v,u)=>tint(c,cream,.86*smooth(.444,.17,v+.048*cos(5*u))),0,25,16,0,hands?-.28:0)
+ s.oval(0,.015,hands?-.033:0,w*(round?1.124:1),r*(round?1.068:1),l,(v,u)=>tint(c,cream,.86*smooth(.444,.17,v+.048*cos(5*u))),0,25,16,0,hands?-.28:0)
  if(id==='CuS'){
   // Pale upright throat and curved indigo nape, seated below the shell rim.
   s.stroke([[0,0,.328,.237],[0,.039,.617,.218],[0,.214,.802,.169],[0,.502,.919,.142],[0,.767,.864,.144],[0,dy,z,.177]],(v,u)=>tint(0xffe7bd,c,smooth(.46,.74,-cos(u*tau))),0,[0,0,1],22,5)
  }else s.stroke([[0,0,l*.027,w*.804],[0,.026,z*.533,w*.903],[0,dy*.683,z*.868,w*.671],[0,dy,z,.232]],(v,u)=>tint(c,white,(hands?.79:.45)*smooth(.22,.97,cos(tau*u))),0,[0,1,0],20,4)
  if(is('lynx','wolf','fox','bear','lion','ferret','panda','tamarin','goat','bison','deer','mouse','bunny','horse','sheep','coati','glider','calf')){
   velvet(s,0,dy-.265,z-.083,.362,.125,cream,white,12,is('bison','goat','wolf')?.319:.177)
+ }
+ if(is('wolf','lion','lynx','sheep','fox','bison','goat','bear','tamarin','lamb','panda')){
+  for(const d of two)for(let i=0;i<8;i++){
+   const a=i*.36-.92,x=d*w*cos(a),y=r*sin(a),f=.06*sin(i*4)
+   const color=tint(c,cream,.22+.17*cos(i*3))
+   s.stroke([[x*.73,y*.73,.18,.069],[x*.96,y*.99,.061,.112],[x*1.07,y*1.02-.053,-.173+f,.067],[x*1.03,y*1.23-.052,-.373+f,.001]],fade(c,color),0,[d,0,0],8,3)
+  }
  }
  if(id==='Ba'||id==='Ru'||id==='Dy'){
   for(let i=0;i<(id==='Ru'?3:1);i++)s.oval(0,.015,-.124+i*.222,w+.016,r+.011,id==='Ba'?.314:.085,cream,0,20,12,0,-.16)
@@ -224,6 +231,10 @@ function tails(o){
    const w=ribbon?.091:fluffy?.309:is('otter','jerboa','wallaby','saurian')?.137:.054
    const line=[[0,0,0,w*.52],[.61*dx,-.045,-.314,w*.748],[dx,.28*height,-.621,w],[dx*1.08,.824*height,-.739,w*.736],[dx*.789,height+.067,-.598,w*.387],[dx*.454,height+.083,-.458,.004]]
    s.stroke(line,(v,u)=>tint(base,tip,band?smooth(.076,.4,cos(v*20)):smooth(.512,1,v)),ribbon?5:0,[1,0,0],16,5)
+   if(fluffy)for(let i=0;i<11;i++){
+    const theta=i*2.4,X=.239*cos(theta),Z=.221*sin(theta)
+    s.stroke([[dx*.71+X*.45,.12*height,-.537+Z*.42,.048],[dx+X,.35*height,-.635+Z,.085],[dx+X*1.11,.654*height,-.72+Z*.846,.059],[dx*.87+X,.93*height+.101*sin(i*3),-.68+Z,.001]],fade(base,tint(base,tip,.49)),0,[1,0,0],7,3)
+   }
    if(fluffy)for(let i=0;i<7;i++){
     const a=i*2.4
     quill(s,dx+.147*cos(a),.291*height+.081*sin(a),-.65+.105*sin(a),-.072*d,.36+.082*sin(a),-.221+.147*cos(a),.127,base,tip,0,[1,0,0],true)

@@ -1,8 +1,8 @@
 // Common anatomical details. Separate surface profiles for the two cheeks,
 // the backs of ears and the plate of the iris, with variable coat markings.
-import {Skin,PI,tau,joint,sin,cos,abs,max,min,sat,tint,smooth,contact,density} from './sculpt.js?v=511'
-import {face} from './portraits.js?v=511'
-import {lids} from './hakumo.js?v=511'
+import {Skin,PI,tau,joint,sin,cos,abs,max,min,sat,tint,smooth,contact,density} from './sculpt.js?v=520'
+import {face} from './portraits.js?v=520'
+import {lids} from './hakumo.js?v=520'
 export const cream=0xfff2df,white=0xfff9f2,steel=0xb5a7b7,amber=0xffba31,red=0xe3403b,umber=0x4a2433
 export const two=[-1,1]
 export const fade=(a,b)=>v=>tint(a,b,v)
@@ -151,6 +151,10 @@ export function fringe(head,B,id,c,accent,defaultType='ruff',width=1){
    const n=long?4:3
    for(let i=0;i<n;i++){
     const y=(broad?-.014:.018)-i*.064,x=(long?.628:soft?.558:.56)-i*.031,v=.082-.091*i
+    if(density()>=.47)for(const j of [-1,1]){
+     const curl=.033*j+.012*sin(5*i+d)
+     stroke([[.326,y,.112,.028],[.403,y-.023+curl,.149,.033],[x-.06,y+v*.41+curl,.094,.017],[x+.024*j,y+v+curl,-.043,.001]],i?c:shadow,j>0?snow:rim,0,6)
+    }
     stroke([[.276,y,.068,.061,.058],[.384,y-.034,.108,.087,.064],[x-.076,y+v*.33,.028,.056,.046],[x,y+v,-.053,.001,.001]],i===0?shadow:i===1?c:snow,i===0?rim:white)
    }
    if(soft)for(let i=0;i<2;i++){

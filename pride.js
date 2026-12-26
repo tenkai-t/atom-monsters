@@ -1,9 +1,9 @@
 // Felines, the leaf weasel and the iron rhino have four separately planted
 // feet. Front and rear anchors and the stride follow the different builds.
-import {Skin,joint,tau,PI,sat,smooth,tint,sin,cos,abs,max,min,atan2} from './sculpt.js?v=511'
-import {face} from './portraits.js?v=511'
-import {lids} from './hakumo.js?v=511'
-import {two,cream,white,steel,amber,mask,stance,plant,fringe,flexor,haunch,pinna,plume,jewel,toes,footShadow,fade,bib} from './plumage.js?v=511'
+import {density,Skin,joint,tau,PI,sat,smooth,tint,sin,cos,abs,max,min,atan2} from './sculpt.js?v=520'
+import {face} from './portraits.js?v=520'
+import {lids} from './hakumo.js?v=520'
+import {two,cream,white,steel,amber,mask,stance,plant,fringe,flexor,haunch,pinna,plume,jewel,toes,footShadow,fade,bib} from './plumage.js?v=520'
 const honey=0xffbf37,tip=0xffeda3,copper=0xad5620,silver=0xc4bac8,night=0x4a4559
 function mane(parent,B,guardian){
  const layers=[]
@@ -24,13 +24,20 @@ function mane(parent,B,guardian){
       lock(r*.976,-reach*.714,.077,.18,-.15+.084*bias),
       lock(r*1.006,-reach*.895,.044,.13,-.141+.078*bias),
       lock(r*1.123,-reach,.0001,.052,(guardian?-.11:-.021)+.108*bias)],start,i%3===0?tip:i%3===1?0xffa81d:0xffcf6a,front,0,k===0)
+    if(density()>=.47)for(const d of [-1,1]){
+     const flick=.074*d+.036*bias
+     s.stroke([lock(.368,.055,.032,.057+d*.057),lock(.588,-.154,.049,.036+flick),
+       lock(r+.046,-reach*.438,.041,.123+flick,-.041*k),
+       lock(r+.061,-reach*.688,.025,.165+flick,-.144+.084*bias),
+       lock(r*1.17,-reach*.932,.001,.054+flick,-.074+.141*bias)],fade(start,d===1?tip:cream),0,front,6,3)
+    }
    }
    if(guardian&&k===1)for(let i=0;i<9;i++){
     const a=(i-4)*.423,x=sin(a),y=cos(a),r=.65+.065*cos(7*a)
     const curve=(u,w)=>[x*(r+.099*u)+.06*sin(6*u+i),y*r+.086*sin(5*u+i)-.071*u,-.12-u*(1.66+.52*y+.13*sin(i*5)),w]
     s.stroke([curve(0,.003),curve(.28,.031),curve(.65,.022),curve(.88,.013),curve(1,.0001)],fade(0xe88815,0xffed9c),1,[x,y,0],6,3)
    }
-   s.put(axis,B.paint,B.fine)
+   s.put(axis,B.paint,k===0?B.fine:null)
  }
  const chest=new Skin()
  for(let j=-3;j<=3;j++){

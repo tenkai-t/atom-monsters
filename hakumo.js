@@ -1,5 +1,5 @@
-import {Skin,T,PI,tau,V,joint,spline,mix,tint,sat,smooth,abs,sin,cos,min,max,contact,density} from './sculpt.js?v=511'
-import {face} from './portraits.js?v=511'
+import {Skin,T,PI,tau,V,joint,spline,mix,tint,sat,smooth,abs,sin,cos,min,max,contact,density} from './sculpt.js?v=520'
+import {face} from './portraits.js?v=520'
 const pearl=0xfff4e5,ivory=0xfff8ed,shade=0xe7cabe,tuft=0xfffaf0
 export function lids(t,shift=0){
  const p=(t+shift)%4.9
@@ -33,6 +33,10 @@ export function longEar(root,side,B){
   e.stroke([[side*x,y+.102,z,.062,.049],[side*x,y-.051,z+.021,.083,.066],[side*(x+.52*flick),y-drop*.76,z+.047,.047,.049],[side*(x+flick),y-drop,z+.061,.001,.001]],v=>tint(0x9cf8dd,0x319f8e,v),0,[0,0,1],10,4)
  }
  if(!far){
+  for(let j=0;j<8;j++){
+   const x=.514+j*.043,y=.127+.032*cos(2*j),drop=.196+.126*sin(PI*j/8)+.038*cos(4*j)
+   e.stroke([[side*x,y+.067,.137,.011],[side*x,y-.036,.182,.025],[side*(x-.015),y-.132,.215,.019],[side*(x+.016*sin(5*j)),y-drop,.201,.001]],v=>tint(0xc3f9df,0x51bba0,v),0,[0,0,1],6,3)
+  }
   // Narrow tufts at the transition to mint, with ivory guard hairs.
   for(let j=0;j<3;j++){
    const x=.591+.113*j,y=.317-.044*j,z=.114-.014*abs(j-1)
