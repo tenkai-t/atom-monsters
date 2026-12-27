@@ -1,9 +1,9 @@
 // A flying squirrel, a kangaroo and an otter. The forearms and the object
 // they carry are on the same shoulder axis so palms stay against the cube.
-import {Skin,joint,tau,PI,sat,smooth,mix,tint,sin,cos,abs,max} from './sculpt.js?v=521'
-import {gem} from './meadow.js?v=521'
-import {longEar} from './hakumo.js?v=521'
-import {two,cream,white,steel,amber,red,stance,plant,flexor,haunch,mask,pinna,plume,jewel,toes,footShadow,fade} from './plumage.js?v=521'
+import {Skin,joint,tau,PI,sat,smooth,mix,tint,sin,cos,abs,max} from './sculpt.js?v=530'
+import {gem} from './meadow.js?v=530'
+import {longEar} from './hakumo.js?v=530'
+import {two,cream,white,steel,amber,red,stance,plant,flexor,haunch,mask,pinna,plume,jewel,toes,footShadow,fade} from './plumage.js?v=530'
 function flameTail(parent,B){
  const tail=joint(parent,0,-.175,-.328),tufts=[]
  const stem=new Skin()
@@ -42,16 +42,19 @@ function grainTail(parent,B,guard){
  s.put(tail,B.paint,B.fine)
  const R=new Skin()
  for(let j=0;j<(guard?6:4);j++){
-  const x=(j-2)*.186,l=.878+j*.215
-  function stem(v){return [x*v,l*v*(1.47-.53*v)-j*.044*v,-.73*v+1.621*v*v-j*.103*v]}
+  const x=(j-2)*.196,l=.825+j*.215
+  function stem(v){return [x*v,l*v*(1.75-.83*v)-j*.044*v,-.83*v+1.674*v*v-j*.117*v]}
   for(let n=-1;n<=1;n++){
    const [X,Y,Z]=stem(.893)
    R.stroke([[...stem(.597),.009],[X,Y,Z,.008],[X+n*.054,Y+.096+.021*n,Z+.194,.004],[X+n*.089,Y+.063+.036*n,Z+.323+.055*j,.001]],fade(amber,0xffdc73),0,[1,0,0],5,3)
   }
-  R.line([stem(0),stem(.25),stem(.5),stem(.75),stem(1)],.014,amber,0,6,[1,0,0])
-  for(let i=0;i<9;i++){
-   const v=.28+i*.076,d=i%2?1:-1,a=stem(v),b=stem(v+.13)
-   R.stroke([[...a,.009],[(a[0]+b[0])*.5+d*.019,(a[1]+b[1])*.5,(a[2]+b[2])*.5+d*.027,.054],[b[0],b[1]+.027,b[2]+d*.093,.001]],fade(0xcb701b,0xffeb86),0,[1,0,0],8,3)
+  R.line([stem(0),stem(.25),stem(.5),stem(.75),stem(1)],.019,amber,1,7,[1,0,0])
+  for(let i=0;i<13;i++){
+   const v=.249+i*.055,d=i%2?1:-1,a=stem(v),b=stem(v+.107)
+   const r=.038+.037*sin((i+1)*PI/14),dx=.83*d*r,dy=.72*r
+   const stalk=[b[0]+dx,b[1]+dy,b[2]+r*.42]
+   R.stroke([[...a,.012],[(a[0]+b[0])*.5+dx*.68,(a[1]+b[1])*.5+dy*.59,(a[2]+b[2])*.5,r],[...stalk,.01]],fade(0xe88919,0xffed82),1,[1,0,0],9,4)
+   R.stroke([[...stalk,.009],[b[0]+dx*1.4,b[1]+dy+.065,b[2]+.12,.005],[b[0]+dx*2,b[1]+dy+.048,b[2]+.19,.001]],fade(amber,0xffed89),1,[1,0,0],5,2)
   }
  }
  R.put(rice,B.paint,B.fine)
@@ -239,5 +242,5 @@ export function upright(B,id,guardian=false){
    shadow.material.uniforms.alpha.value=.48-hop*.5
  }
  animate({time:0})
- return {root,animate,neck,stone}
+ return {root,animate,neck,stone,body:spine}
 }

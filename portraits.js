@@ -1,13 +1,13 @@
 // Ink and iris layers are painted directly in a curved face's parameter space.
 // The three eyelid states share the same skin and markings.
-import {T,PI,tau,sin,cos,abs,max,min,sat,cloth,Skin} from './sculpt.js?v=521'
+import {T,PI,tau,sin,cos,abs,max,min,sat,cloth,Skin} from './sculpt.js?v=530'
 function irisArt(style,closed,mouth,size=768){
  const gentle=style.startsWith('gentle-')
  if(gentle)style=style.slice(7)
  const bill=style.startsWith('bill-'),smoothFace=style.startsWith('fin-')
  if(smoothFace)style=style.slice(4)
  if(bill)style=style.slice(5)
- const bun=!style.startsWith('mio'),cat=style==='Na'||style==='NaCl'||style==='lion',fierce=!gentle&&!smoothFace&&(style==='lion'||style==='Au'||['Fe','Fe2O3','ZnCl2','Ag','Pt','NO2'].includes(style)),bird=['O','Au','N','O3','NO','NO2','DME','NH3'].includes(style)
+ const bun=!style.startsWith('mio'),cat=style==='Na'||style==='NaCl'||style==='lion',fierce=!gentle&&!smoothFace&&(style==='lion'||style==='Au'||['Fe','Fe2O3','ZnCl2','Ag','Pt','H2SO4','C2H5OH','NO2'].includes(style)),bird=['O','Au','N','O3','NO','NO2','DME','NH3'].includes(style)
  const palettes={
   mio1:['#251525','#6c4136','#be8b45','#ffe0a0'],mio2:['#181535','#344982','#549ddb','#c1f6ff'],
   mio3:['#221420','#602320','#c25b24','#ffc461'],mio4:['#36231b','#64402b','#c47931','#fff0b5'],
@@ -93,7 +93,7 @@ function irisArt(style,closed,mouth,size=768){
   pen('M405 622 Q505 699 619 622','#5c3443',10)
   return c
  }
- if(bill||bird||style==='Fe')return c
+ if(bill||bird||style==='Fe'||style==='H2SO4'||style==='C2H5OH')return c
  if(bun){
   fill('M488 604 Q512 593 536 604 Q518 642 507 629 Z','#683337');oval(508,606,12,4,'#ffb1a2')
   if(mouth&&!fierce){

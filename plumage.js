@@ -1,8 +1,8 @@
 // Common anatomical details. Separate surface profiles for the two cheeks,
 // the backs of ears and the plate of the iris, with variable coat markings.
-import {Skin,PI,tau,joint,sin,cos,abs,max,min,sat,tint,smooth,contact,density} from './sculpt.js?v=521'
-import {face} from './portraits.js?v=521'
-import {lids} from './hakumo.js?v=521'
+import {Skin,PI,tau,joint,sin,cos,abs,max,min,sat,tint,smooth,contact,density} from './sculpt.js?v=530'
+import {face} from './portraits.js?v=530'
+import {lids} from './hakumo.js?v=530'
 export const cream=0xfff2df,white=0xfff9f2,steel=0xb5a7b7,amber=0xffba31,red=0xe3403b,umber=0x4a2433
 export const two=[-1,1]
 export const fade=(a,b)=>v=>tint(a,b,v)
@@ -79,7 +79,7 @@ export function pinna(parent,B,d,id,coat,inner,length=1){
 export function plume(s,p,a,b,front=[0,0,1],kind=0,vein=false){
  s.stroke(p,(v,u)=>tint(tint(a,b,v),0xfff7c5,.115*max(0,cos(u*tau))+.1*sin(PI*v)),kind,front,10,3)
  if(vein){
-   const rib=p.map(([x,y,z,w,h],i)=>[x+front[0]*h,y+front[1]*h,z+front[2]*h, i===p.length-1?.0001:.006])
+   const rib=p.map(([x,y,z,w,h=w],i)=>[x+front[0]*h,y+front[1]*h,z+front[2]*h, i===p.length-1?.0001:.006])
    s.stroke(rib,0xffc16c,0,front,5,3)
  }
 }

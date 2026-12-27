@@ -2,8 +2,9 @@
 // Explicit preview, kept out of the save and the game's movement loop.
 ;(()=>{
  // The guide alternates left-facing profiles and front-facing pairs.
- const pose={Fr:-.152,MgS:-.273,CuS:-.921,Ar:-.849,Pd:0,Sn:-.736,Rh:-.636,Ta:-.77,Pa:-.8,FeS:-.85,FeCl3:-.893,As:-.792,Sb:-.474,Te:-.787,H:.53,O:.414,H2O:.374,H2:0,O2:0,Au:.55,Cl:-.86,Na:-.73,Li:-.734,K:-.881,Fe:-.89,NaCl:-.349,Al:0,SO2:0,LiF:0,Kr:0,Mt:0,Pt:-.37,SO3:0,He:0,Ne:-.94,S:-.88,Cu:-.88,Si:-.854,N2:0,Cl2:0,F2:0,CH4:0,PH3:0,H2SO4:.259,Sc:-.66,C2H5OH:-.82,No:.3,Ho:-.72}
- const angleFor=id=>id?(pose[id]??-.417):0
+ const pose={Fr:-.152,MgS:-.273,CuS:-.921,Ar:-.849,Pd:0,Sn:-.736,Rh:-.636,Ta:-.77,Pa:-.8,FeS:-.85,FeCl3:-.893,As:-.792,Sb:-.474,Te:-.787,H:.53,O:.414,H2O:.374,H2:0,O2:0,Au:.55,Cl:-.86,Na:-.73,Li:-.734,K:-.881,Fe:-.89,NaCl:-.349,Al:0,SO2:0,LiF:0,Kr:0,Mt:0,Pt:-.37,SO3:0,He:0,Ne:-.94,S:-.88,Cu:-.88,Si:-.854,N2:0,Cl2:0,F2:0,CH4:0,PH3:0,H2O2:1.024,H2SO4:.294,Sc:-.66,C2H5OH:-.53,No:.3,Ho:-.72}
+ const guardianPose={K:-.961,Na:-.923,CH4:-.166,C2H5OH:-.435,Cl2:0,F2:-.195,Al:0,Fe2O3:-.64,NO2:0,O3:-.248,H2O2:1.255,H2CO3:-.261,ZnCl2:0,H2SO4:.238,PH3:0,Al2O3:-.177}
+ const angleFor=(id,guard=false)=>id?((guard?guardianPose[id]:pose[id])??-.417):0
  let list=fieldCast
  const sections=[
   ['all','すべて',fieldCast],['base','基本の仲間',fieldCast.slice(0,62)],
@@ -70,12 +71,12 @@
   q('.hillStage').classList.toggle('solo',!!id)
   redraw?.()
  }
- function change(section,id){
+ function change(section,id,guard=false){
   const rail=root.querySelector('.hillRail')
   list=collection(section)[2]
   state.section=section
   if(!list.includes(id))id=list[0]
-  Object.assign(state,{id,guard:false,angle:angleFor(id)})
+  Object.assign(state,{id,guard,angle:angleFor(id,guard)})
   rail.replaceChildren()
   renderControls()
  }
@@ -100,11 +101,11 @@
   input.value=''
   input.blur()
  }
- async function show(id='',section='all',compare=false){
+ async function show(id='',section='all',compare=false,guard=false){
   if(root.open)return
   const ticket=++request
   list=collection(section)[2]
-  state={section,compare,id:list.includes(id)?id:'',angle:angleFor(id),guard:false,action:'idle',spin:false,pause:false,art:false,calm:music.reduce}
+  state={section,compare,id:list.includes(id)?id:'',angle:angleFor(id,guard),guard,action:'idle',spin:false,pause:false,art:false,calm:music.reduce}
   root.innerHTML='<header><div><span class="hillNumber"></span><h2 id="hillTitle"></h2></div>'+choice('exit','×','aria-label="閉じる"')+'</header>'+
     '<div class="hillModes"></div><form hidden class="hillSearch"><select aria-label="観測地と種類">'+sections.map(([key,label,entries])=>'<option value="'+key+'">'+label+'（'+entries.length+'）</option>').join('')+'</select><input aria-label="仲間を探す" placeholder="名前・記号・式" autocomplete="off" autocapitalize="off" spellcheck="false" type="search"><button type="submit">探す</button><output hidden class="hillResult"></output></form><div class="hillStage"><canvas tabindex="0"></canvas><img hidden alt="結晶の草原の原画" class="hillImage" src="./assets/crystal-clearing.webp"><div class="hillPaper" hidden></div><div class="hillArrows">'+choice('prev','‹','aria-label="前の仲間"')+choice('next','›','aria-label="次の仲間"')+'</div><p role="status">草原を読み込んでいます…</p></div>'+
     '<div class="hillActions"></div><div class="hillRail"></div><p class="hillTip"></p>'
@@ -175,7 +176,7 @@
   try{
     const low=localStorage.getItem('atom.field.v1')==='low'
     const image=new Image();image.src='./assets/dawn.webp'
-    const [mod]=await Promise.all([import('./hill.js?v=521'),image.decode(),prepareShapes([state.id])])
+    const [mod]=await Promise.all([import('./hill.js?v=530'),image.decode(),prepareShapes([state.id])])
     if(!valid())return
     const gl=canvas.getContext('webgl2',{alpha:false,antialias:!low})
     if(!gl)return fail()
@@ -190,13 +191,14 @@
    if(cmd==='compare'){
     state.compare=!state.compare
     state.art=false
-    if(state.compare){state.angle=angleFor(state.id);state.spin=false}
+    if(state.compare){state.angle=angleFor(state.id,state.guard);state.spin=false}
    }else if(cmd==='group'||cmd==='art'||cmd==='solo'||cmd==='prev'||cmd==='next'||cmd.startsWith('see-')){
     if(['solo','group','art'].includes(cmd))state.compare=false
     let id=cmd==='art'?state.id:cmd==='solo'?state.id||list[0]:cmd==='prev'?list[(i+list.length-1)%list.length]:cmd==='next'?list[(i+1)%list.length]:cmd.startsWith('see-')?cmd.slice(4):''
-    Object.assign(state,{id,angle:angleFor(id),guard:id===state.id&&state.guard,art:cmd==='art'||state.art&&!!id&&cmd!=='solo',action:id?state.action:'idle',spin:!!id&&state.spin})
+    Object.assign(state,{id,angle:angleFor(id,id===state.id&&state.guard),guard:id===state.id&&state.guard,art:cmd==='art'||state.art&&!!id&&cmd!=='solo',action:id?state.action:'idle',spin:!!id&&state.spin})
    }else if(['pause','spin','guard'].includes(cmd)){
     state[cmd]=!state[cmd];if(cmd==='spin')state.pause=false
+    if(cmd==='guard'&&state.compare&&!state.spin)state.angle=angleFor(state.id,state.guard)
    }else{state.action=cmd;state.pause=false}
    if(root.querySelector('.hillModes').hidden)state.art=true
    renderControls()
@@ -210,10 +212,11 @@
   const requested=location.hash.split('/')[1],ids=collection(section)[2]
   const id=ids.includes(requested)?requested:section==='all'?'':ids[0]
   const compare=!!id&&location.hash.split('/')[2]==='compare'
-  if(!root.open)return show(id,section,compare)
+  const guard=compare&&location.hash.split('/')[3]==='guard'&&guardians.has(id)
+  if(!root.open)return show(id,section,compare,guard)
   state.compare=compare&&!state.fallback
   if(state.compare)state.art=false
-  change(section,id)
+  change(section,id,guard)
   if(!id){state.id='';renderControls()}
  }
  window.addEventListener('hashchange',route)

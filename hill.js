@@ -1,12 +1,12 @@
-import {human} from './humans.js?v=521'
+import {human} from './humans.js?v=530'
 // The overlook is staged independently from the playable map. No discovery,
 // encounter or party state is touched when opening the illustrated cover.
-import {T,V,PI,tau,joint,Skin,seeded,contact,plane,detail,brushes,sat,smooth,tint,sin,cos,abs,max,min,mix,ease,release,releaseInk} from './sculpt.js?v=521'
-import {sky,glint} from './clearing.js?v=521'
-import {mio} from './mio.js?v=521'
-import {nemu} from './nemu.js?v=521'
-import {animal,scaleFor} from './creatures.js?v=521'
-import {stones,tower,flower,groundFS} from './meadow.js?v=521'
+import {T,V,PI,tau,joint,Skin,seeded,contact,plane,detail,brushes,sat,smooth,tint,sin,cos,abs,max,min,mix,ease,release,releaseInk} from './sculpt.js?v=530'
+import {sky,glint} from './clearing.js?v=530'
+import {mio} from './mio.js?v=530'
+import {nemu} from './nemu.js?v=530'
+import {animal,scaleFor} from './creatures.js?v=530'
+import {stones,tower,flower,groundFS} from './meadow.js?v=530'
 const rise=(x,z)=>Math.exp(-x*x-z*z)
 function summit(x,z){
  const height=2.47*rise((x-3.95)/3.91,(z+7.42)/3.73)+2.93*rise((x+5.47)/3.53,(z+8.42)/4.51)
@@ -153,7 +153,7 @@ export function portrait(canvas,gl,img,low){
   cam.projectionMatrixInverse.copy(cam.projectionMatrix).invert()
  }
  let frozen=''
- let w=0,b=0,model=null,lastKey='',last=0,elapsed=0,prevMode='',speed=0,settle=0,clock=0
+ let w=0,b=0,comparison=false,model=null,lastKey='',last=0,elapsed=0,prevMode='',speed=0,settle=0,clock=0
  function frame(t,state){
    const dt=last?min(.106,(t-last)*.001):.016;last=t
    const calm=!!state.calm,wind=calm?.173:.86
@@ -165,9 +165,10 @@ export function portrait(canvas,gl,img,low){
    const key=state.pause?[width,height,state.id,state.guard,state.angle,state.action,state.compare,calm].join('|'):''
    if(key&&key===frozen)return
    frozen=key
-   if(w!==width||b!==height){
+   if(w!==width||b!==height||comparison!==!!state.compare){
+    comparison=!!state.compare
     w=width;b=height
-    renderer.setDrawingBufferSize(w,b,min(max(devicePixelRatio||1,low?1:1.65),low?1.23:2.3,Math.sqrt((low?475000:1540000)/(w*b))))
+    renderer.setDrawingBufferSize(w,b,min(max(devicePixelRatio||1,low?1:1.65),low?(comparison?1.72:1.23):2.3,Math.sqrt((low?475000:1540000)/(w*b))))
    }
    const W=w/b,k=smooth(1.42,.702,W),id=state.id
    land.watch.visible=!id
@@ -216,11 +217,11 @@ export function portrait(canvas,gl,img,low){
     twinkle.position.z+=.226;twinkle.position.x+=.059;twinkle.position.y+=.118
     twinkle.material.uniforms.op.value=calm?.27:.21+.69*max(0,cos(3.33*time))**4
    }else{
-    const key=id+String(state.guard)
+    const key=id+String(state.guard)+String(comparison)
     if(key!==lastKey){
       if(model){solo.remove(model.root);release(model.root,B)}
       speed=state.action==='walk'?1:0;settle=state.action==='rest'?1:0;clock=0
-      detail(low?.49:.78)
+      detail(comparison?(low?.72:.94):(low?.58:.81))
       lastKey=key;model=animal(B,id,state.guard);solo.add(model.root)
       model.shadows=[]
       model.root.traverse(m=>{if(m.material?.uniforms?.alpha)model.shadows.push(m)})
