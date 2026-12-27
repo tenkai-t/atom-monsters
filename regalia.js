@@ -1,5 +1,5 @@
-import {Skin,putFilm} from './sculpt.js?v=520'
-import {PI,tau,sin,cos,smooth,max,min,tint,cream,white,fade,two,star,quill,velvet,gem,whorl,gold,rose,coal,ink,frost,sky,leaf,fan,bead,fork,saturn,petalCrown} from './ornaments.js?v=520'
+import {Skin,putFilm} from './sculpt.js?v=521'
+import {PI,tau,sin,cos,smooth,max,min,tint,cream,white,fade,two,star,quill,velvet,gem,whorl,gold,rose,coal,ink,frost,sky,leaf,fan,bead,fork,saturn,petalCrown} from './ornaments.js?v=521'
 const rainbow=[0xf26761,0xffb837,0xffda49,0x6bda83,0x38cbd4,0x7070d1,0xca82db]
 export function accents(o){
  const {add,id,body,head,is,c,q,w,h,l,dy}=o
@@ -19,6 +19,12 @@ export function accents(o){
     }else if(id==='Lv'){
      for(let i=0;i<4;i++)quill(s,0,.224,0,.28*sin(i*PI/2),.28*cos(i*PI/2),0,.105,i%2?cream:q,c,1)
      gem(s,0,.22,.043,.081,gold)
+    }else if(id==='MgS'){
+     const curve=Array.from({length:29},(_,i)=>{
+      const a=i*.348-.27,r=.304-.0091*i
+      return [d*(.143-r*cos(a)),.083+r*sin(a),.034+.009*i,.16-.0046*i]
+     })
+     s.stroke(curve,fade(0xffbf36,0xffeba2),0,[0,0,1],16,3)
     }else if(is('deer','lamb')){
      const large=id==='Ac'
      fork(s,d,.688,large?.654:.399,id==='CaF2'?frost:gold,cream)

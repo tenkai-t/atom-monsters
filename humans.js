@@ -1,4 +1,4 @@
-import {T,joint,Skin,contact,brushes,release,releaseInk,smooth,detail,V} from './sculpt.js?v=520'
+import {T,joint,Skin,contact,brushes,release,releaseInk,smooth,detail,V} from './sculpt.js?v=521'
 
 // Chapter order, matched by costume. Load one GLB at a time.
 const files=['explorer','elder','captain','mechanic','pilot','wave','researcher','astrologer']

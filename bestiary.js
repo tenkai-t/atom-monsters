@@ -1,9 +1,9 @@
 // Field species 13–62. Local rest lengths are measured from a planted foot.
 // Each mount is a poseable piece of the skeleton, not a projected portrait.
-import {putFilm,Skin,PI,tau,joint,sin,cos,abs,max,min,sat,tint,smooth,atan2} from './sculpt.js?v=520'
-import {two,fade,white,cream,amber,red,mask,pinna,plant,stance,fringe,flexor,haunch,plume,toes,jewel,footShadow} from './plumage.js?v=520'
-import {face} from './portraits.js?v=520'
-import {lids} from './hakumo.js?v=520'
+import {putFilm,Skin,PI,tau,joint,sin,cos,abs,max,min,sat,tint,smooth,atan2} from './sculpt.js?v=521'
+import {two,fade,white,cream,amber,red,mask,pinna,plant,stance,fringe,flexor,haunch,plume,toes,jewel,footShadow} from './plumage.js?v=521'
+import {face} from './portraits.js?v=521'
+import {lids} from './hakumo.js?v=521'
 const navy=0x353453,jet=0x302939,sky=0x8fd5f5,leaf=0x94ce4a,rose=0xff7769,ice=0xd9f6ff,honey=0xf1a42e,pearl=0xfffaf2,steel=0x536589
 // Coat, markings, shoulder height, half-width, nose root, length, cranial scale, paw width.
 const forms={
@@ -92,10 +92,10 @@ function wings(B,body,id,base,guard){
    s.line(Array.from({length:41},(_,i)=>surface(1,i/40)),.011,rib,1,6,[0,0,1],1)
   }
   if(!fold)for(let i=0;i<8;i++){
-   const a=id==='CO2'?1.09-i*.308:.81-i*.201,h=w*(1-.053*i)
+   const a=four?(row?.097:1.072)-.141*i:id==='CO2'?1.09-i*.308:.81-i*.201,h=w*(1-.053*i)
    for(let l=0;l<2;l++){
     const width=l?.603:1,y=sin(a)*h*width
-    spray(s,0,.06,.115*l,d*h*cos(a)*width,y+.137,-.109-.066*i,.131,l?base:c,l?c:tint(c,white,.58),dragon?11:0)
+    spray(s,0,.06,.115*l,d*h*cos(a)*width,y+.137,-.109-.066*i,.131,four?0xffce71:l?base:c,four?white:l?c:tint(c,white,.58),dragon?11:0)
    }
   }
   s.put(wing,B.paint,B.fine)
@@ -502,8 +502,19 @@ function swimmer(B,id,guard){
  const ink=horse?0x24223c:vine?0xf9921d:isHe?0xffb43c:0xffc127
  const root=joint(),body=joint(root),neck=joint(body,0,isHe?0:star?0:.384,star?.344:.212),s=new Skin(),tendrils=[],bones=[],bubbles=[]
  footShadow(root,.751,.616)
+ if(sun){
+  neck.scale.setScalar(.779)
+  neck.position.y=.492
+  const mane=new Skin()
+  for(const d of two)for(let i=0;i<6;i++){
+   const y=.32-i*.091
+   mane.stroke([[d*.16,y,.06,.047],[d*.336,y+.051,.031,.098],[d*(.461+.036*sin(i*3)),y+.085,-.196,.074],[d*.491,y+.19,-.46,.035],[d*.469,y+.221+.032*sin(i),-.729,.001]],fade(i%2?0xffde81:cream,white),0,[d,0,1],9,4)
+  }
+  for(let i=-2;i<=2;i++)mane.stroke([[i*.072,.261,.153,.042],[i*.102,.396,.035,.087],[i*.137,.55,-.189,.071],[i*.154,.611,-.454,.002]],fade(honey,cream),1)
+  mane.put(neck,B.paint,B.fine)
+ }
  const frill=fringe(neck,B,id,ink,cream)
- const eyes=face(neck,B,[[-.365,.001,.001,.051],[-.312,.312,.29,.061],[-.126,.444,.417,.061],[.011,.446,.421,.023],[.226,.385,.371,-.051],[.33,.239,.223,-.053],[.387,.001,.001,-.067]],id,.391,-.398,(a,y)=>tint(ink,cream,smooth(.064,-.096,y+.038*cos(5*a))))
+ const eyes=face(neck,B,[[-.365,.001,.001,.051],[-.312,.312,.29,.061],[-.126,.444,.417,.061],[.011,.446,.421,.023],[.226,.385,.371,-.051],[.33,.239,.223,-.053],[.387,.001,.001,-.067]],id,.391,-.398,(a,y)=>tint(ink,cream,smooth(sun?.243:.064,-.096,y+.038*cos(5*a))))
  if(star){
   for(let j=0;j<5;j++){
    const a=j*tau/5
@@ -529,13 +540,15 @@ function swimmer(B,id,guard){
    tendrils.push(g)
   }
  }else{
-  s.stroke([[0,.519,.196,.19],[0,.208,.037,.236],[0,-.104,-.084,.255],[0,-.34,-.298,.179]],fade(cream,ink),0,[0,1,0],19,4)
+  if(sun){
+   s.stroke([[0,.46,.196,.163],[-.106,.19,.037,.148],[-.163,-.081,-.084,.181],[0,-.34,-.298,.174]],(v,u)=>tint(honey,cream,smooth(-.46,.5,cos(tau*u))),0,[0,0,1],21,5)
+  }else s.stroke([[0,.519,.196,.19],[0,.208,.037,.236],[0,-.104,-.084,.255],[0,-.34,-.298,.179]],fade(cream,ink),0,[0,1,0],19,4)
   for(const d of two){
-   spray(s,d*.192,.657,.173,d*.344,.418,-.357,.141,ink,white)
+   if(!sun)spray(s,d*.192,.657,.173,d*.344,.418,-.357,.141,ink,white)
    spray(s,d*.135,.024,0,d*.426,.124,-.244,.119,ink,horse?rose:cream)
    if(sun||vine)s.stroke([[d*.128,.217,.575,.024],[d*.463,.199,.674,.023],[d*.667,.419,.373,.012],[d*.794,.589,-.083,.002]],white)
   }
-  if(vine||sun){
+  if(vine){
    for(let i=-2;i<=2;i++)spray(s,i*.062,.657,.097,i*.153,.36-.04*abs(i),-.519,.119,honey,amber)
    for(let d of two){
     s.stroke([[d*.212,.564,.008,.064],[d*.312,.84,-.31,.051],[d*.256,1.074,-.52,.019],[d*.32,1.18,-.619,.001]],fade(amber,cream),1)
@@ -545,11 +558,11 @@ function swimmer(B,id,guard){
   if(horse)for(let k=-1;k<=1;k++)spray(s,.121*k,.628,.113,.316*k,.491-.067*abs(k),-.183,.145,red,rose)
   let prev=body
   for(let j=0;j<(horse?14:19);j++){
-   const r=.192-.0078*j
+   const r=sun?.192-.0059*j:.192-.0078*j
    const piece=attach(B,prev,0,j?0:-.302,j?-.136:-.239,s=>{
     s.stroke([[0,0,.099,r],[0,0,-.07,r*.97],[0,0,-.153,r*.925]],(v,u)=>tint(ink,cream,smooth(.21,.41,-cos(tau*u))),0,[0,1,0],16,3)
     if(!horse){
-     spray(s,0,r*.78,0,.012,.104+.066*cos(j*2),-.242,.062,sun?cream:amber,j%2?red:cream)
+     spray(s,0,r*.78,0,.012,.104+.066*cos(j*2),-.242,.062,sun?cream:amber,sun?cream:j%2?red:cream)
      for(const d of two)s.stroke([[d*r*.89,.021,.023,.021],[d*r,.052,-.061,.03],[d*r*1.09,.071,-.142,.002]],fade(amber,cream),1,[1,0,0],6,2)
     }
     s.hoop(0,0,-.114,r,r,.007,j%2?white:amber,1,14,5)
@@ -576,6 +589,11 @@ function swimmer(B,id,guard){
   tendrils.forEach((g,i)=>g.rotation.set(-v*.927-.186*cos(flow-i*.281),0,.213*sin(flow-i*.342)))
   bones.forEach((g,i)=>{
    // Orient the spine in a vertical plane, then curl only the local pitch.
+   if(sun){
+    const bend=i===0?-1.06:i<5?-.461:i<7?.272:i<15?.461:.37
+    g.rotation.set(bend+.022*sin(flow-i*.48),i?.017*cos(flow-i*.44):1.631-turn*.186,0,'YXZ')
+    return
+   }
    const bend=horse?(i<4?.14:.498):i<4?.327:i<8?-.341:i<13?-.563:.688
    g.rotation.set((i?bend:horse?-1.43:-.892)+.042*sin(flow-i*.44),i?.021*cos(flow-i*.51):-1.23-.19*turn,0,'YXZ')
   })
