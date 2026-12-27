@@ -1,10 +1,10 @@
 // Small curved surfaces shared by the observational models. The silhouette is
 // made with actual geometry. Only the iris, mouth and eyelids use face decals.
-import {density,PI,tau,cos,sin,sat,smooth,min,max,abs,tint,Skin,joint} from './sculpt.js?v=530'
-import {white,cream,plume,fade,two,fringe} from './plumage.js?v=530'
-import {face} from './portraits.js?v=530'
-import {lids} from './hakumo.js?v=530'
-export {PI,tau,cos,sin,sat,smooth,min,max,abs,tint,Skin,joint,white,cream,plume,fade,two,fringe}
+import {density,PI,tau,cos,sin,sat,smooth,min,max,abs,tint,Skin,joint} from './sculpt.js?v=540'
+import {white,cream,plume,fade,two,fringe,tuft} from './plumage.js?v=540'
+import {face} from './portraits.js?v=540'
+import {lids} from './hakumo.js?v=540'
+export {PI,tau,cos,sin,sat,smooth,min,max,abs,tint,Skin,joint,white,cream,plume,fade,two,fringe,tuft}
 export const gold=0xffc44f,ink=0x392331,sky=0x70ddfa,rose=0xff8d9b,frost=0xd4e5ff,leaf=0x84c942,coal=0x393452
 export function part(B,parent,x,y,z,draw,edge=true){
  const g=joint(parent,x,y,z),s=new Skin()
@@ -49,7 +49,9 @@ export function fan(s,d,w,h,c,q,n=7,k=1,a0=-.58,a1=.87){
 export function velvet(s,x,y,z,rx,ry,c,b,n=11,len=.22){
  for(let i=0;i<n;i++){
   const a=tau*i/n,X=rx*sin(a),Y=ry*cos(a)
-  quill(s,x+X*.74,y+Y*.74,z,X*.55,y*.03+Y*.34-len*(1+.13*sin(i*4)),-.102,.121,c,b)
+  const drop=len*(1+.164*sin(i*4))
+  tuft(s,[[x+X*.62,y+Y*.72,z,.047],[x+X*.901,y+Y*.913-drop*.32,z+.027,.116,.066],
+   [x+X*1.174,y+Y-drop*.724,z+.019,.084,.045],[x+X*1.29+.043*cos(a),y+Y*1.095-drop,z-.087,.001]],c,b)
   if(density()>=.47){
    const h=len*(.84+.21*cos(5*i))
    s.stroke([[x+X*.71,y+Y*.72,z,.038],[x+X,y+Y-h*.41,z+.053,.044],[x+X*1.32+.041*cos(a),y+Y*1.24-h,z-.018,.001]],fade(tint(c,b,.32),white),0,[0,0,1],6,3)
@@ -68,6 +70,29 @@ export function saturn(s,r,c,n=2){
  for(let i=0;i<7;i++){
   const a=tau*i/7
   s.oval(sin(a)*r,cos(a)*r,0,i?.035:.075,i?.035:.075,i?.035:.075,i?white:c,1)
+ }
+}
+// The manatee has two textured whisker pads. The turtles have a short
+// rounded beak. Both open independently of the neck and the eye surface.
+function lowerLip(parent,B,rig,c,patch){
+ const sea=rig==='manatee'
+ const lip=part(B,parent,0,-.215,.226,s=>{
+  if(sea){
+   for(const d of two){
+    s.oval(.128*d,.089,.233,.146,.127,.128,tint(c,cream,.31),0,16,10)
+    s.oval(.073*d,.153,.344,.022,.026,.018,ink)
+    for(let j=0;j<4;j++){
+     const x=d*(.117+.026*j)
+     s.stroke([[x,.021,.306,.006],[x*1.73,-.019-.008*j,.338,.005],[x*2.01,-.086-.012*j,.333,.001]],cream,0,[0,0,1],6,3)
+    }
+   }
+  }else{
+   s.stroke([[0,-.065,.009,.146,.063],[0,-.049,.153,.131,.036],[0,.005,.231,.069,.038],[0,.029,.246,.003,.002]],fade(patch,cream),0,[0,1,0],16,4)
+  }
+ },false)
+ lip.name=sea?'fringe/muzzle':'fringe/beak'
+ return (t,j,r,v,p,turn,soft,n)=>{
+  lip.rotation.x=(1-r)*(.093+.088*sin(t*3.17)*soft+.27*j+.068*v*sin(tau*p)+.11*n)
  }
 }
 export function visage(ctx,g,form='fur',shade=ctx.c,patch=cream){
@@ -106,7 +131,7 @@ export function visage(ctx,g,form='fur',shade=ctx.c,patch=cream){
   s.oval(-.014,-.088,.514,.011,.006,.005,white,2)
  }
  if(s.count)s.put(g,B.paint,B.fine)
- const move=rig==='turtle'||rig==='manatee'?()=>{}:fringe(g,B,rig,shade,q,wide?'shield':'ruff',hx)
+ const move=rig==='turtle'||rig==='manatee'?lowerLip(g,B,rig,shade,patch):fringe(g,B,rig,shade,q,wide?'shield':'ruff',hx)
  return ({t,j,r,pace,g:show,v,p,turn,soft,n,look})=>{
   move(t*pace,max(j,.7*show),r,v,p,turn,soft,n)
   const watch=soft*(1-v)*.46*Math.tanh(4*sin(t*pace*1.684+.71))

@@ -1,5 +1,5 @@
-import {putFilm} from './sculpt.js?v=530'
-import {PI,tau,sin,cos,sat,smooth,joint,max,min,abs,tint,Skin,part,cream,white,fade,two,star,quill,visage,velvet,gem,whorl,gold,rose,coal,ink,frost,sky,leaf,fan,bead,fork,saturn,petalCrown} from './ornaments.js?v=530'
+import {putFilm} from './sculpt.js?v=540'
+import {PI,tau,sin,cos,sat,smooth,joint,max,min,abs,tint,Skin,part,cream,white,fade,two,star,quill,visage,velvet,gem,whorl,gold,rose,coal,ink,frost,sky,leaf,fan,bead,fork,saturn,petalCrown} from './ornaments.js?v=540'
 export function invertebrate(o){
  const {id,rig,c,q,air,body,pivot,add,on}=o
  const has=(...ids)=>ids.includes(id),wing=rig==='butterfly'||rig==='moth',bug=rig==='beetle'
@@ -15,7 +15,7 @@ export function invertebrate(o){
    s.oval(0,0,0,.162,.222,.195,fade(cream,c))
    s.hoop(0,-.052,.044,.156,.139,.027,gold,1)
    for(const d of two)for(let i=0;i<2;i++){
-    s.stroke([[d*.074,.128,.024,.044],[d*.188,.014,.126,.036],[d*(.453-.232*i),-.063-i*.164,.145,.014]],fade(c,0xa84757))
+    s.stroke([[d*.074,.128,.024,.044],[d*.188,.014,.126,.036],[d*(.298-.148*i),-.197-i*.112,.219,.028],[d*(.282-.15*i),-.282-i*.11,.274,.007]],fade(c,0xa84757))
    }
    return
   }
@@ -50,22 +50,25 @@ export function invertebrate(o){
   }
  })
  if(dart||night)add(body,0,-.073,0,s=>{
-  const length=dart?.886:.552
+  const length=dart?1.051:.552
   const p=Array.from({length:10},(_,i)=>{
    const u=i/9
-   return [.28*u+.05*sin(PI*u),-length*u,-.273*u,.099+.033*cos(3*PI*u)-.057*u]
+   return [(dart?.472:.28)*u+.05*sin(PI*u),-length*u,-.273*u,.099+.033*cos(3*PI*u)-.057*u]
   })
   s.stroke(p,(v,u)=>tint(dart?c:cream,dart?0xffe3b0:gold,.22+.32*cos(v*13)+.22*cos(u*tau)),0,[0,0,1],15,4)
-  if(dart)for(const i of [2,5,7]){
+  if(dart)for(const i of [1,3,5,6,7,8]){
    const [x,y,z,r]=p[i]
-   s.oval(x,y,z,r*1.19,.035,r*1.18,gold,1)
+   s.oval(x,y,z,r*1.09,i<4?.034:.013,r*1.09,i<4?gold:0xa14c53,1)
   }
  },(p,{t,v,g,soft})=>p.rotation.set(.38*v+.2*g,0,.12*sin(t*4)*soft-.41*g))
  if(rig==='butterfly')for(const d of two)add(head,.129*d,.226,.023,s=>{
   s.stroke([[0,0,0,.024],[.065*d,.344,-.03,.021],[.171*d,.497,-.082,.014],[.284*d,.484,-.09,.013],[.264*d,.407,-.076,.026]],gold,1)
  },(p,{g,t})=>p.rotation.z=-d*(.096+.18*g+.026*sin(3*t)))
  if(!clam&&!flat&&!cocoon&&rig!=='butterfly')for(const d of two)add(head,.194*d,.243,-.019,s=>{
-  if(id==='Cr'){
+  if(dart){
+   s.stroke([[0,0,0,.03],[d*.062,.242,-.04,.027],[d*.225,.42,-.051,.024],[d*.487,.432,-.075,.016],[d*.55,.393,-.074,.009]],fade(0x70314b,rose))
+   s.oval(d*.541,.397,-.071,.029,.033,.027,rose,1)
+  }else if(id==='Cr'){
    s.stroke([[0,0,0,.097],[.231*d,.188,.126,.114],[.338*d,.393,.257,.134],[.247*d,.616,.391,.082],[.026*d,.763,.483,.004]],fade(q,white),1)
    quill(s,.293*d,.416,.259,-.237*d,.088,.046,.078,q,white,1)
   }else if(id==='CaCO3')fork(s,d,.533,.416,0xd44f47,q)
@@ -158,17 +161,20 @@ export function invertebrate(o){
   for(let l=0;l<2;l++)add(body,d*.122,wing?.132:.172,.12-l*.18,(s,g)=>{
    const film=new Skin()
    if(dart){
-    const span=l?1.12:1.238,rise=l?-.249:.698
+    const span=l?1.183:1.261,rise=l?-.252:.669
     const surface=(u,v)=>{
-     const w=.261*Math.pow(max(0,sin(PI*u)),.64)*(.64+.51*u)*(2*v-1)
+     const w=(l?.246:.309)*Math.pow(max(0,sin(PI*u)),.58)*(.64+.51*u)*(2*v-1)
      return [d*(span*u-w*rise*.63),rise*u+w+.086*sin(PI*u),-.233*u+.047*sin(v*PI)]
     }
-    film.grid(22,10,(u,v)=>film.point(...surface(u,v),tint(0xf580bc,0xfff4cd,.43+.18*cos(v*14+u*6)),12),false,d<0)
-    putFilm(film,g,o.B,.356,true)
-    for(const v of [0,.52,1])s.line(Array.from({length:15},(_,i)=>surface(i/14,v)),v===.52?.005:.009,v===.52?white:0xbc8582,0,5,[0,0,1],1)
-    for(let i=1;i<=4;i++){
-     const u=i/6
-     s.line([surface(u+.084,0),surface(u,.52),surface(u+.123,1)],.004,0xfff4d1,2,5)
+    film.grid(31,16,(u,v)=>{
+     const cell=.5+.22*cos(v*16+u*18)+.17*cos(32*u-6*v)
+     film.point(...surface(u,v),tint(0xf980b4,0xaf9bf7,cell),12,u,v)
+    },false,d<0)
+    putFilm(film,g,o.B,.47,true)
+    for(const v of [0,.27,.512,.76,1])s.line(Array.from({length:22},(_,i)=>surface(i/21,v)),v===0||v===1?.009:.005,v===0||v===1?0xb07986:0xffe6b0,0,6,[0,0,1],1)
+    for(let i=1;i<=7;i++){
+     const u=i/9
+     s.line([surface(u+.084,0),surface(u,.52),surface(u+.123,1)],.006,0xfff4d1,2,5)
      star(s,...surface(u,.37+.18*sin(i*4)),i%2?.025:.038,white,2)
     }
     return
@@ -269,7 +275,7 @@ export function invertebrate(o){
   if(id==='ZnS'){pivot.rotation.x=tau*span;pivot.position.y=(1-cos(tau*span))*.419+.268*g}
   body.position.y=height+(air?.084:slug?.014:.021)*soft*sway+.046*j-(air?.202:.082)*r+(air?.094:.027)*v*sin(a*2)
   body.scale.z=slug?1+.102*v*sin(a):1
-  body.rotation.set(air?.142*v:.033*sway*soft,.052*v*sin(a),.143*turn+.035*soft*sway)
+  body.rotation.set(air?.142*v:.033*sway*soft,.052*v*sin(a),(dart?.096:0)+.143*turn+.035*soft*sway)
   head.rotation.set(-.114+.128*n-.107*j+.119*r,.619*look+.059*sin(t*2.4)*soft,.119*n+.055*sway*soft)
   head.position.z=z+(clam?.21*g:0)
  }

@@ -1,15 +1,15 @@
 // Common anatomical details. Separate surface profiles for the two cheeks,
 // the backs of ears and the plate of the iris, with variable coat markings.
-import {Skin,PI,tau,joint,sin,cos,abs,max,min,sat,tint,smooth,contact,density} from './sculpt.js?v=530'
-import {face} from './portraits.js?v=530'
-import {lids} from './hakumo.js?v=530'
+import {Skin,PI,tau,joint,sin,cos,abs,max,min,sat,tint,smooth,contact,density} from './sculpt.js?v=540'
+import {face} from './portraits.js?v=540'
+import {lids} from './hakumo.js?v=540'
 export const cream=0xfff2df,white=0xfff9f2,steel=0xb5a7b7,amber=0xffba31,red=0xe3403b,umber=0x4a2433
 export const two=[-1,1]
 export const fade=(a,b)=>v=>tint(a,b,v)
 export function mask(root,B,id,base,cheek=cream){
- const bird=id==='O'||id==='Au',cat=['lion','Na','NaCl'].includes(id)
+ const bird=['O','Au','N','NO','O3','NO2','NH3','DME','CO2'].includes(id),cat=['lion','Na','NaCl'].includes(id)
  const faceShape=[[-.37,.005,.005,.098],[-.331,.197,.216,.116],[-.262,.361,.352,.087],[-.14,.45,.423,.051],[.022,.459,.428,.005],[.18,.404,.383,-.024],[.31,.301,.307,-.045],[.396,.129,.137,-.04],[.41,.001,.001,-.04]]
- const set=face(root,B,faceShape,id,.402,-.415,(a,y,v)=>{
+ const set=face(root,B,faceShape,id==='CO2'?'bill-O':id,.402,-.415,(a,y,v)=>{
    const middle=abs(a)
    let w=smooth(1.82,1.26,middle+.42*y)
    if(id==='C'||id==='CH3OH'){
@@ -17,6 +17,10 @@ export function mask(root,B,id,base,cheek=cream){
     return tint(y<-.121?cream:base,0x433244,smooth(.214,.137,mask))
    }
    if(id==='CH4')return tint(0x44303d,0xffecce,smooth(.17,.226,Math.hypot((middle-.538)*.441,y+.008)))
+   if(['N','NO2','CO2','NH3'].includes(id)){
+    const disk=Math.hypot((middle-.511)*.382,y-.026)
+    return tint(base,cheek,max(smooth(.289,.211,disk),smooth(.014,-.124,y)*w))
+   }
    if(bird||id==='Cl'||id==='H2O')w*=smooth(.04,-.032,y+.046*cos(a*5)+(bird?.079:.018))
    if(id==='H2O')w=max(w,smooth(1.47,1.11,middle)*smooth(.143,-.03,y+.084*cos(4*a)))
    if(id==='Li')w*=smooth(.32,.194,y+.095*cos(6*a))
@@ -81,6 +85,26 @@ export function plume(s,p,a,b,front=[0,0,1],kind=0,vein=false){
  if(vein){
    const rib=p.map(([x,y,z,w,h=w],i)=>[x+front[0]*h,y+front[1]*h,z+front[2]*h, i===p.length-1?.0001:.006])
    s.stroke(rib,0xffc16c,0,front,5,3)
+ }
+}
+// Splayed guard hairs go into the same skin as their parent lock.
+// The ridge and the two tips differ in length and bend with the coat.
+export function tuft(s,p,c,q,front=[0,0,1]){
+ const [a,b,d,e]=p
+ s.stroke(p,fade(c,q),0,front,11,4)
+ if(density()<.47)return
+ const dx=e[0]-a[0],dy=e[1]-a[1],dz=e[2]-a[2]
+ let x=dy*front[2]-dz*front[1],y=dz*front[0]-dx*front[2],z=dx*front[1]-dy*front[0]
+ const h=Math.hypot(x,y,z)
+ if(h<.001)return
+ x/=h;y/=h;z/=h
+ for(const side of two){
+  const point=(v,n,w,len,r)=>{
+   const u=side*n*b[3],f=w*(v[4]??v[3])
+   return [v[0]+x*u+dx*len+front[0]*f,v[1]+y*u+dy*len+front[1]*f,v[2]+z*u+dz*len+front[2]*f,max(.0003,b[3]*r)]
+  }
+  const tip=side>0?-.085:.045
+  s.stroke([point(a,.12,.21,0,.053),point(b,.547,.683,0,.196),point(d,.524,.731,tip,.142),point(e,.451,0,tip,.002)],fade(tint(c,q,.27),side===1?q:tint(white,q,.46)),0,front,6,3)
  }
 }
 export function toes(s,x,y,z,w,coat,claw=0){

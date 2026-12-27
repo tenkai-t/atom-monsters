@@ -1,15 +1,15 @@
-import {putFilm} from './sculpt.js?v=530'
-import {PI,tau,sin,cos,sat,smooth,joint,max,min,abs,tint,Skin,part,cream,white,fade,two,star,quill,visage,velvet,gem,whorl,gold,rose,coal,ink,frost,sky,leaf,fan,bead,fork,saturn,petalCrown} from './ornaments.js?v=530'
+import {putFilm} from './sculpt.js?v=540'
+import {PI,tau,sin,cos,sat,smooth,joint,max,min,abs,tint,Skin,part,cream,white,fade,two,star,quill,visage,velvet,gem,whorl,gold,rose,coal,ink,frost,sky,leaf,fan,bead,fork,saturn,petalCrown} from './ornaments.js?v=540'
 const spectrum=[0xff6a50,0xffc038,0xffdf57,0x79e694,0x77c8ff,0x9078eb,0xf08adc]
 export function swimmer(o){
  const {id,rig,body,pivot,add,on,c,q}=o
  const is=(...ids)=>ids.includes(id)
  const upright=is('At','Eu','Br'),flat=id==='Rg',long=is('Er','Np'),seal=is('Ar','Hg','Gd'),whale=id==='Xe'
- const head=joint(body,0,upright?.349:long?(id==='Np'?.493:.236):.08,upright?.103:long?.707:.513)
- head.scale.setScalar(long?.826:flat?.751:whale?1.129:1)
+ const head=joint(body,0,id==='Ar'?.247:upright?.349:long?(id==='Np'?.493:.236):.08,upright?.103:long?.707:.513)
+ head.scale.setScalar(id==='Ar'?.966:long?.826:flat?.751:whale?1.129:1)
  on(visage(o,head,seal?'round':flat?'wide':'fish',c,is('Ar','Br')?tint(c,cream,.46):cream))
  const w=whale?.536:flat?.612:long?.239:upright?.292:.414
- const h=flat?.164:id==='Sg'?.582:long?.28:whale?.553:.408
+ const h=flat?.164:id==='Ar'?.47:id==='Sg'?.582:long?.28:whale?.553:.408
  const l=upright?.337:long?.654:id==='Sg'?.457:.738
  add(body,0,.007,0,s=>{
   s.oval(0,0,0,w,h,l,(v,u)=>tint(c,cream,smooth(.484+.062*sin(15*u),.366,v)),is('Hg','Eu','At','Gd','Al2S3')?11:0,24,16)
@@ -53,10 +53,6 @@ export function swimmer(o){
   if(id==='Ir'||id==='Np')s.stroke([[0,.155,.339,.084],[0,.191,.661,.057],[0,.232,id==='Ir'?1.107:.872,.003]],fade(gold,white),1)
   if(id==='At')s.stroke([[0,-.039,.361,.144],[0,-.088,.529,.096],[0,-.083,.685,.086]],fade(c,q),11)
   if(seal||id==='FeCO3')for(const d of two){
-   if(id==='Ar'){
-    s.oval(.103*d,-.087,.457,.124,.086,.106,c)
-    s.oval(.064*d,-.048,.549,.029,.024,.032,ink)
-   }
    for(let i=0;i<3;i++)s.line([[.19*d,-.166,.414],[.344*d,-.127-.038*i,.361],[.609*d,-.092-.11*i,.262]],.007,white)
   }
   if(id==='Gd'||id==='Al2S3')for(const d of two){
@@ -144,13 +140,20 @@ export function swimmer(o){
     }
    },(p,{a,v,t,g,r,turn,soft})=>{
     const wave=(.137*sin(3.667*t-.674*i)*soft+v*.19*sin(a-.53*i)+.163*g*sin(5*t-.656*i))
-    p.rotation.x=upright?(i?-.002:-1.152)+.133*wave:dorsal?.153+wave:.036+.033*cos(t*2+i)
+    p.rotation.x=upright?(i?-.002:-1.152)+.133*wave:id==='Ar'?-.127+wave:dorsal?.153+wave:.036+.033*cos(t*2+i)
     p.rotation.y=dorsal?.07*turn:wave+.11*turn
     if(id==='At')p.scale.setScalar(1-.173*g)
    })
   }
   if(split)add(parent,0,0,-.135,s=>{
    const tip=id==='Ir'?0xcf9cee:id==='FeCO3'||id==='Li2S'?gold:q
+   if(id==='Ar'){
+    s.oval(0,0,-.196,.33,.135,.334,tint(c,cream,.153),0,26,18)
+    for(const d of two){
+     s.stroke([[0,0,0,.089],[d*.149,0,-.19,.182],[d*.184,0,-.339,.149],[d*.127,0,-.465,.028]],fade(c,q))
+    }
+    return
+   }
    const front=dorsal?[0,1,0]:[1,0,0]
    for(const d of two){
     const pt=(x,y,z,...rest)=>dorsal?[d*x,y,z,...rest]:[y,d*x,z,...rest]
@@ -159,13 +162,13 @@ export function swimmer(o){
    }
   },(fin,{t,a,v,turn,g,soft})=>{
    const lag=.307*soft*sin(3.667*t-.674*count)+.426*v*sin(a-.53*count)+.227*g*sin(t*5-.656*count)
-   fin.rotation.set(dorsal?lag:0,dorsal?.141*turn:lag,.142*turn)
+   fin.rotation.set(dorsal?lag:0,dorsal?.141*turn:lag,.142*turn+(id==='Ar'?.818:0))
    fin.scale.setScalar(1+.107*g-.096*abs(lag))
   })
  }
  return ({t,a,v,g,j,n,r,span,turn,look,sway,soft})=>{
   body.position.y=(upright?1.082:id==='Sg'?1.219:.968)+.084*sway*soft-.229*r+.075*j+.091*v*sin(a)+(id==='Li2S'?.364*abs(sin(span*tau)):0)
   body.rotation.set(.073*sway*soft-.239*g+.068*v*cos(a),.121*sin(a)*v+turn*.306,.093*sway*soft+(id==='Ar'?-.871*r:0))
-  head.rotation.set(-.121+.067*n-.144*j+.063*r,look*.666+turn*.175,.092*soft*sin(t*2.566))
+  head.rotation.set(-.134+.067*n-.144*j+.063*r,look*.666+turn*.175+(seal?.215:0),.092*soft*sin(t*2.566))
  }
 }

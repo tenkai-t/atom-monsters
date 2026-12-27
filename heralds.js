@@ -1,7 +1,7 @@
 // Anatomy of the long-bodied dragons and the sixteen guardian forms.
 // Accessories use the same joints and palette as their host. No image planes.
-import {Skin,joint,spline,tint,smooth,PI,tau,cos,sin,min,max,abs} from './sculpt.js?v=530'
-import {plume,jewel,white,cream,amber,two,fade} from './plumage.js?v=530'
+import {Skin,joint,spline,tint,smooth,PI,tau,cos,sin,min,max,abs} from './sculpt.js?v=540'
+import {plume,jewel,white,cream,amber,two,fade} from './plumage.js?v=540'
 
 const gold=0xffc44d,brass=0x995327,ruby=0xe83a40,ice=0xb7edf8,blue=0x368ae8,inky=0x342d59
 function sculpt(B,j,draw,edge=true){
@@ -242,19 +242,6 @@ export function awaken(B,id,actor){
    for(let j=0;j<5;j++){
     const x=.149+j*.042
     barb(s,d*x,.142-j*.068,.163,d*(.61-j*.072),.518-.198*j,-.366,.152,id==='NO2'?brass:0x5740b7,j%2?amber:cream)
-   }
-  }
-  if(id==='Na')for(const d of two)for(let i=0;i<8;i++){
-   const y=.568-.151*i,phase=i*1.117+d*.277,reach=1.86+.302*cos(phase)-.045*i
-   const locks=Array.from({length:11},(_,j)=>{
-    const u=j*.1,h=sin(PI*u),wave=sin(8.1*u+phase)
-    const width=(.061*(1-u)+.106*h)*(1-.38*u)
-    return [d*(.348+.459*sin(2.12*u)+.09*h*wave),y*(.692+.571*u)+.153*h+.155*wave*sin(u*2.25)-.1*u,.103-u*reach,width+.001,.73*width+.001]
-   })
-   plume(s,locks,i%2?0xcb6821:0xffa627,i%3?0xffda78:cream,[d,0,0])
-   for(const side of two){
-    const line=locks.map(([x,y,z,w],j)=>[x+d*w*.578,y+w*side*.62+.038*sin(phase+j*.985),z-.086*j/10,.177*w+.001])
-    s.stroke(line,fade(i%2?amber:0xffda67,cream),1,[d,0,0],6,2)
    }
   }
  })

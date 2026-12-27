@@ -2,7 +2,26 @@
 // Explicit preview, kept out of the save and the game's movement loop.
 ;(()=>{
  // The guide alternates left-facing profiles and front-facing pairs.
- const pose={Fr:-.152,MgS:-.273,CuS:-.921,Ar:-.849,Pd:0,Sn:-.736,Rh:-.636,Ta:-.77,Pa:-.8,FeS:-.85,FeCl3:-.893,As:-.792,Sb:-.474,Te:-.787,H:.53,O:.414,H2O:.374,H2:0,O2:0,Au:.55,Cl:-.86,Na:-.73,Li:-.734,K:-.881,Fe:-.89,NaCl:-.349,Al:0,SO2:0,LiF:0,Kr:0,Mt:0,Pt:-.37,SO3:0,He:0,Ne:-.94,S:-.88,Cu:-.88,Si:-.854,N2:0,Cl2:0,F2:0,CH4:0,PH3:0,H2O2:1.024,H2SO4:.294,Sc:-.66,C2H5OH:-.53,No:.3,Ho:-.72}
+ const pose={
+  H:0.72, O:0.508, H2O:0.48, Li:-0.843, Na:-0.869, Cl:0.89, K:-.842, Fe:-0.977, H2:0.0, O2:0.0, NaCl:-0.414, Au:0.56,
+  He:0.09, C:-0.352, N:0.034, F:-0.57, Ne:-.935, Mg:-0.237, Al:0.072, Si:-0.899, P:-0.47, S:-.874, Ca:-0.547, Cu:-.828,
+  Zn:-0.825, CO2:0.232, NH3:-0.096, CH4:-0.12, Fe2O3:-0.782, NaOH:-0.425, C2H4:-0.614, C2H5OH:-0.636, DME:0.44, MgO:-0.447, SiO2:-0.395, H2S:-0.953,
+  SO2:0.034, CaO:-0.607, KCl:-0.719, CuO:-.843, N2:0.0, Cl2:0.0, CuCl2:-.754, CO:-0.444, CH3OH:-0.302, F2:-0.227, LiF:0.0, Al2O3:-0.383,
+  ZnO:.793, PH3:0.0, HF:0.62, ZnCl2:-0.574, H2CO3:-0.77, SO3:0.152, H2SO4:0.21, NO:-0.166, NO2:0.064, H2O2:0.946, O3:-0.436, HCl:0.426,
+  Ag:-0.66, Pt:-0.622, Be:-0.62, B:-0.997, Ar:-.648, Sc:-0.74, Ti:-0.698, V:-0.387, Cr:-0.665, Mn:0.523, Co:0.647, Ni:-0.182,
+  Ga:-0.163, Ge:-0.543, As:-0.719, Se:-0.18, Br:-0.422, Kr:0.0, Rb:0.931, Sr:-1.081, Y:-0.756, Zr:-0.744, Nb:-0.64, Mo:0.078,
+  Tc:-0.683, Ru:-0.994, Rh:-0.14, Pd:-0.03, Cd:-0.442, In:-0.887, Sn:-0.346, Sb:-0.414, Te:-0.911, I:-0.958, Xe:-0.855, Cs:-0.47,
+  Ba:-1.012, La:-0.111, Ce:0.373, Pr:0.24, Nd:-0.12, Pm:0.532, Sm:0.382, Eu:0.13, Gd:-0.631, Tb:0.022, Dy:0.694, Ho:-0.92,
+  Er:-0.908, Tm:-1.004, Yb:0.533, Lu:-0.319, Hf:-0.054, Ta:-0.566, W:-0.045, Re:-0.765, Os:-0.745, Ir:-0.988, Hg:-0.384, Tl:-0.119,
+  Pb:-0.48, Bi:-0.637, Po:0.914, At:-0.528, Rn:-0.882, Fr:-0.186, Ra:-0.188, Ac:-0.578, Th:-0.476, Pa:-0.765, U:-0.274, Np:-0.57,
+  Pu:-0.833, Am:-0.818, Cm:-0.387, Bk:-0.18, Cf:0.291, Es:0.027, Fm:-0.492, Md:-0.085, No:0.42, Lr:0.337, Rf:-0.711, Db:-0.31,
+  Sg:-0.872, Bh:-0.393, Hs:0.17, Mt:0.0, Ds:0.099, Rg:-0.541, Cn:-0.56, Nh:-0.538, Fl:-0.316, Mc:-0.118, Lv:0.806, Ts:-0.764,
+  Og:-0.689, LiCl:-0.334, MgCl2:-0.483, CaCl2:-0.358, AlCl3:-0.726, FeCl2:-0.755, FeCl3:-0.39, AgCl:-0.446, NaF:-0.757, KF:-0.298, MgF2:0.094, CaF2:-0.364,
+  ZnF2:-0.668, CuF2:-0.492, AlF3:0.189, FeF2:-0.225, FeF3:-0.742, AgF:0.051, Li2O:-0.51, Na2O:-0.329, K2O:-0.899, Cu2O:-0.73, FeO:-0.72, Ag2O:-0.534,
+  Li2S:-0.593, Na2S:0.27, K2S:-0.496, MgS:-0.52, CaS:-0.472, ZnS:-0.852, CuS:-0.933, Cu2S:-0.012, Al2S3:-0.713, FeS:-0.776, Ag2S:-0.693, Li2CO3:0.084,
+  Na2CO3:-0.57, K2CO3:0.803, MgCO3:0.417, CaCO3:-0.628, ZnCO3:0.413, FeCO3:0.738, Ag2CO3:-0.596, Li2SO4:0.283, Na2SO4:-0.475, K2SO4:0.472, MgSO4:0.262, CaSO4:0.362,
+  ZnSO4:-0.409, CuSO4:-0.712, FeSO4:0.416, Ag2SO4:-0.563
+ }
  const guardianPose={K:-.961,Na:-.923,CH4:-.166,C2H5OH:-.435,Cl2:0,F2:-.195,Al:0,Fe2O3:-.64,NO2:0,O3:-.248,H2O2:1.255,H2CO3:-.261,ZnCl2:0,H2SO4:.238,PH3:0,Al2O3:-.177}
  const angleFor=(id,guard=false)=>id?((guard?guardianPose[id]:pose[id])??-.417):0
  let list=fieldCast
@@ -176,7 +195,7 @@
   try{
     const low=localStorage.getItem('atom.field.v1')==='low'
     const image=new Image();image.src='./assets/dawn.webp'
-    const [mod]=await Promise.all([import('./hill.js?v=530'),image.decode(),prepareShapes([state.id])])
+    const [mod]=await Promise.all([import('./hill.js?v=540'),image.decode(),prepareShapes([state.id])])
     if(!valid())return
     const gl=canvas.getContext('webgl2',{alpha:false,antialias:!low})
     if(!gl)return fail()

@@ -1,6 +1,6 @@
 // Geometry for the clearing. Y is up, local +Z looks towards the viewer.
 // Static surfaces sharing a joint are welded into one indexed draw batch.
-import * as T from './lens.js?v=530'
+import * as T from './lens.js?v=540'
 export {T}
 export const {sin,cos,PI,abs,max,min,sqrt,pow,floor,atan2}=Math, tau=2*PI
 export const V=(...v)=>new T.Vector3(...v),sat=x=>min(1,max(0,x)),mix=(a,b,t)=>a+(b-a)*t
@@ -176,6 +176,7 @@ void main(){
  ray=-pos.xyz;
  if(outline>0.){
    float ow=outline*clamp(-pos.z*.185,.84,1.9);
+   if(fx.x>31.5)ow*=.88;
    pos.xyz+=n*ow;pos.z-=ow*.4;
  }
  gl_Position=projectionMatrix*pos;
@@ -277,17 +278,21 @@ void main(){
  if(animal>.5 && kind<4.5 && (kind<1.5||kind>2.5)){
    // Soft reflected light and warm penumbra on the illustrated coats.
    float key=.66*L+.34*dot(n,normalize(vec3(-.4,.65,.72)));
-   float wash=.12+.63*smoothstep(-.76,.86,key)+.15*smoothstep(-.26,.19,key)+.10*key;
-   vec3 paper=mix(s*vec3(.68,.59,.66)+vec3(.064,.043,.072),s*vec3(1.01,.98,.95)+.022,wash);
+   float wash=.12+.64*smoothstep(-.69,.83,key)+.16*smoothstep(-.22,.18,key)+.08*key;
+   vec3 paper=mix(s*vec3(.694,.622,.739)+vec3(.055,.043,.066),s*vec3(1.032,1.014,.978)+.025,wash);
    float roll=smoothstep(.48,.91,edge);
-   paper+=roll*vec3(.12,.085,.056)*smoothstep(-.48,.45,L);
+   // Curved forms reflect warm light at the edge and a soft cool bounce below.
+   float glaze=max(0.,dot(n,normalize(v+vec3(-.64,.88,.18))));
+   paper+=vec3(.097,.09,.081)*glaze*glaze*glaze*glaze;
+   paper+=roll*vec3(.139,.097,.057)*smoothstep(-.48,.45,L);
+   paper+=vec3(.039,.038,.076)*smoothstep(.26,.96,-n.y);
    paper=mix(paper,paper*vec3(.68,.52,.54),.46*smoothstep(.73,1.,edge));
    if(kind<.5 && dot(st,st)>.45){
     // Circular coordinates keep the pigment continuous across the seam.
-    float t=mode.y, phase=atan(st.y,st.x)*17.+1.6*sin(st.x*6.+t*3.)+2.*t;
+    float t=mode.y, phase=atan(st.y,st.x)*11.+1.7*sin(st.x*5.+t*3.)+1.8*t;
     float band=sin(phase), fine=sin(phase*2.+st.y*8.);
-    float visibility=1.-smoothstep(.65,2.8,length(fwidth(st))*17.);
-    paper+=visibility*sin(3.14159*t)*(.031*band+.014*fine+.015*band*band);
+    float visibility=1.-smoothstep(1.6,4.8,length(fwidth(st))*11.);
+    paper+=visibility*sin(3.14159*t)*(.047*band+.021*fine+.022*band*band);
    }
    col=mix(paper,col,kind<.5?.08:kind<1.5?.35:kind<3.5?.055:.52);
  }
@@ -360,6 +365,7 @@ export function putFilm(s,parent,B,opacity,sheet=false){
   transparent:true,depthWrite:false,side:T.DoubleSide,vertexShader:vertex,
   fragmentShader:`
    varying vec3 tint,norm,ray;
+   varying vec2 st;
    uniform float opacity;
    void main(){
     vec3 n=normalize(norm);
@@ -367,7 +373,17 @@ export function putFilm(s,parent,B,opacity,sheet=false){
     float pearl=smoothstep(.22,.98,rim);
     vec3 lustre=mix(vec3(.69,.91,1.),vec3(1.,.79,.93),.5+.5*sin(7.*rim+3.*abs(n.y)));
     vec3 rgb=mix(tint,lustre,.08+.29*pearl)+.12*pearl;
-    gl_FragColor=vec4(rgb,mix(opacity,.94,pearl));
+    // Interference colour follows the lamina and the viewing direction.
+    // Unparameterised surfaces retain the original glass response.
+    float alpha=mix(opacity,.92,pearl);
+    if(dot(st,st)>.00001){
+     float film=sin(8.2*st.x-6.7*st.y+9.1*rim+1.3*n.x);
+     float sheen=.5+.5*cos(17.*st.x+9.*st.y+5.*rim);
+     vec3 oil=mix(vec3(.66,.84,1.),vec3(1.,.795,.84),.5+.5*film);
+     rgb=mix(rgb,oil,.067+.204*sheen)+vec3(.127,.106,.05)*pow(sheen,4.);
+     alpha=clamp(alpha+.106*film-.119*sin(st.y*3.14159)*sin(st.x*3.14159),.222,.93);
+    }
+    gl_FragColor=vec4(rgb,alpha);
    }`
  })
  mat.forceSinglePass=sheet

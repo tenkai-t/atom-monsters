@@ -1,12 +1,12 @@
-import {human} from './humans.js?v=530'
+import {human} from './humans.js?v=540'
 // The overlook is staged independently from the playable map. No discovery,
 // encounter or party state is touched when opening the illustrated cover.
-import {T,V,PI,tau,joint,Skin,seeded,contact,plane,detail,brushes,sat,smooth,tint,sin,cos,abs,max,min,mix,ease,release,releaseInk} from './sculpt.js?v=530'
-import {sky,glint} from './clearing.js?v=530'
-import {mio} from './mio.js?v=530'
-import {nemu} from './nemu.js?v=530'
-import {animal,scaleFor} from './creatures.js?v=530'
-import {stones,tower,flower,groundFS} from './meadow.js?v=530'
+import {T,V,PI,tau,joint,Skin,seeded,contact,plane,detail,brushes,sat,smooth,tint,sin,cos,abs,max,min,mix,ease,release,releaseInk} from './sculpt.js?v=540'
+import {sky,glint} from './clearing.js?v=540'
+import {mio} from './mio.js?v=540'
+import {nemu} from './nemu.js?v=540'
+import {animal,scaleFor} from './creatures.js?v=540'
+import {stones,tower,flower,groundFS} from './meadow.js?v=540'
 const rise=(x,z)=>Math.exp(-x*x-z*z)
 function summit(x,z){
  const height=2.47*rise((x-3.95)/3.91,(z+7.42)/3.73)+2.93*rise((x+5.47)/3.53,(z+8.42)/4.51)
@@ -120,8 +120,9 @@ export function portrait(canvas,gl,img,low){
  }
  circle.put(ring,B.paint);ring.rotation.x=PI*.5;ring.position.y=.027
  // Fit both the curled-up and the outstretched silhouettes on the plate.
- // Project cached part bounds, excluding shadows, without reading pixels.
- const box=new T.Box3(),partBox=new T.Box3(),view=new T.Matrix4(),matrix=new T.Matrix4()
+ // Use the posed silhouette. Transformed bounding-box corners add empty space
+ // above diagonal ears, tails and wing tips. Only the comparison view needs this.
+ const box=new T.Box3(),view=new T.Matrix4(),matrix=new T.Matrix4()
  let fitKey='',zoom=1,cx=0,cy=0
  function fitPlate(subject,key,dt){
   view.multiplyMatrices(cam.projectionMatrix,cam.matrixWorldInverse)
@@ -129,17 +130,22 @@ export function portrait(canvas,gl,img,low){
   box.makeEmpty()
   subject.traverseVisible(m=>{
    if(!m.isMesh||m.renderOrder===-1||(m.material.transparent&&!m.userData.membrane))return
-   const g=m.geometry
-   if(!g.boundingBox||g.userData.boundsVersion!==g.attributes.position.version){
-    g.computeBoundingBox()
-    g.userData.boundsVersion=g.attributes.position.version
+   const points=m.geometry.attributes.position.array
+   const e=matrix.multiplyMatrices(view,m.matrixWorld).elements
+   const lo=box.min,hi=box.max
+   for(let i=0;i<points.length;i+=3){
+    const x=points[i],y=points[i+1],z=points[i+2]
+    const w=1/(x*e[3]+y*e[7]+z*e[11]+e[15])
+    const u=(x*e[0]+y*e[4]+z*e[8]+e[12])*w
+    const v=(x*e[1]+y*e[5]+z*e[9]+e[13])*w
+    lo.x=min(lo.x,u);hi.x=max(hi.x,u)
+    lo.y=min(lo.y,v);hi.y=max(hi.y,v)
    }
-   matrix.multiplyMatrices(view,m.matrixWorld)
-   box.union(partBox.copy(g.boundingBox).applyMatrix4(matrix))
+   lo.z=hi.z=0
   })
   if(box.isEmpty())return
   const a=box.min,b=box.max
-  const scale=min(2.6,1.78/max(.01,b.x-a.x),1.59/max(.01,b.y-a.y))
+  const scale=min(2.6,1.76/max(.01,b.x-a.x),1.68/max(.01,b.y-a.y))
   const snap=fitKey!==key||dt===0
   fitKey=key
   zoom=snap?scale:min(scale,ease(zoom,scale,4,dt))
@@ -251,8 +257,8 @@ export function portrait(canvas,gl,img,low){
      const airborne=id==='H'||id==='H2O'||id==='O'||id==='Al'||id==='LiF'||id==='SO2'
      if(airborne){
       model.root.rotation.order='YXZ'
-      model.root.rotation.x=id==='H'?.087:id==='H2O'?.058:.071
-      model.root.rotation.z=id==='H'?-.156:id==='H2O'?-.244:0
+      model.root.rotation.x=id==='H'?.031:id==='H2O'?.058:.048
+      model.root.rotation.z=id==='H'?-.042:id==='H2O'?-.197:id==='Al'?.21:id==='SO2'?-.153:id==='LiF'?.098:0
      }
     }
     cam.fov=32
@@ -296,7 +302,12 @@ export function portrait(canvas,gl,img,low){
      targetY+=id==='H2CO3'?.117:-.072
     }
     if(['Al','LiF','SO2'].includes(id)){distance*=1.154;targetY+=.059}
-    eyeY=targetY+distance*(state.compare?.068:fresh?.156:.212)
+    // A long lens keeps the close paw from dwarfing the far one on the plate.
+    if(state.compare){
+     distance*=1.65
+     cam.fov=2*Math.atan(Math.tan(16*PI/180)/1.65)*180/PI
+    }
+    eyeY=targetY+distance*(state.compare?(id==='CuCl2'?.539:['Cu','CuO','Si','Zn','S','H2S'].includes(id)?.228:.048):fresh?.156:.212)
     model.root.position.x=sin(angle)*(fresh?(forward?rig==='tapir'?-.372:-.142:long?.274:id==='Nh'?.278:id==='Er'?.185:.047):!['H','O','Li','K','Na','NaCl','H2O','Cl','H2','O2','Fe','Au'].includes(id)?.149:state.guard&&id==="Na"?.499:cat?.47:id==='Cl'?.282:id==='Li'||id==='K'||id==='H2O'?.365:0)
    }
    cam.position.set(slide,eyeY,distance);cam.lookAt(0,targetY,0);cam.updateProjectionMatrix();cam.updateMatrixWorld()

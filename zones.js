@@ -1,8 +1,8 @@
-import {human} from './humans.js?v=530'
-import {Skin,joint,seeded,PI,tau,tint,sin,cos,abs,min,max,smooth,contact} from './sculpt.js?v=530'
-import {X,Z,unit,elevation,stones} from './meadow.js?v=530'
-import {oak,balloon,instrument} from './moments.js?v=530'
-import {guide} from './guides.js?v=530'
+import {human} from './humans.js?v=540'
+import {Skin,joint,seeded,PI,tau,tint,sin,cos,abs,min,max,smooth,contact} from './sculpt.js?v=540'
+import {X,Z,unit,elevation,stones} from './meadow.js?v=540'
+import {oak,balloon,instrument} from './moments.js?v=540'
+import {guide} from './guides.js?v=540'
 export {guide,instrument}
 const cream=0xfff1c9,gold=0xffbe49,navy=0x223652,lamp=0x8ffdf1
 // Shade, sun, trail, petal and sky. Keep the original sky's luminance.
@@ -227,10 +227,10 @@ export function district(root,B,data,low,rg,mine,archive){
  }}
 }
 
-import {frame,meadow,bank} from './river.js?v=530'
-import {detail,release} from './sculpt.js?v=530'
-import {nemu} from './nemu.js?v=530'
-import {scaleFor} from './creatures.js?v=530'
+import {frame,meadow,bank} from './river.js?v=540'
+import {detail,release} from './sculpt.js?v=540'
+import {nemu} from './nemu.js?v=540'
+import {scaleFor} from './creatures.js?v=540'
 // A single context for the whole album. Never instantiate a player, field,
 // encounter or quest. Dismantle the previous group before switching pages.
 export function tour(canvas,gl,img,low){

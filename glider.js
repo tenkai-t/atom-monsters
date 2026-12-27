@@ -1,9 +1,9 @@
 // A flying squirrel, a kangaroo and an otter. The forearms and the object
 // they carry are on the same shoulder axis so palms stay against the cube.
-import {Skin,joint,tau,PI,sat,smooth,mix,tint,sin,cos,abs,max} from './sculpt.js?v=530'
-import {gem} from './meadow.js?v=530'
-import {longEar} from './hakumo.js?v=530'
-import {two,cream,white,steel,amber,red,stance,plant,flexor,haunch,mask,pinna,plume,jewel,toes,footShadow,fade} from './plumage.js?v=530'
+import {Skin,joint,tau,PI,sat,smooth,mix,tint,sin,cos,abs,max} from './sculpt.js?v=540'
+import {gem} from './meadow.js?v=540'
+import {longEar} from './hakumo.js?v=540'
+import {two,cream,white,steel,amber,red,stance,plant,flexor,haunch,mask,pinna,plume,jewel,toes,footShadow,fade} from './plumage.js?v=540'
 function flameTail(parent,B){
  const tail=joint(parent,0,-.175,-.328),tufts=[]
  const stem=new Skin()
@@ -27,12 +27,12 @@ function flameTail(parent,B){
    s.stroke([[x*.66,y-.31,-off+.1,.068],[x*.92,y-.069,-off+.038,.084],[x*1.22,y+.161,-off-.13,.047],[x*1.28,y+.175,-off-.336,.001]],v=>tint(0xaa192c,0xffbc75,v),0,[side,0,0],7,4)
    plume(s,[[x*.5,y-.457,-off+.228,.024,.021],[x*.88,y-.25,-off+.091,.131,.054],[x,y-.026,-off,.133,.057],[x*1.092,y+.129,-off-.159,.104,.042],[x*1.182,y+.218,-off-.418,.001,.001]],0x911734,0xff7345,[side,0,0],0,true)
   }
-  s.put(r,B.paint,B.fine)
+  s.put(r,B.paint,row===0?B.fine:null)
  }
  return (t,p,v,turn,joy,wind,back)=>{
   // Sweep to the side under the chase camera. Keep the tip clear of
   // the ground even at the bottom of the hop.
-  tail.rotation.set(-.026+.068*sin(t*2.16)+.12*v*sin(tau*(p-.13))+.117*joy-.155*back,-.369-turn*.27+.089*sin(2.07*t)-.676*back,-.068+.056*sin(t*2.23)-.216*back)
+  tail.rotation.set(.029+.068*sin(t*2.16)+.12*v*sin(tau*(p-.13))+.117*joy-.155*back,-.077-turn*.27+.089*sin(2.07*t)-.676*back,-.068+.056*sin(t*2.23)-.216*back)
   tufts.forEach((r,i)=>{r.rotation.x=i*.024+wind*.044*sin(t*3.37-.54*i)+.108*i*joy;r.rotation.z=(i-1)*.178*wind*cos(t*3.2-.5*i)})
  }
 }
@@ -42,8 +42,8 @@ function grainTail(parent,B,guard){
  s.put(tail,B.paint,B.fine)
  const R=new Skin()
  for(let j=0;j<(guard?6:4);j++){
-  const x=(j-2)*.196,l=.825+j*.215
-  function stem(v){return [x*v,l*v*(1.75-.83*v)-j*.044*v,-.83*v+1.674*v*v-j*.117*v]}
+  const x=(j-2)*.167,l=.865+j*.174
+  function stem(v){return [x*v,l*v*(1.78-.9*v)-j*.044*v,-.83*v+1.674*v*v-j*.117*v]}
   for(let n=-1;n<=1;n++){
    const [X,Y,Z]=stem(.893)
    R.stroke([[...stem(.597),.009],[X,Y,Z,.008],[X+n*.054,Y+.096+.021*n,Z+.194,.004],[X+n*.089,Y+.063+.036*n,Z+.323+.055*j,.001]],fade(amber,0xffdc73),0,[1,0,0],5,3)
@@ -108,7 +108,7 @@ function waveTail(parent,B){
 }
 export function upright(B,id,guardian=false){
  const li=id==='Li',k=id==='K',otter=id==='H2O',base=li?steel:k?0xc0a4d3:0x548fdb
- const y=k?.738:.538,root=joint(),spine=joint(root,0,y,0),neck=joint(spine,0,k?.604:.471,k?.328:.239)
+ const y=k?.781:.538,root=joint(),spine=joint(root,0,y,0),neck=joint(spine,0,k?.732:.471,k?.328:.239)
  const shadow=footShadow(root,.675,k?1.038:.66)
  const eyes=mask(neck,B,id,base,cream),head=new Skin(),body=new Skin(),feet=[],ears=[]
  const stream=otter?joint(spine):null
@@ -171,7 +171,7 @@ export function upright(B,id,guardian=false){
     })
     body.line(edge,.022,white)
   }
-  const x=d*(li?.159:.256)
+  const x=d*(li?.159:k?.212:.256)
   if(otter){
    paws.stroke([[d*.168,0,-.148,.116],[d*.315,.046,-.083,.122],[d*.475,.154,.042,.121],[d*.556,.196,.129,.104]],fade(base,0x316fc5))
    paws.oval(d*.566,.204,.135,.143,.164,.099,0x316fc5)
@@ -202,9 +202,9 @@ export function upright(B,id,guardian=false){
    }
    if(plate){
     neck.rotation.y+=k?.286:li?.274:0
-    neck.rotation.x+=li?.134:otter?-.051:.035
+    neck.rotation.x+=li?.034:otter?-.051:-.043
    }
-   hands.rotation.x=(li?.239-.203*offer-.112*j:k?.664-.458*j:-.135-.532*j)+.118*v*sin(tau*p)+.037*sin(3*t)
+   hands.rotation.x=(li?.239-.203*offer-.112*j:k?.492-.413*j:-.135-.532*j)+.118*v*sin(tau*p)+.037*sin(3*t)
    // One anchor for the crystal and both palms. Reach forward before
    // lifting, then rock the shoulders back so the muzzle stays visible.
    if(li){
@@ -214,6 +214,7 @@ export function upright(B,id,guardian=false){
    }
    hands.rotation.z=turn*.083+.133*jump*sin(tau*p-.42)+.061*land
    hands.rotation.x+=.219*land-.121*jump
+   if(k)hands.position.y=.196+.081*j-.031*v
    if(stone){
     stone.visible=v<.48||offer>.3
     stone.rotation.y=.568+.133*offer+.044*rate*sin(2.9*t)
@@ -223,7 +224,7 @@ export function upright(B,id,guardian=false){
    eyes(t,j,rest,v,p,turn,rate,n)
    for(let i=0;i<ears.length;i++){
     const d=i*2-1,r=ears[i],e=r.s||r
-    if(k)e.scale.x=1.36
+    if(k)e.scale.set(1.44,1.246,1)
     e.rotation.z=d*((otter?-.32:li?-.118:-.219)+.058*sin(t*3.02+i)+.245*n-.156*v+.153*jump+.094*wind*cos(4.2*t+i)-rest*.57)
     e.rotation.x=-v*.37+.17*v*sin(tau*p-.87-.27*i)-.063*sin(t*2.9+i*.55)-.128*rate*max(0,cos(2.26*t+i*2))**18
     if(r.s)r.bend(.31*sin(tau*p-1.3)*v+.11*sin(t*3))
